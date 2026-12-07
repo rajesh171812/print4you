@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Document page preview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 240px; height: 310px; box-sizing: border-box; background: #FFFFFF; padding: 24px 22px; display: flex; flex-direction: column; gap: 7px; font-family: Geist, Inter, sans-serif; overflow: hidden">
+  <sc-if value="{{ first }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px">
+      <div style="display: flex; flex-direction: column; gap: 6px; width: 120px">
+        <div style="height: 13px; width: 100%; border-radius: 1px; background: {{ ink }}"></div>
+        <div style="height: 5px; width: 70%; border-radius: 1px; background: {{ accent }}"></div>
+        <div style="height: 4px; width: 85%; border-radius: 1px; background: #D9D6CF; margin-top: 4px"></div>
+      </div>
+      <div style="width: 44px; height: 44px; border-radius: 22px; background: {{ photo }}"></div>
+    </div>
+  </sc-if>
+  <div style="height: 6px; width: 34%; border-radius: 1px; background: {{ accent }}; margin-top: 4px"></div>
+  <div style="height: 3px; background: #DCD9D2"></div>
+  <div style="height: 3px; width: 94%; background: #DCD9D2"></div>
+  <div style="height: 3px; width: 88%; background: #DCD9D2"></div>
+  <div style="height: 3px; width: 62%; background: #DCD9D2"></div>
+  <sc-if value="{{ figure }}" hint-placeholder-val="{{ false }}">
+    <div style="height: 64px; border-radius: 2px; background: {{ fig }}; margin: 6px 0; display: flex; align-items: flex-end; gap: 6px; padding: 8px; box-sizing: border-box">
+      <div style="flex: 1; height: 40%; background: {{ ink }}; opacity: 0.55"></div>
+      <div style="flex: 1; height: 75%; background: {{ ink }}; opacity: 0.55"></div>
+      <div style="flex: 1; height: 55%; background: {{ ink }}; opacity: 0.55"></div>
+      <div style="flex: 1; height: 90%; background: {{ ink }}; opacity: 0.55"></div>
+    </div>
+  </sc-if>
+  <div style="height: 6px; width: 28%; border-radius: 1px; background: {{ accent }}; margin-top: 8px"></div>
+  <div style="height: 3px; background: #DCD9D2"></div>
+  <div style="height: 3px; width: 91%; background: #DCD9D2"></div>
+  <div style="height: 3px; width: 96%; background: #DCD9D2"></div>
+  <div style="height: 3px; width: 74%; background: #DCD9D2"></div>
+  <div style="height: 3px; width: 85%; background: #DCD9D2"></div>
+  <div style="height: 3px; width: 50%; background: #DCD9D2"></div>
+  <div style="flex: 1"></div>
+  <div style="font-size: 9px; color: #8C887F; text-align: center">{{ pageN }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pageN":{"editor":"int","default":1},"color":{"editor":"boolean","default":true},"$preview":{"width":240,"height":310}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const n = Number(this.props.pageN ?? 1);
+    const c = this.props.color ?? true;
+    return {
+      pageN: n,
+      first: n === 1,
+      figure: n % 3 === 0,
+      ink: c ? '#1F2A44' : '#2B2B2B',
+      accent: c ? '#2F6DB5' : '#6E6E6E',
+      photo: c ? '#D39B52' : '#A8A8A8',
+      fig: c ? '#DCE8F5' : '#E6E6E6'
+    };
+  }
+}
+</script>
+</body>
+</html>

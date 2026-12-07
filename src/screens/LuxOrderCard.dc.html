@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Active order card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<a href="{{ href }}" style="display: flex; flex-direction: column; width: {{ w }}; height: 150px; box-sizing: border-box; text-decoration: none; color: {{ ink }}; background: {{ bg }}; border: 1px solid {{ border }}; border-radius: 20px; padding: 14px 16px; font-family: Geist, Inter, system-ui, sans-serif">
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+    <style>
+      @keyframes p4yPing{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.8);opacity:0}}
+      @keyframes p4yFill{0%{transform:scaleX(.15)}100%{transform:scaleX(.85)}}
+    </style>
+  </svg>
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <span style="display: inline-flex; align-items: center; gap: 8px; height: 24px; padding: 0 10px; border-radius: 12px; background: {{ pillBg }}; color: {{ pillInk }}; font-size: 12px; font-weight: 600">
+      <span style="position: relative; width: 7px; height: 7px">
+        <span style="position: absolute; inset: 0; border-radius: 4px; background: {{ dot }}; animation: p4yPing 1.6s ease-out infinite"></span>
+        <span style="position: absolute; inset: 0; border-radius: 4px; background: {{ dot }}"></span>
+      </span>{{ statusLabel }}</span>
+    <span style="font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">{{ price }}</span>
+  </div>
+  <div style="font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ file }}</div>
+  <div style="font-size: 13px; color: {{ muted }}; margin-top: 2px">{{ meta }}</div>
+  <div style="flex: 1"></div>
+  <sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end">
+      <div><div style="font-size: 11px; color: {{ muted }}">Pickup code</div><div style="font-size: 24px; font-weight: 600; letter-spacing: 0.1em; line-height: 1.1; font-variant-numeric: tabular-nums">{{ code }}</div></div>
+      <span style="font-size: 13px; font-weight: 500; padding: 7px 12px; border-radius: 10px; background: {{ ctaBg }}; color: {{ ctaInk }}">Directions</span>
+    </div>
+  </sc-if>
+  <sc-if value="{{ printing }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+          <div style="height: 4px; border-radius: 2px; background: {{ s.track }}; overflow: hidden">
+            <div style="height: 4px; width: 100%; background: {{ s.fillColor }}; transform-origin: 0 50%; {{ s.fill }}"></div>
+          </div>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; color: {{ muted }}; font-variant-numeric: tabular-nums">{{ eta }}</span>
+    </div>
+  </sc-if>
+</a>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx"},"stage":{"editor":"enum","options":["ready","printing","placed"],"default":"printing"},"file":{"editor":"text","default":"Resume_2026.pdf"},"station":{"editor":"text","default":"Home Station"},"code":{"editor":"text","default":"4821"},"price":{"editor":"text","default":"$6.65"},"eta":{"editor":"text","default":"~2 min"},"cardWidth":{"editor":"int","default":300},"href":{"editor":null,"default":""},"cardLabel":{"editor":null,"default":""},"$preview":{"width":300,"height":150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const THEMES = {
+      onyx: { surface: '#FFFFFF', soft: '#EFEBE3', ink: '#151515', muted: '#6A665E', line: '#E6E1D7', btn: '#151515', onBtn: '#F6F4EF', onBtnMuted: '#B9B4AA', detail: '#7E6129' },
+      midnight: { surface: '#171B21', soft: '#232932', ink: '#F2EFE8', muted: '#A2A6AD', line: '#2A2F37', btn: '#D9C08B', onBtn: '#14130F', onBtnMuted: '#5E5440', detail: '#D9C08B' },
+      sage: { surface: '#FFFFFF', soft: '#E9ECE5', ink: '#1A2420', muted: '#5D6862', line: '#DEE2DA', btn: '#2E4A3D', onBtn: '#F2F3EE', onBtnMuted: '#B4C4BA', detail: '#2E4A3D' },
+      navy: { surface: '#FFFFFF', soft: '#EAEDF2', ink: '#111A2C', muted: '#5C6474', line: '#E0E3E9', btn: '#14213D', onBtn: '#F4F5F7', onBtnMuted: '#A9B2C6', detail: '#14213D' }
+    };
+    const t = THEMES[this.props.theme] || THEMES.onyx;
+    const stage = this.props.stage || 'printing';
+    const ready = stage === 'ready';
+    const cur = stage === 'placed' ? 0 : 1;
+    const station = this.props.station ?? 'Home Station';
+    return {
+      ready, printing: !ready,
+      w: (this.props.cardWidth ?? 300) + 'px',
+      href: this.props.href || (ready ? 'LuxOrderReady.dc.html' : 'LuxOrderPrinting.dc.html'),
+      file: this.props.file ?? 'Resume_2026.pdf',
+      code: this.props.code ?? '4821',
+      price: this.props.price ?? '$6.65',
+      eta: this.props.eta ?? '~2 min',
+      meta: ready ? (station + ' · Pay when you collect') : (station + ' · Code ' + (this.props.code ?? '4821')),
+      statusLabel: ready ? 'Ready for pickup' : stage === 'placed' ? 'In queue' : 'Printing',
+      bg: ready ? t.btn : t.surface,
+      border: ready ? t.btn : t.line,
+      ink: ready ? t.onBtn : t.ink,
+      muted: ready ? t.onBtnMuted : t.muted,
+      pillBg: ready ? 'rgba(255,255,255,0.14)' : t.soft,
+      pillInk: ready ? t.onBtn : t.ink,
+      dot: ready ? '#5BC487' : t.detail,
+      ctaBg: t.onBtn, ctaInk: t.btn,
+      steps: [0, 1, 2, 3].map((i) => ({
+        track: t.line, fillColor: t.btn,
+        fill: i < cur ? 'transform: scaleX(1)' : i === cur ? 'animation: p4yFill 1.4s ease-in-out infinite alternate' : 'transform: scaleX(0)'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

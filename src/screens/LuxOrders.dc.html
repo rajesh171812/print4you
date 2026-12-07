@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orders and drafts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.8}
+.p4y-strip{scrollbar-width:none}.p4y-strip::-webkit-scrollbar{display:none}
+@keyframes p4ySheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes p4yFade{from{opacity:0}to{opacity:1}}
+@keyframes p4yRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes p4yPing2{0%{transform:scale(1);opacity:.5}100%{transform:scale(2.4);opacity:0}}
+@keyframes p4yDotPop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+@keyframes p4yLine{to{transform:scaleY(1)}}
+@keyframes p4ySweep{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; font-family: Geist, Inter, system-ui, sans-serif; background: {{ rootBg }}">
+  <div style="position: absolute; inset: 0; background: {{ t.bg }}; color: {{ t.ink }}; display: flex; flex-direction: column; transition: transform .35s ease, border-radius .35s ease; transform-origin: 50% 0; {{ mainStyle }}">
+    <div class="p4y-strip" style="flex: 1; overflow-y: auto; padding: 22px 24px 24px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h1 style="margin: 0; font-weight: 600; font-size: 32px; letter-spacing: -0.035em">Orders</h1>
+        <a href="LuxCheckout.dc.html" aria-label="New print" style="width: 44px; height: 44px; border-radius: 22px; background: {{ t.btn }}; color: {{ t.onBtn }}; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+        </a>
+      </div>
+
+      <div style="margin-top: 18px; display: flex; gap: 26px; border-bottom: 1px solid {{ t.line }}">
+        <button onClick="{{ showOrders }}" style="font: inherit; font-size: 15px; background: none; border: 0; padding: 10px 0 12px; margin-bottom: -1px; {{ ordersTab }}">Orders</button>
+        <button onClick="{{ showDrafts }}" style="font: inherit; font-size: 15px; background: none; border: 0; padding: 10px 0 12px; margin-bottom: -1px; {{ draftsTab }}">Drafts · 2</button>
+      </div>
+
+      <sc-if value="{{ onOrders }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column">
+          <div style="margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap">
+            <span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 13px; font-weight: 500"><span style="width: 7px; height: 7px; border-radius: 4px; background: #5BC487"></span>2 ready</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid {{ t.line }}; font-size: 13px"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{ t.detail }}"></span>2 printing</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid {{ t.line }}; font-size: 13px"><span style="width: 7px; height: 7px; border-radius: 4px; border: 1.5px solid {{ t.muted }}; box-sizing: border-box"></span>1 in queue</span>
+          </div>
+
+          <div style="font-size: 13px; font-weight: 600; margin-top: 20px">Ready for pickup</div>
+          <div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">Held for 48 hours · pay when you collect</div>
+          <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{ readyList }}" as="o" hint-placeholder-count="2">
+              <div style="position: relative; height: 150px">
+                <dc-import name="LuxOrderCard" theme="{{ o.theme }}" stage="{{ o.stage }}" file="{{ o.file }}" station="{{ o.station }}" code="{{ o.code }}" price="{{ o.price }}" eta="{{ o.eta }}" card-width="{{ 342 }}" hint-size="342px,150px"></dc-import>
+                <button aria-label="{{ o.aria }}" onClick="{{ o.open }}" style="position: absolute; inset: 0; border: 0; padding: 0; border-radius: 20px; background: transparent; cursor: pointer"></button>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="font-size: 13px; font-weight: 600; margin-top: 22px">Printing now</div>
+          <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{ printList }}" as="o" hint-placeholder-count="2">
+              <div style="position: relative; height: 150px">
+                <dc-import name="LuxOrderCard" theme="{{ o.theme }}" stage="{{ o.stage }}" file="{{ o.file }}" station="{{ o.station }}" code="{{ o.code }}" price="{{ o.price }}" eta="{{ o.eta }}" card-width="{{ 342 }}" hint-size="342px,150px"></dc-import>
+                <button aria-label="{{ o.aria }}" onClick="{{ o.open }}" style="position: absolute; inset: 0; border: 0; padding: 0; border-radius: 20px; background: transparent; cursor: pointer"></button>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="font-size: 13px; font-weight: 600; margin-top: 22px">In queue</div>
+          <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{ queueList }}" as="o" hint-placeholder-count="1">
+              <div style="position: relative; height: 150px">
+                <dc-import name="LuxOrderCard" theme="{{ o.theme }}" stage="{{ o.stage }}" file="{{ o.file }}" station="{{ o.station }}" code="{{ o.code }}" price="{{ o.price }}" eta="{{ o.eta }}" card-width="{{ 342 }}" hint-size="342px,150px"></dc-import>
+                <button aria-label="{{ o.aria }}" onClick="{{ o.open }}" style="position: absolute; inset: 0; border: 0; padding: 0; border-radius: 20px; background: transparent; cursor: pointer"></button>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="font-size: 13px; font-weight: 600; margin-top: 24px">Past</div>
+          <div style="margin-top: 2px">
+            <sc-for list="{{ pastList }}" as="o" hint-placeholder-count="3">
+              <button onClick="{{ o.open }}" style="width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid {{ o.line }}; padding: 14px 0; display: flex; gap: 12px; align-items: center">
+                <div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 500">{{ o.file }}</div><div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: {{ o.muted }}; margin-top: 4px"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{ o.dot }}"></span>{{ o.when }}</div></div>
+                <div style="font-size: 15px; color: {{ o.priceInk }}">{{ o.price }}</div>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ onDrafts }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column">
+          <div style="font-size: 13px; color: {{ t.muted }}; margin-top: 18px; line-height: 1.5">Your file and settings are kept. Nothing prints until you place the order.</div>
+          <div style="padding: 16px 0; border-bottom: 1px solid {{ t.line }}; display: flex; gap: 12px; align-items: center; margin-top: 8px">
+            <div style="flex: 1"><div style="font-size: 15px; font-weight: 500">Lease agreement.pdf</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 3px">B&amp;W · Double-sided · $0.85 · Dec 3</div></div>
+            <a href="LuxCheckoutDoc.dc.html" style="font-size: 14px; text-decoration: none; color: {{ t.detail }}; padding: 10px 0">Continue</a>
+          </div>
+          <div style="padding: 16px 0; border-bottom: 1px solid {{ t.line }}; display: flex; gap: 12px; align-items: center">
+            <div style="flex: 1"><div style="font-size: 15px; font-weight: 500">Bake sale flyer.png</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 3px">Color · 10 copies · $4.25 · Dec 1</div></div>
+            <a href="LuxCheckoutDoc.dc.html" style="font-size: 14px; text-decoration: none; color: {{ t.detail }}; padding: 10px 0">Continue</a>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <nav aria-label="Main" style="height: 78px; flex-shrink: 0; border-top: 1px solid {{ t.line }}; background: {{ t.bg }}; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 10px; box-sizing: border-box">
+      <a href="LuxHome.dc.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: {{ t.muted }}">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+      <a href="LuxOrders.dc.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: {{ t.ink }}">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"></rect><path d="M9 8h6M9 12h6M9 16h3"></path></svg>Orders</a>
+      <a href="LuxSettings.dc.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: {{ t.muted }}">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Settings</a>
+    </nav>
+  </div>
+
+  <sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+    <button aria-label="Close order details" onClick="{{ close }}" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(0,0,0,0.32); animation: p4yFade .25s ease"></button>
+    <div role="dialog" aria-label="Order details" style="position: absolute; left: 0; right: 0; bottom: 0; height: 790px; background: {{ t.surface }}; color: {{ t.ink }}; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,0.18); display: flex; flex-direction: column; animation: p4ySheet .35s cubic-bezier(.2,.8,.2,1)">
+      <div style="width: 38px; height: 5px; border-radius: 3px; background: {{ t.line }}; align-self: center; margin-top: 8px; flex-shrink: 0"></div>
+      <div style="padding: 10px 16px 0 24px; display: flex; align-items: flex-start; gap: 10px; flex-shrink: 0">
+        <div style="flex: 1; min-width: 0">
+          <div style="font-size: 21px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ d.file }}</div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px">
+            <span style="display: inline-flex; align-items: center; gap: 7px; height: 24px; padding: 0 10px; border-radius: 12px; font-size: 12px; font-weight: 600; {{ d.pill }}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{ d.dot }}"></span>{{ d.status }}</span>
+            <span style="font-size: 12px; color: {{ t.muted }}">Order {{ d.num }}</span>
+          </div>
+        </div>
+        <button aria-label="Close" onClick="{{ close }}" style="width: 36px; height: 36px; border-radius: 18px; border: 0; background: {{ t.soft }}; color: {{ t.ink }}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
+
+      <div class="p4y-strip" style="flex: 1; overflow-y: auto; padding-bottom: 12px">
+        <div style="margin-top: 14px; background: {{ t.soft }}; padding: 14px 0 12px">
+          <div class="p4y-strip" style="display: flex; gap: 12px; overflow-x: auto; padding: 0 24px">
+            <sc-for list="{{ d.pages }}" as="p" hint-placeholder-count="3">
+              <div style="flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 6px">
+                <div style="width: 120px; height: 155px; border-radius: 3px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 6px 16px rgba(0,0,0,0.08)">
+                  <div style="width: 240px; height: 310px; transform: scale(0.5); transform-origin: 0 0">
+                    <dc-import name="LuxPage" page-n="{{ p.n }}" color="{{ p.color }}" hint-size="240px,310px"></dc-import>
+                  </div>
+                </div>
+                <span style="font-size: 11px; color: {{ p.muted }}">Page {{ p.n }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="padding: 8px 24px 0; font-size: 12px; color: {{ t.muted }}">{{ d.previewCaption }}</div>
+        </div>
+
+        <div style="padding: 0 24px">
+          <sc-if value="{{ d.isReady }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top: 16px; border-radius: 18px; background: {{ t.btn }}; color: {{ t.onBtn }}; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center">
+              <div><div style="font-size: 12px; opacity: 0.75">Pickup code</div><div style="font-size: 34px; font-weight: 600; letter-spacing: 0.12em; line-height: 1.1; font-variant-numeric: tabular-nums">{{ d.code }}</div></div>
+              <div style="font-size: 12px; opacity: 0.75; text-align: right; line-height: 1.5">Show at the station<br>{{ d.holdNote }}</div>
+            </div>
+          </sc-if>
+
+          <div style="margin-top: 16px; display: flex; flex-direction: column">
+            <sc-for list="{{ d.timeline }}" as="s" hint-placeholder-count="4">
+              <div style="display: flex; gap: 12px; align-items: stretch; animation: p4yRise .45s ease-out both; animation-delay: {{ s.delay }}">
+                <div style="display: flex; flex-direction: column; align-items: center; width: 18px">
+                  <div style="position: relative; width: 18px; height: 18px; margin-top: 1px">
+                    <sc-if value="{{ s.pulse }}" hint-placeholder-val="{{ false }}">
+                      <span style="position: absolute; inset: 0; border-radius: 9px; background: {{ s.pulseColor }}; animation: p4yPing2 1.8s ease-out infinite"></span>
+                    </sc-if>
+                    <div style="position: relative; width: 18px; height: 18px; border-radius: 9px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; animation: p4yDotPop .45s cubic-bezier(.3,1.6,.5,1) both; animation-delay: {{ s.popDelay }}; {{ s.dot }}">
+                      <sc-if value="{{ s.check }}" hint-placeholder-val="{{ true }}">
+                        <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="{{ s.checkInk }}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                      </sc-if>
+                      <sc-if value="{{ s.cross }}" hint-placeholder-val="{{ false }}">
+                        <svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                      </sc-if>
+                    </div>
+                  </div>
+                  <div style="flex: 1; width: 2px; min-height: 16px; margin: 3px 0; border-radius: 1px; position: relative; overflow: hidden; background: {{ s.track }}">
+                    <div style="position: absolute; inset: 0; background: {{ s.fillColor }}; transform-origin: 50% 0; transform: scaleY(0); animation: {{ s.lineAnim }}"></div>
+                  </div>
+                </div>
+                <div style="flex: 1; padding-bottom: 14px">
+                  <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="{{ s.text }}">{{ s.label }}</span><span style="color: {{ s.muted }}; font-size: 13px; font-variant-numeric: tabular-nums">{{ s.time }}</span></div>
+                  <sc-if value="{{ s.working }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin-top: 7px; height: 3px; width: 140px; border-radius: 2px; background: {{ s.track }}; overflow: hidden">
+                      <div style="height: 3px; width: 40%; border-radius: 2px; background: {{ s.fillColor }}; animation: p4ySweep 1.4s ease-in-out infinite"></div>
+                    </div>
+                    <div style="font-size: 12px; color: {{ s.muted }}; margin-top: 5px">{{ s.note }}</div>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ d.showNotify }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ d.notifyOn }}" hint-placeholder-val="{{ true }}">
+              <div style="margin: 2px 0 16px; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: {{ t.soft }}; animation: p4yRise .35s ease-out both">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ t.ink }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+                <div style="flex: 1; font-size: 14px">We’ll notify you when it’s ready</div>
+                <button onClick="{{ d.notifyOff }}" style="font: inherit; font-size: 13px; background: none; border: 0; padding: 8px 0; color: {{ t.detail }}">Turn off</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ d.notifyOffState }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ d.notifyOnFn }}" style="margin: 2px 0 16px; width: 100%; height: 50px; border-radius: 14px; border: 1.5px solid {{ t.btn }}; background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: {{ t.ink }}; display: flex; align-items: center; justify-content: center; gap: 8px; animation: p4yRise .35s ease-out both">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>Notify me when ready</button>
+            </sc-if>
+          </sc-if>
+
+          <div style="border-top: 1px solid {{ t.line }}">
+            <div style="display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid {{ t.line }}">
+              <div style="width: 84px; font-size: 13px; color: {{ t.muted }}">Station</div>
+              <div style="flex: 1"><div style="font-size: 15px; font-weight: 500">{{ d.station }}</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">{{ d.stationSub }}</div></div>
+              <a href="#" style="font-size: 14px; text-decoration: none; color: {{ t.detail }}">Directions</a>
+            </div>
+            <div style="display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid {{ t.line }}">
+              <div style="width: 84px; font-size: 13px; color: {{ t.muted }}">Print</div>
+              <div style="flex: 1"><div style="font-size: 15px; font-weight: 500">{{ d.printLine }}</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">{{ d.printSub }}</div></div>
+            </div>
+            <div style="display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid {{ t.line }}">
+              <div style="width: 84px; font-size: 13px; color: {{ t.muted }}">Payment</div>
+              <div style="flex: 1"><div style="font-size: 15px; font-weight: 500">{{ d.payLine }}</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">{{ d.priceSub }}</div></div>
+              <div style="font-size: 18px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{ d.price }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding: 12px 24px 28px; border-top: 1px solid {{ t.line }}; display: flex; gap: 10px; flex-shrink: 0">
+        <button style="height: 52px; padding: 0 18px; border-radius: 15px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: {{ d.secondaryInk }}">{{ d.secondary }}</button>
+        <a href="{{ d.primaryHref }}" style="flex: 1; text-decoration: none; height: 52px; border-radius: 15px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center">{{ d.primary }}</a>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"notify":{"editor":"boolean","default":true,"section":"State"},"detail":{"editor":"enum","options":["none","tix","pass","resume","flyer","thesis","tax","garage","notes"],"default":"none","section":"State"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'orders', detail: props.detail && props.detail !== 'none' ? props.detail : null, notifyGlobal: props.notify !== false, perOrder: {} };
+  }
+  componentDidUpdate(prev) {
+    if (prev.detail !== this.props.detail) this.setState({ detail: this.props.detail && this.props.detail !== 'none' ? this.props.detail : null });
+    if (prev.notify !== this.props.notify) this.setState({ notifyGlobal: this.props.notify !== false, perOrder: {} });
+  }
+  renderVals() {
+    const THEMES = {
+      onyx: { bg: '#F6F4EF', surface: '#FFFFFF', soft: '#EFEBE3', ink: '#151515', muted: '#6A665E', line: '#E6E1D7', btn: '#151515', onBtn: '#F6F4EF', detail: '#7E6129' },
+      midnight: { bg: '#0E1115', surface: '#171B21', soft: '#20252D', ink: '#F2EFE8', muted: '#A2A6AD', line: '#2A2F37', btn: '#D9C08B', onBtn: '#14130F', detail: '#D9C08B' },
+      sage: { bg: '#F2F3EE', surface: '#FFFFFF', soft: '#E9ECE5', ink: '#1A2420', muted: '#5D6862', line: '#DEE2DA', btn: '#2E4A3D', onBtn: '#F2F3EE', detail: '#2E4A3D' },
+      navy: { bg: '#F4F5F7', surface: '#FFFFFF', soft: '#EAEDF2', ink: '#111A2C', muted: '#5C6474', line: '#E0E3E9', btn: '#14213D', onBtn: '#F4F5F7', detail: '#14213D' }
+    };
+    const themeKey = this.props.theme || 'onyx';
+    const t = THEMES[themeKey] || THEMES.onyx;
+    const s = this.state;
+    const ST = {
+      home: { name: 'Home Station', sub: '0.2 mi · Open until 10 pm' },
+      river: { name: 'Riverside Studio', sub: '1.9 mi · Open until 9 pm' }
+    };
+    const O = {
+      tix: { file: 'Event tickets.pdf', stage: 'ready', st: 'river', code: '3157', num: '#P4Y-2077', total: 1, from: 1, to: 1, color: true, duplex: false, copies: 2, times: ['10:12 am', '10:13 am', '10:15 am', ''], hold: 'Held until Dec 7' },
+      pass: { file: 'Boarding pass.pdf', stage: 'ready', st: 'home', code: '7740', num: '#P4Y-2079', total: 1, from: 1, to: 1, color: true, duplex: false, copies: 1, times: ['10:40 am', '10:41 am', '10:42 am', ''], hold: 'Held until Dec 7' },
+      resume: { file: 'Resume_2026.pdf', stage: 'printing', st: 'home', code: '4821', num: '#P4Y-2081', total: 12, from: 1, to: 8, color: true, duplex: true, copies: 2, times: ['11:42 am', '11:43 am', '~2 min', ''], eta: '~2 min' },
+      flyer: { file: 'Garden party flyer.png', stage: 'printing', st: 'river', code: '5208', num: '#P4Y-2082', total: 1, from: 1, to: 1, color: true, duplex: false, copies: 10, times: ['11:44 am', '11:45 am', '~4 min', ''], eta: '~4 min' },
+      thesis: { file: 'Thesis chapter 2.pdf', stage: 'placed', st: 'home', code: '6119', num: '#P4Y-2083', total: 24, from: 1, to: 24, color: false, duplex: true, copies: 1, times: ['11:46 am', '2 jobs ahead', '', ''], eta: '2 ahead' },
+      tax: { file: 'Tax form.pdf', stage: 'collected', st: 'home', code: '2290', num: '#P4Y-2064', total: 6, from: 1, to: 6, color: false, duplex: true, copies: 1, times: ['Dec 2, 3:58 pm', '3:59 pm', '4:01 pm', '4:10 pm'], when: 'Collected Dec 2' },
+      garage: { file: 'Garage sale sign.png', stage: 'collected', st: 'river', code: '1835', num: '#P4Y-2051', total: 1, from: 1, to: 1, color: true, duplex: false, copies: 5, times: ['Nov 28, 9:20 am', '9:21 am', '9:24 am', '11:02 am'], when: 'Collected Nov 28' },
+      notes: { file: 'Notes ch3.pdf', stage: 'cancelled', st: 'home', code: '1502', num: '#P4Y-2040', total: 15, from: 4, to: 15, color: false, duplex: false, copies: 1, times: ['Nov 20, 8:05 pm', '', '', ''], when: 'Cancelled Nov 20' }
+    };
+    const money = (n) => '$' + n.toFixed(2);
+    const calc = (o) => { const pages = o.to - o.from + 1; const rate = o.color ? 0.40 : 0.10; const sides = pages * o.copies; return { pages, rate, sides, total: sides * rate + 0.25 }; };
+    const aria = (id) => 'Open details for ' + O[id].file;
+    const card = (id) => { const o = O[id]; return { theme: themeKey, stage: o.stage, file: o.file, station: ST[o.st].name, code: o.code, price: money(calc(o).total), eta: o.eta || '', aria: aria(id), open: () => this.setState({ detail: id }) }; };
+    const past = (id) => { const o = O[id]; const c = o.stage === 'cancelled'; return { file: o.file, when: o.when, price: money(calc(o).total), dot: c ? '#B5483B' : '#3E9B63', muted: t.muted, line: t.line, priceInk: c ? t.muted : t.ink, open: () => this.setState({ detail: id }) }; };
+
+    let d = { file: '', pages: [], timeline: [] };
+    const o = s.detail ? O[s.detail] : null;
+    if (o) {
+      const c = calc(o);
+      const order = ['placed', 'printing', 'ready', 'collected'];
+      const cancelled = o.stage === 'cancelled';
+      const idx = cancelled ? 0 : order.indexOf(o.stage);
+      const labels = cancelled ? ['Placed', 'Cancelled', '', ''] : ['Placed', 'Printing', 'Ready for pickup', 'Collected'];
+      const nPrev = Math.min(c.pages, 6);
+      const pages = [];
+      for (let i = 0; i < nPrev; i++) pages.push({ n: o.from + i, color: o.color, muted: t.muted });
+      const statusMap = { ready: 'Ready for pickup', printing: 'Printing', placed: 'In queue', collected: 'Collected', cancelled: 'Cancelled' };
+      const pillMap = {
+        ready: ['background: ' + t.btn + '; color: ' + t.onBtn, '#5BC487'],
+        printing: ['background: ' + t.soft + '; color: ' + t.ink, t.detail],
+        placed: ['background: ' + t.soft + '; color: ' + t.ink, t.muted],
+        collected: ['background: ' + t.soft + '; color: ' + t.ink, '#3E9B63'],
+        cancelled: ['background: ' + t.soft + '; color: ' + t.ink, '#B5483B']
+      };
+      const actions = {
+        ready: ['Get help', 'Get directions', '#'],
+        printing: ['Contact station', 'Get directions', '#'],
+        placed: ['Cancel order', 'Get directions', '#'],
+        collected: ['Get receipt', 'Print again', 'LuxCheckoutDoc.dc.html'],
+        cancelled: ['Get help', 'Print again', 'LuxCheckoutDoc.dc.html']
+      }[o.stage];
+      const steps = cancelled ? 2 : 4;
+      const notifyOn = s.perOrder[s.detail] !== undefined ? s.perOrder[s.detail] : s.notifyGlobal;
+      const timeline = [];
+      const notes = { printing: 'Printing page by page', placed: 'Waiting for the printer' };
+      for (let i = 0; i < steps; i++) {
+        const done = cancelled ? true : i < idx || (i === idx && o.stage !== 'printing' && o.stage !== 'placed');
+        const current = !cancelled && i === idx && (o.stage === 'printing' || o.stage === 'placed');
+        const isCancelStep = cancelled && i === 1;
+        const delay = 0.12 + i * 0.14;
+        const segDone = i < steps - 1 && (cancelled || i < idx);
+        timeline.push({
+          label: labels[i], time: o.times[i] || '', muted: t.muted,
+          delay: delay.toFixed(2) + 's', popDelay: (delay + 0.08).toFixed(2) + 's',
+          dot: isCancelStep ? 'background: #B5483B' : done ? ('background: ' + t.btn) : current ? ('border: 3px solid ' + t.btn + '; background: ' + t.surface) : ('border: 1.5px solid ' + t.line + '; background: ' + t.surface),
+          check: done && !isCancelStep, cross: isCancelStep, checkInk: t.onBtn,
+          pulse: current || (o.stage === 'ready' && i === idx),
+          pulseColor: o.stage === 'ready' && i === idx ? '#5BC487' : t.btn,
+          track: i === steps - 1 ? 'transparent' : t.line,
+          fillColor: isCancelStep || (cancelled && i === 0) ? '#B5483B' : t.btn,
+          lineAnim: segDone ? ('p4yLine .5s ease-out ' + (delay + 0.25).toFixed(2) + 's forwards') : 'none',
+          working: current, note: notes[o.stage] || '',
+          text: done || current ? ('color: ' + t.ink + '; font-weight: ' + (current || (o.stage === 'ready' && i === idx) ? '600' : '500')) : ('color: ' + t.muted)
+        });
+      }
+      d = {
+        file: o.file, num: o.num, code: o.code, holdNote: o.hold || '',
+        status: statusMap[o.stage], pill: pillMap[o.stage][0], dot: pillMap[o.stage][1],
+        isReady: o.stage === 'ready',
+        pages,
+        previewCaption: (c.pages > nPrev ? ('Showing ' + nPrev + ' of ' + c.pages + ' printed pages') : (c.pages + (c.pages === 1 ? ' page' : ' pages'))) + ' · ' + (o.color ? 'Color' : 'B&W'),
+        timeline,
+        station: ST[o.st].name, stationSub: ST[o.st].sub,
+        printLine: (o.from === 1 && o.to === o.total ? (o.total === 1 ? '1 page' : 'All ' + o.total + ' pages') : ('Pages ' + o.from + '–' + o.to + ' of ' + o.total)) + ' · ' + (o.color ? 'Color' : 'B&W'),
+        printSub: (o.duplex ? 'Double-sided' : 'Single-sided') + ' · ' + o.copies + (o.copies === 1 ? ' copy' : ' copies') + ' · Letter',
+        payLine: o.stage === 'collected' ? 'Paid at station' : cancelled ? 'Not charged' : 'Pay at station',
+        priceSub: c.sides + ' sides × ' + money(c.rate) + ' + $0.25 fee',
+        price: money(c.total),
+        secondary: actions[0], primary: actions[1], primaryHref: actions[2],
+        secondaryInk: o.stage === 'placed' ? '#B5483B' : t.ink,
+        showNotify: o.stage === 'printing' || o.stage === 'placed',
+        notifyOn: notifyOn, notifyOffState: !notifyOn,
+        notifyOff: () => this.setState({ perOrder: Object.assign({}, s.perOrder, { [s.detail]: false }) }),
+        notifyOnFn: () => this.setState({ perOrder: Object.assign({}, s.perOrder, { [s.detail]: true }) })
+      };
+    }
+    const onOrders = s.tab === 'orders';
+    const on = 'color: ' + t.ink + '; font-weight: 600; border-bottom: 2px solid ' + t.ink;
+    const off = 'color: ' + t.muted + '; font-weight: 400; border-bottom: 2px solid transparent';
+    const open = !!o;
+    return {
+      t, d, open,
+      rootBg: open ? '#000000' : t.bg,
+      mainStyle: open ? 'transform: scale(0.92) translateY(14px); border-radius: 14px; overflow: hidden' : '',
+      readyList: ['tix', 'pass'].map(card),
+      printList: ['resume', 'flyer'].map(card),
+      queueList: ['thesis'].map(card),
+      pastList: ['tax', 'garage', 'notes'].map(past),
+      onOrders, onDrafts: !onOrders,
+      ordersTab: onOrders ? on : off, draftsTab: onOrders ? off : on,
+      showOrders: () => this.setState({ tab: 'orders' }),
+      showDrafts: () => this.setState({ tab: 'drafts' }),
+      close: () => this.setState({ detail: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

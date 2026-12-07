@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in and account</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.8}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{ t.bg }}; color: {{ t.ink }}; font-family: Geist, Inter, system-ui, sans-serif; display: flex; flex-direction: column; padding: 16px 24px 30px; position: relative; overflow: hidden">
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+    <style>
+      @keyframes p4yIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+      @keyframes p4yPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+      @keyframes p4yCaret{0%,49%{opacity:1}50%,100%{opacity:0}}
+      @keyframes p4ySheetUp{from{transform:translateY(100%)}to{transform:none}}
+      @keyframes p4yScan{0%,100%{transform:scale(1)}50%{transform:scale(.94)}}
+      @keyframes p4yShake{0%,100%{transform:none}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+    </style>
+  </svg>
+
+  <div style="height: 44px; display: flex; align-items: center; justify-content: space-between">
+    <sc-if value="{{ hasBack }}" hint-placeholder-val="{{ false }}">
+      <button aria-label="Back" onClick="{{ back }}" style="width: 44px; height: 44px; margin-left: -12px; border: 0; background: none; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+      </button>
+    </sc-if>
+    <sc-if value="{{ noBack }}" hint-placeholder-val="{{ true }}">
+      <div style="font-size: 18px; font-weight: 600; letter-spacing: -0.03em">Print4you</div>
+    </sc-if>
+    <sc-if value="{{ isEmail }}" hint-placeholder-val="{{ true }}">
+      <a href="LuxHome.dc.html" style="font-size: 14px; text-decoration: none; color: {{ t.muted }}; padding: 12px 0">Skip for now</a>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ isEmail }}" hint-placeholder-val="{{ true }}">
+    <div style="flex: 1; display: flex; flex-direction: column; animation: p4yIn .35s ease-out both">
+      <div style="flex: 1"></div>
+      <h1 style="margin: 0; font-size: 38px; font-weight: 600; letter-spacing: -0.045em; line-height: 1.02">Print anything.<br>Collect nearby.</h1>
+      <div style="font-size: 15px; color: {{ t.muted }}; margin-top: 12px; line-height: 1.5">Enter your email to sign in or create an account.</div>
+      <input type="email" aria-label="Email" placeholder="Email address" style="margin-top: 26px; height: 56px; box-sizing: border-box; border-radius: 16px; border: 1.5px solid {{ t.ink }}; background: {{ t.surface }}; padding: 0 18px; font: inherit; font-size: 17px; color: {{ t.ink }}">
+      <button onClick="{{ goPassword }}" style="margin-top: 12px; height: 56px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">Continue</button>
+      <div style="display: flex; align-items: center; gap: 12px; margin: 26px 0 16px; font-size: 13px; color: {{ t.muted }}"><div style="flex: 1; height: 1px; background: {{ t.line }}"></div>or<div style="flex: 1; height: 1px; background: {{ t.line }}"></div></div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <button onClick="{{ goOffer }}" style="height: 50px; border-radius: 15px; border: 1px solid {{ t.line }}; background: transparent; color: {{ t.ink }}; font: inherit; font-size: 15px; font-weight: 500">Apple</button>
+        <button onClick="{{ goOffer }}" style="height: 50px; border-radius: 15px; border: 1px solid {{ t.line }}; background: transparent; color: {{ t.ink }}; font: inherit; font-size: 15px; font-weight: 500">Google</button>
+      </div>
+      <div style="flex: 1.2"></div>
+      <div style="text-align: center; font-size: 12px; color: {{ t.muted }}; line-height: 1.5">By continuing you agree to the Terms and Privacy policy.</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPassword }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; display: flex; flex-direction: column; animation: p4yIn .35s ease-out both">
+      <h1 style="margin: 20px 0 0; font-size: 32px; font-weight: 600; letter-spacing: -0.04em; line-height: 1.05">Enter your password</h1>
+      <button onClick="{{ goEmail }}" style="align-self: flex-start; margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px 0 4px; border-radius: 18px; border: 1px solid {{ t.line }}; background: {{ t.surface }}; font: inherit; font-size: 14px; color: {{ t.ink }}">
+        <span style="width: 28px; height: 28px; border-radius: 14px; background: {{ t.btn }}; color: {{ t.onBtn }}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">N</span>name@email.com<span style="font-size: 13px; color: {{ t.detail }}; padding: 0 8px">Change</span></button>
+      <span style="position: relative; display: block; margin-top: 22px; {{ shake }}">
+        <input type="password" aria-label="Password" defaultValue="printer123" style="width: 100%; height: 56px; box-sizing: border-box; border-radius: 16px; border: {{ pwBorder }}; background: {{ t.surface }}; padding: 0 64px 0 18px; font: inherit; font-size: 17px; color: {{ t.ink }}">
+        <span style="position: absolute; right: 18px; top: 19px; font-size: 13px; color: {{ t.detail }}">Show</span>
+      </span>
+      <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="margin-top: 10px; font-size: 13px; color: #B5483B; line-height: 1.4; animation: p4yIn .3s ease-out both">Incorrect password. Try again, or reset it below.</div>
+      </sc-if>
+      <button onClick="{{ signIn }}" style="margin-top: 14px; height: 56px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">Sign in</button>
+      <div style="margin-top: 6px; display: flex; justify-content: space-between">
+        <button onClick="{{ goForgot }}" style="font: inherit; font-size: 14px; background: none; border: 0; padding: 12px 0; color: {{ t.detail }}">Forgot password?</button>
+        <button onClick="{{ goLoginCode }}" style="font: inherit; font-size: 14px; background: none; border: 0; padding: 12px 0; color: {{ t.detail }}">Email me a code</button>
+      </div>
+      <div style="flex: 1"></div>
+      <div style="text-align: center; font-size: 14px; color: {{ t.muted }}">New to Print4you? <button onClick="{{ goSignup }}" style="font: inherit; font-size: 14px; font-weight: 600; background: none; border: 0; padding: 8px 2px; color: {{ t.ink }}">Create account</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isReturning }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; animation: p4yIn .35s ease-out both">
+      <div style="flex: 1"></div>
+      <div style="width: 72px; height: 72px; border-radius: 36px; background: {{ t.btn }}; color: {{ t.onBtn }}; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 600">N</div>
+      <h1 style="margin: 20px 0 0; font-size: 30px; font-weight: 600; letter-spacing: -0.04em">Welcome back</h1>
+      <div style="font-size: 15px; color: {{ t.muted }}; margin-top: 6px">name@email.com</div>
+      <button onClick="{{ goScan }}" aria-label="Unlock with Face ID" style="margin-top: 40px; width: 112px; height: 112px; border-radius: 32px; border: 0; background: {{ t.soft }}; display: flex; align-items: center; justify-content: center; {{ scanAnim }}"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 48 48" fill="none" stroke="{{ scanColor }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14V9a5 5 0 0 1 5-5h5M34 4h5a5 5 0 0 1 5 5v5M44 34v5a5 5 0 0 1-5 5h-5M14 44H9a5 5 0 0 1-5-5v-5"></path><path d="M17 18v4M31 18v4M24 18v9h-2M18 33c3.5 3 8.5 3 12 0"></path></svg></button>
+      <div style="margin-top: 14px; font-size: 15px; font-weight: 500; {{ scanTextStyle }}">{{ scanText }}</div>
+      <div style="flex: 1.3"></div>
+      <button onClick="{{ goPassword }}" style="width: 100%; height: 52px; border-radius: 15px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: {{ t.ink }}">Use password instead</button>
+      <button onClick="{{ goEmail }}" style="margin-top: 6px; height: 44px; border: 0; background: none; font: inherit; font-size: 14px; color: {{ t.detail }}">Not you? Switch account</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isSignup }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; display: flex; flex-direction: column; animation: p4yIn .35s ease-out both">
+      <h1 style="margin: 16px 0 0; font-size: 32px; font-weight: 600; letter-spacing: -0.04em; line-height: 1.05">Create your account</h1>
+      <div style="font-size: 15px; color: {{ t.muted }}; margin-top: 8px; line-height: 1.5">Track orders, save stations and pay faster.</div>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: {{ t.muted }}; margin-top: 24px">Full name
+        <input type="text" defaultValue="Your name" style="height: 50px; box-sizing: border-box; border-radius: 13px; border: 1px solid {{ t.line }}; background: {{ t.surface }}; padding: 0 14px; font: inherit; font-size: 16px; color: {{ t.ink }}">
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: {{ t.muted }}; margin-top: 12px">Email
+        <input type="email" defaultValue="name@email.com" style="height: 50px; box-sizing: border-box; border-radius: 13px; border: 1px solid {{ t.line }}; background: {{ t.surface }}; padding: 0 14px; font: inherit; font-size: 16px; color: {{ t.ink }}">
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: {{ t.muted }}; margin-top: 12px">Password
+        <input type="password" defaultValue="printer1" style="height: 50px; box-sizing: border-box; border-radius: 13px; border: 1.5px solid {{ t.ink }}; background: {{ t.surface }}; padding: 0 14px; font: inherit; font-size: 16px; color: {{ t.ink }}">
+      </label>
+      <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{ rules }}" as="r" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{ r.ink }}">
+            <span style="width: 16px; height: 16px; border-radius: 8px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; {{ r.dot }}"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="{{ r.check }}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>{{ r.label }}</div>
+        </sc-for>
+      </div>
+      <label style="margin-top: 18px; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: {{ t.muted }}; line-height: 1.45">
+        <input type="checkbox" defaultChecked="{{ true }}" style="width: 20px; height: 20px; margin: 0; accent-color: {{ t.btn }}; flex-shrink: 0">
+        <span>I agree to the Terms of service and Privacy policy</span>
+      </label>
+      <div style="flex: 1"></div>
+      <button onClick="{{ goVerify }}" style="height: 56px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">Create account</button>
+      <div style="text-align: center; margin-top: 16px; font-size: 14px; color: {{ t.muted }}">Already have an account? <button onClick="{{ goSignin }}" style="font: inherit; font-size: 14px; font-weight: 600; background: none; border: 0; padding: 8px 2px; color: {{ t.ink }}">Sign in</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isForgot }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; display: flex; flex-direction: column; animation: p4yIn .35s ease-out both">
+      <div style="width: 56px; height: 56px; border-radius: 18px; background: {{ t.soft }}; display: flex; align-items: center; justify-content: center; margin-top: 20px">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{ t.ink }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+      </div>
+      <h1 style="margin: 20px 0 0; font-size: 32px; font-weight: 600; letter-spacing: -0.04em; line-height: 1.05">Reset your password</h1>
+      <div style="font-size: 15px; color: {{ t.muted }}; margin-top: 8px; line-height: 1.5">Enter the email you signed up with and we’ll send you a 6-digit code.</div>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: {{ t.muted }}; margin-top: 24px">Email
+        <input type="email" defaultValue="name@email.com" style="height: 50px; box-sizing: border-box; border-radius: 13px; border: 1.5px solid {{ t.ink }}; background: {{ t.surface }}; padding: 0 14px; font: inherit; font-size: 16px; color: {{ t.ink }}">
+      </label>
+      <div style="flex: 1"></div>
+      <button onClick="{{ goCode }}" style="height: 56px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">Send code</button>
+      <button onClick="{{ goSignin }}" style="margin-top: 8px; height: 48px; border: 0; background: none; font: inherit; font-size: 14px; color: {{ t.detail }}">Back to sign in</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isCode }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; display: flex; flex-direction: column; animation: p4yIn .35s ease-out both">
+      <div style="width: 56px; height: 56px; border-radius: 18px; background: {{ t.soft }}; display: flex; align-items: center; justify-content: center; margin-top: 20px">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{ t.ink }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M3.5 6.5l8.5 6 8.5-6"></path></svg>
+      </div>
+      <h1 style="margin: 20px 0 0; font-size: 32px; font-weight: 600; letter-spacing: -0.04em; line-height: 1.05">{{ codeTitle }}</h1>
+      <div style="font-size: 15px; color: {{ t.muted }}; margin-top: 8px; line-height: 1.5">We sent a 6-digit code to <span style="color: {{ t.ink }}; font-weight: 500">name@email.com</span>. It expires in 10 minutes.</div>
+      <div role="group" aria-label="6-digit code" style="margin-top: 26px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ digits }}" as="g" hint-placeholder-count="6">
+          <div style="height: 58px; border-radius: 13px; box-sizing: border-box; background: {{ g.bg }}; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; animation: p4yPop .3s ease-out both; animation-delay: {{ g.delay }}; {{ g.border }}">
+            {{ g.v }}<sc-if value="{{ g.caret }}" hint-placeholder-val="{{ false }}"><span style="width: 2px; height: 26px; background: {{ g.caretColor }}; animation: p4yCaret 1s steps(1) infinite"></span></sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <div style="margin-top: 14px; font-size: 14px; color: {{ t.muted }}">Didn’t get it? <span style="color: {{ t.ink }}">Resend in 0:42</span></div>
+      <div style="font-size: 13px; color: {{ t.muted }}; margin-top: 6px">Check your spam folder too.</div>
+      <div style="flex: 1"></div>
+      <button onClick="{{ codeNext }}" style="height: 56px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500; opacity: {{ codeBtnOp }}">{{ codeBtn }}</button>
+      <button onClick="{{ codeChange }}" style="margin-top: 8px; height: 48px; border: 0; background: none; font: inherit; font-size: 14px; color: {{ t.detail }}">Use a different email</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isNewPass }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; display: flex; flex-direction: column; animation: p4yIn .35s ease-out both">
+      <h1 style="margin: 16px 0 0; font-size: 32px; font-weight: 600; letter-spacing: -0.04em; line-height: 1.05">Create a new password</h1>
+      <div style="font-size: 15px; color: {{ t.muted }}; margin-top: 8px; line-height: 1.5">Use something you haven’t used here before.</div>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: {{ t.muted }}; margin-top: 24px">New password
+        <input type="password" defaultValue="Printing#2026" style="height: 50px; box-sizing: border-box; border-radius: 13px; border: 1px solid {{ t.line }}; background: {{ t.surface }}; padding: 0 14px; font: inherit; font-size: 16px; color: {{ t.ink }}">
+      </label>
+      <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+        <div style="height: 4px; border-radius: 2px; background: #3E9B63"></div><div style="height: 4px; border-radius: 2px; background: #3E9B63"></div><div style="height: 4px; border-radius: 2px; background: #3E9B63"></div><div style="height: 4px; border-radius: 2px; background: {{ t.line }}"></div>
+      </div>
+      <div style="font-size: 12px; color: {{ t.muted }}; margin-top: 6px">Strong password</div>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: {{ t.muted }}; margin-top: 14px">Confirm new password
+        <input type="password" defaultValue="Printing#2026" style="height: 50px; box-sizing: border-box; border-radius: 13px; border: 1.5px solid {{ t.ink }}; background: {{ t.surface }}; padding: 0 14px; font: inherit; font-size: 16px; color: {{ t.ink }}">
+      </label>
+      <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{ rulesAll }}" as="r" hint-placeholder-count="4">
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{ r.ink }}">
+            <span style="width: 16px; height: 16px; border-radius: 8px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; {{ r.dot }}"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="{{ r.check }}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>{{ r.label }}</div>
+        </sc-for>
+      </div>
+      <div style="flex: 1"></div>
+      <button onClick="{{ goDone }}" style="height: 56px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">Update password</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+      <div style="width: 84px; height: 84px; border-radius: 42px; background: {{ t.btn }}; display: flex; align-items: center; justify-content: center; animation: p4yPop .5s cubic-bezier(.3,1.5,.5,1) both">
+        <svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="{{ t.onBtn }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+      </div>
+      <h1 style="margin: 26px 0 0; font-size: 30px; font-weight: 600; letter-spacing: -0.04em; animation: p4yIn .4s .2s ease-out both">{{ doneTitle }}</h1>
+      <div style="font-size: 15px; color: {{ t.muted }}; margin-top: 10px; line-height: 1.5; max-width: 290px; animation: p4yIn .4s .3s ease-out both">{{ doneSub }}</div>
+    </div>
+    <a href="LuxHome.dc.html" style="text-decoration: none; height: 56px; border-radius: 16px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center">Continue to Print4you</a>
+  </sc-if>
+  <sc-if value="{{ isOffer }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.35); animation: p4yIn .25s ease-out both"></div>
+    <div role="dialog" aria-label="Turn on Face ID" style="position: absolute; left: 0; right: 0; bottom: 0; background: {{ t.surface }}; border-radius: 20px 20px 0 0; padding: 10px 24px 30px; display: flex; flex-direction: column; align-items: center; text-align: center; box-shadow: 0 -10px 40px rgba(0,0,0,0.2); animation: p4ySheetUp .35s cubic-bezier(.2,.8,.2,1) both">
+      <div style="width: 38px; height: 5px; border-radius: 3px; background: {{ t.line }}"></div>
+      <div style="margin-top: 22px; width: 76px; height: 76px; border-radius: 24px; background: {{ t.soft }}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="{{ t.ink }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14V9a5 5 0 0 1 5-5h5M34 4h5a5 5 0 0 1 5 5v5M44 34v5a5 5 0 0 1-5 5h-5M14 44H9a5 5 0 0 1-5-5v-5"></path><path d="M17 18v4M31 18v4M24 18v9h-2M18 33c3.5 3 8.5 3 12 0"></path></svg></div>
+      <div style="margin-top: 16px; font-size: 22px; font-weight: 600; letter-spacing: -0.03em">Sign in faster next time</div>
+      <div style="margin-top: 8px; font-size: 14px; color: {{ t.muted }}; line-height: 1.5; max-width: 290px">Use Face ID instead of your password. You can turn it off in Settings anytime.</div>
+      <button onClick="{{ goDoneSignin }}" style="margin-top: 22px; width: 100%; height: 56px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">Turn on Face ID</button>
+      <button onClick="{{ goDoneSignin }}" style="margin-top: 6px; height: 44px; border: 0; background: none; font: inherit; font-size: 15px; color: {{ t.ink }}">Not now</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"step":{"editor":"enum","options":["signin","password","signin-error","login-code","returning","faceid-offer","signup","verify","forgot","reset-code","new-password","reset-done","signup-done"],"default":"signin","section":"State"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: props.step || 'signin', tries: 0 };
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  componentDidUpdate(prev) {
+    if (prev.step !== this.props.step) this.setState({ step: this.props.step || 'signin' });
+  }
+  renderVals() {
+    const THEMES = {
+      onyx: { bg: '#F6F4EF', surface: '#FFFFFF', soft: '#EDE9E1', ink: '#151515', muted: '#6A665E', line: '#E0DBD0', btn: '#151515', onBtn: '#F6F4EF', detail: '#7E6129' },
+      midnight: { bg: '#0E1115', surface: '#171B21', soft: '#20252D', ink: '#F2EFE8', muted: '#A2A6AD', line: '#2F353E', btn: '#D9C08B', onBtn: '#14130F', detail: '#D9C08B' },
+      sage: { bg: '#F2F3EE', surface: '#FFFFFF', soft: '#E6EAE2', ink: '#1A2420', muted: '#5D6862', line: '#D6DBD2', btn: '#2E4A3D', onBtn: '#F2F3EE', detail: '#2E4A3D' },
+      navy: { bg: '#F4F5F7', surface: '#FFFFFF', soft: '#E7EAF0', ink: '#111A2C', muted: '#5C6474', line: '#D9DDE5', btn: '#14213D', onBtn: '#F4F5F7', detail: '#14213D' }
+    };
+    const t = THEMES[this.props.theme] || THEMES.onyx;
+    const st = this.state.step;
+    const go = (step) => () => this.setState({ step });
+    const rule = (label, ok) => ({ label, ink: ok ? t.ink : t.muted, dot: ok ? 'background: #3E9B63' : ('border: 1.5px solid ' + t.line), check: ok ? '#FFFFFF' : 'transparent' });
+    const isVerify = st === 'verify';
+    const filled = isVerify ? ['4', '8', '2', '', '', ''] : ['7', '1', '9', '3', '0', '5'];
+    const complete = !isVerify;
+    const back = { password: 'signin', 'signin-error': 'signin', signup: 'password', forgot: 'signin', verify: 'signup', 'reset-code': 'forgot', 'login-code': 'password', 'new-password': 'reset-code' }[st];
+    return {
+      t,
+      hasBack: !!back, noBack: !back && st !== 'faceid-offer',
+      back: back ? go(back) : () => {},
+      isEmail: st === 'signin',
+      isPassword: st === 'password' || st === 'signin-error' || st === 'faceid-offer',
+      isReturning: st === 'returning' || st === 'scanning',
+      isOffer: st === 'faceid-offer',
+      scanAnim: st === 'scanning' ? 'animation: p4yScan .9s ease-in-out infinite' : '',
+      scanColor: st === 'scanning' ? '#3E9B63' : t.ink,
+      scanText: st === 'scanning' ? 'Looking for you…' : 'Tap to unlock with Face ID',
+      scanTextStyle: st === 'scanning' ? 'color: #3E9B63' : ('color: ' + t.ink),
+      goPassword: go('password'), goLoginCode: go('login-code'), goEmail: go('signin'), goOffer: go('faceid-offer'), goDoneSignin: go('signin-done'),
+      goScan: () => { this.setState({ step: 'scanning' }); clearTimeout(this.timer); this.timer = setTimeout(() => this.setState({ step: 'signin-done' }), 1500); },
+      isError: st === 'signin-error',
+      shake: st === 'signin-error' ? 'animation: p4yShake .4s ease-in-out' : '',
+      pwBorder: st === 'signin-error' ? '1.5px solid #B5483B' : ('1px solid ' + t.line),
+      isSignup: st === 'signup', isForgot: st === 'forgot',
+      isCode: isVerify || st === 'reset-code' || st === 'login-code',
+      isNewPass: st === 'new-password',
+      isDone: st === 'reset-done' || st === 'signup-done' || st === 'signin-done',
+      codeTitle: isVerify ? 'Verify your email' : st === 'login-code' ? 'Check your email' : 'Enter your code',
+      codeBtn: isVerify ? 'Verify email' : st === 'login-code' ? 'Sign in' : 'Continue',
+      codeBtnOp: complete ? 1 : 0.35,
+      digits: filled.map((v, i) => ({ v, delay: (i * 0.05).toFixed(2) + 's',
+        bg: t.surface,
+        border: (isVerify && i === 3) ? ('border: 1.5px solid ' + t.ink) : v ? ('border: 1px solid ' + t.ink) : ('border: 1px solid ' + t.line),
+        caret: isVerify && i === 3, caretColor: t.ink })),
+      rules: [rule('At least 8 characters', true), rule('One number', true), rule('One symbol (like # or !)', false)],
+      rulesAll: [rule('At least 8 characters', true), rule('One number', true), rule('One symbol', true), rule('Both passwords match', true)],
+      doneTitle: st === 'signup-done' ? 'You’re all set' : st === 'signin-done' ? 'Welcome back' : 'Password updated',
+      doneSub: st === 'signup-done' ? 'Your account is ready. Your orders, stations and settings will now sync.' : st === 'signin-done' ? 'You’re signed in. Your orders and saved stations are ready.' : 'You’re signed in on this device. Use your new password next time.',
+      goForgot: go('forgot'), goSignup: go('signup'), goSignin: go('signin'), goVerify: go('verify'), goCode: go('reset-code'), goDone: go('reset-done'),
+      signIn: () => { if (this.state.tries === 0 && st !== 'signin-error') this.setState({ step: 'signin-error', tries: 1 }); else this.setState({ step: 'faceid-offer' }); },
+      codeNext: () => this.setState({ step: isVerify ? 'signup-done' : st === 'login-code' ? 'faceid-offer' : 'new-password' }),
+      codeChange: go(isVerify ? 'signup' : st === 'login-code' ? 'signin' : 'forgot')
+    };
+  }
+}
+</script>
+</body>
+</html>

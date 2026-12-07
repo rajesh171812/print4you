@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New print checkout</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.8}
+.p4y-strip{scrollbar-width:none}.p4y-strip::-webkit-scrollbar{display:none}
+@keyframes p4ySheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes p4yFade{from{opacity:0}to{opacity:1}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; font-family: Geist, Inter, system-ui, sans-serif; background: {{ rootBg }}">
+  <div style="position: absolute; inset: 0; background: {{ t.bg }}; color: {{ t.ink }}; display: flex; flex-direction: column; transition: transform .35s ease, border-radius .35s ease; transform-origin: 50% 0; {{ mainStyle }}">
+    <div style="padding: 16px 16px 6px; display: grid; grid-template-columns: 96px 1fr 96px; align-items: center">
+      <a href="LuxHome.dc.html" aria-label="Close" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </a>
+      <div style="text-align: center; font-size: 16px; font-weight: 600; letter-spacing: -0.01em">New print</div>
+      <sc-if value="{{ hasDoc }}" hint-placeholder-val="{{ false }}">
+        <a href="LuxOrders.dc.html" style="justify-self: end; font-size: 14px; text-decoration: none; padding: 12px 8px; color: {{ t.muted }}">Save draft</a>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ showEmpty }}" hint-placeholder-val="{{ true }}">
+      <div style="margin: 8px 16px 0; height: 392px; border-radius: 24px; background: {{ t.soft }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 0 32px">
+        <div style="width: 68px; height: 68px; border-radius: 34px; background: {{ t.surface }}; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}; box-shadow: 0 6px 18px rgba(0,0,0,0.06)">
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"></path><path d="M14 3v5h5"></path><path d="M12 17v-6M9 14h6"></path></svg>
+        </div>
+        <div style="font-size: 21px; font-weight: 600; letter-spacing: -0.025em; margin-top: 6px">Add a document</div>
+        <div style="font-size: 14px; color: {{ t.muted }}; line-height: 1.45">PDF, Word or image, up to 50 MB.<br>You’ll see every page before printing.</div>
+        <button onClick="{{ openSource }}" style="margin-top: 12px; height: 50px; padding: 0 28px; border-radius: 15px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 15px; font-weight: 500">Choose file</button>
+        <button onClick="{{ startUpload }}" style="font: inherit; font-size: 14px; background: none; border: 0; padding: 10px; color: {{ t.detail }}">Scan with camera</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ uploading }}" hint-placeholder-val="{{ false }}">
+      <div style="margin: 8px 16px 0; height: 392px; border-radius: 24px; background: {{ t.soft }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 0 40px">
+        <div style="width: 58px; height: 72px; border-radius: 6px; background: #FFFFFF; box-shadow: 0 6px 18px rgba(0,0,0,0.08); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; box-sizing: border-box; font-size: 11px; font-weight: 600; color: #B42318">PDF</div>
+        <div style="font-size: 17px; font-weight: 600; letter-spacing: -0.02em; margin-top: 8px">Resume_2026.pdf</div>
+        <div style="width: 100%; height: 4px; border-radius: 2px; background: {{ t.line }}; overflow: hidden; margin-top: 6px">
+          <div style="height: 4px; border-radius: 2px; background: {{ t.btn }}; width: {{ progressPct }}; transition: width .15s linear"></div>
+        </div>
+        <div style="font-size: 13px; color: {{ t.muted }}; font-variant-numeric: tabular-nums">{{ uploadLabel }}</div>
+        <button onClick="{{ cancelUpload }}" style="font: inherit; font-size: 14px; background: none; border: 0; padding: 10px; color: {{ t.detail }}">Cancel</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ hasDoc }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top: 6px; background: {{ t.soft }}; padding: 10px 0 4px">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 0 16px 10px 24px">
+          <div style="width: 28px; height: 34px; border-radius: 4px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.10); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; box-sizing: border-box; font-size: 7px; font-weight: 600; color: #B42318; flex-shrink: 0">PDF</div>
+          <div style="flex: 1; min-width: 0"><div style="font-size: 14px; font-weight: 500">Resume_2026.pdf</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 1px">12 pages · 1.4 MB</div></div>
+          <button onClick="{{ openSource }}" style="font: inherit; font-size: 14px; background: none; border: 0; padding: 12px 8px; color: {{ t.detail }}">Replace</button>
+          <button aria-label="Remove document" onClick="{{ removeDoc }}" style="width: 40px; height: 40px; border-radius: 20px; border: 0; background: {{ t.surface }}; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}">
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+          </button>
+        </div>
+        <div class="p4y-strip" ref="{{ setMainStrip }}" onScroll="{{ onMainScroll }}" style="display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 87px 12px">
+          <sc-for list="{{ pages }}" as="p" hint-placeholder-count="3">
+            <div style="flex-shrink: 0; width: 216px; height: 279px; scroll-snap-align: center; position: relative">
+              <div style="width: 216px; height: 279px; border-radius: 3px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 10px 28px rgba(0,0,0,0.10); opacity: {{ p.op }}; transition: opacity .2s">
+                <div style="width: 240px; height: 310px; transform: scale(0.9); transform-origin: 0 0">
+                  <dc-import name="LuxPage" page-n="{{ p.n }}" color="{{ p.color }}" hint-size="240px,310px"></dc-import>
+                </div>
+              </div>
+              <button onClick="{{ p.toggle }}" aria-pressed="{{ p.sel }}" aria-label="{{ p.label }}" style="position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 16px; padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; {{ p.check }}">
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{ p.checkInk }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+              </button>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+          <button aria-label="Previous page" onClick="{{ mainPrev }}" style="width: 44px; height: 44px; border: 0; background: none; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
+          <div style="text-align: center"><div style="font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums">{{ curLabel }}</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 1px">{{ selCaption }}</div></div>
+          <button aria-label="Next page" onClick="{{ mainNext }}" style="width: 44px; height: 44px; border: 0; background: none; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
+        </div>
+      </div>
+    </sc-if>
+
+    <div style="margin: 6px 24px 0">
+      <button onClick="{{ openStation }}" style="width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid {{ t.line }}; padding: 13px 0; display: flex; align-items: center; gap: 12px">
+        <div style="width: 92px; flex-shrink: 0; font-size: 13px; color: {{ t.muted }}">Collect at</div>
+        <div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 500">{{ station.name }}</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 2px">{{ station.sub }}</div></div>
+        <span style="font-size: 14px; color: {{ t.detail }}">Change</span>
+      </button>
+      <button onClick="{{ openSettings }}" disabled="{{ noDoc }}" style="width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid {{ t.line }}; padding: 13px 0; display: flex; align-items: center; gap: 12px">
+        <div style="width: 92px; flex-shrink: 0; font-size: 13px; color: {{ t.muted }}">Print</div>
+        <div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 500">{{ settingsLine }}</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 2px">{{ settingsSub }}</div></div>
+        <span style="font-size: 14px; color: {{ t.detail }}; opacity: {{ settingsChangeOp }}">Change</span>
+      </button>
+      <button onClick="{{ openPayment }}" style="width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 13px 0; display: flex; align-items: center; gap: 12px">
+        <div style="width: 92px; flex-shrink: 0; font-size: 13px; color: {{ t.muted }}">Payment</div>
+        <div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 500">Pay at station</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 2px">Cash or card on pickup</div></div>
+        <span style="font-size: 14px; color: {{ t.detail }}">Change</span>
+      </button>
+    </div>
+
+    <div style="flex: 1"></div>
+    <div style="padding: 0 24px 28px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end">
+        <div><div style="font-size: 13px; color: {{ t.muted }}">Total</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 3px">{{ priceSub }}</div></div>
+        <div style="font-size: 30px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums">{{ totalStr }}</div>
+      </div>
+      <sc-if value="{{ canOrder }}" hint-placeholder-val="{{ false }}">
+        <a href="LuxConfirmed.dc.html" style="text-decoration: none; height: 56px; border-radius: 16px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center">Place order</a>
+      </sc-if>
+      <sc-if value="{{ cannotOrder }}" hint-placeholder-val="{{ true }}">
+        <button disabled style="height: 56px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500; opacity: 0.3">Place order</button>
+      </sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+    <button aria-label="Close sheet" onClick="{{ close }}" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(0,0,0,0.32); animation: p4yFade .25s ease"></button>
+  </sc-if>
+
+  <sc-if value="{{ isStation }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Choose a station" style="position: absolute; left: 0; right: 0; bottom: 0; height: 770px; background: {{ t.surface }}; color: {{ t.ink }}; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,0.18); display: flex; flex-direction: column; animation: p4ySheet .35s cubic-bezier(.2,.8,.2,1)">
+      <div style="width: 38px; height: 5px; border-radius: 3px; background: {{ t.line }}; align-self: center; margin-top: 8px"></div>
+      <div style="padding: 8px 24px 0; display: flex; justify-content: space-between; align-items: center">
+        <h2 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.03em">Collect at</h2>
+        <button onClick="{{ close }}" style="font: inherit; font-size: 15px; font-weight: 600; background: none; border: 0; padding: 12px 0; color: {{ t.detail }}">Done</button>
+      </div>
+      <label style="margin: 10px 24px 0; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-radius: 12px; background: {{ t.soft }}; color: {{ t.muted }}">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input type="text" aria-label="Search stations" placeholder="Search area or station" style="flex: 1; border: 0; outline: none; background: transparent; font: inherit; font-size: 15px; color: {{ t.ink }}">
+      </label>
+      <button style="margin: 6px 24px 0; font: inherit; font-size: 14px; background: none; border: 0; padding: 10px 0; display: flex; align-items: center; gap: 8px; color: {{ t.detail }}">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"></path></svg>Use my current location</button>
+      <div style="margin: 8px 24px 0; font-size: 13px; color: {{ t.muted }}">Nearby</div>
+      <div style="margin: 2px 24px 0; flex: 1; overflow-y: auto">
+        <sc-for list="{{ stations }}" as="s" hint-placeholder-count="4">
+          <button onClick="{{ s.pick }}" disabled="{{ s.off }}" style="width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid {{ s.line }}; padding: 16px 0; display: flex; align-items: center; gap: 14px; opacity: {{ s.op }}">
+            <div style="flex: 1; min-width: 0">
+              <div style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 16px; font-weight: 500">{{ s.name }}</span><span style="font-size: 14px; color: {{ s.muted }}">{{ s.dist }}</span></div>
+              <div style="font-size: 13px; color: {{ s.muted }}; margin-top: 3px">{{ s.meta }}</div>
+            </div>
+            <div style="width: 22px; height: 22px; border-radius: 11px; box-sizing: border-box; flex-shrink: 0; display: flex; align-items: center; justify-content: center; {{ s.radio }}">
+              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{ s.check }}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            </div>
+          </button>
+        </sc-for>
+      </div>
+      <div style="padding: 14px 24px 30px; border-top: 1px solid {{ t.line }}; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+        <div><div style="font-size: 15px; font-weight: 500">Make this my default</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">Pre-selected on your next order</div></div>
+        <button role="switch" aria-checked="{{ rememberStation }}" aria-label="Make this my default station" onClick="{{ toggleStation }}" style="width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; display: flex; box-sizing: border-box; flex-shrink: 0; {{ stationSwitch }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Print settings" style="position: absolute; left: 0; right: 0; bottom: 0; height: 800px; background: {{ t.surface }}; color: {{ t.ink }}; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,0.18); display: flex; flex-direction: column; animation: p4ySheet .35s cubic-bezier(.2,.8,.2,1)">
+      <div style="width: 38px; height: 5px; border-radius: 3px; background: {{ t.line }}; align-self: center; margin-top: 8px"></div>
+      <div style="padding: 8px 24px 0; display: flex; justify-content: space-between; align-items: center">
+        <h2 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.03em">Print settings</h2>
+        <button onClick="{{ close }}" style="font: inherit; font-size: 15px; font-weight: 600; background: none; border: 0; padding: 12px 0; color: {{ t.detail }}">Done</button>
+      </div>
+
+      <div style="margin-top: 8px; background: {{ t.soft }}; padding: 16px 0 4px">
+        <div class="p4y-strip" ref="{{ setSheetStrip }}" onScroll="{{ onSheetScroll }}" style="display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 102px 12px">
+          <sc-for list="{{ pages }}" as="p" hint-placeholder-count="3">
+            <div style="flex-shrink: 0; width: 186px; height: 240px; scroll-snap-align: center; position: relative">
+              <div style="width: 186px; height: 240px; border-radius: 3px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 8px 22px rgba(0,0,0,0.10); opacity: {{ p.op }}; transition: opacity .2s">
+                <div style="width: 240px; height: 310px; transform: scale(0.775); transform-origin: 0 0">
+                  <dc-import name="LuxPage" page-n="{{ p.n }}" color="{{ p.color }}" hint-size="240px,310px"></dc-import>
+                </div>
+              </div>
+              <button onClick="{{ p.toggle }}" aria-pressed="{{ p.sel }}" aria-label="{{ p.label }}" style="position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 15px; padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; {{ p.check }}">
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ p.checkInk }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+              </button>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+          <button aria-label="Previous page" onClick="{{ sheetPrev }}" style="width: 44px; height: 40px; border: 0; background: none; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
+          <div style="text-align: center"><div style="font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums">{{ curSheetLabel }}</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 1px">{{ selCaption }}</div></div>
+          <button aria-label="Next page" onClick="{{ sheetNext }}" style="width: 44px; height: 40px; border: 0; background: none; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
+        </div>
+      </div>
+
+      <div style="flex: 1; overflow-y: auto; padding: 0 24px">
+        <div style="padding: 14px 0; border-bottom: 1px solid {{ t.line }}; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; background: {{ t.soft }}; padding: 3px; border-radius: 11px">
+            <button onClick="{{ pickAll }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ allStyle }}">All pages</button>
+            <button onClick="{{ pickRange }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ rangeStyle }}">Range</button>
+            <button onClick="{{ pickCustom }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ customStyle }}">Pick pages</button>
+          </div>
+          <sc-if value="{{ isRange }}" hint-placeholder-val="{{ true }}">
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+              <div style="display: flex; align-items: center; justify-content: space-between; height: 42px; border: 1px solid {{ t.line }}; border-radius: 11px">
+                <button aria-label="From page earlier" onClick="{{ fromMinus }}" style="width: 40px; height: 40px; border: 0; background: none; font-size: 19px; color: {{ t.ink }}">−</button>
+                <span style="font-size: 14px"><span style="color: {{ t.muted }}">From </span>{{ from }}</span>
+                <button aria-label="From page later" onClick="{{ fromPlus }}" style="width: 40px; height: 40px; border: 0; background: none; font-size: 19px; color: {{ t.ink }}">+</button>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; height: 42px; border: 1px solid {{ t.line }}; border-radius: 11px">
+                <button aria-label="To page earlier" onClick="{{ toMinus }}" style="width: 40px; height: 40px; border: 0; background: none; font-size: 19px; color: {{ t.ink }}">−</button>
+                <span style="font-size: 14px"><span style="color: {{ t.muted }}">To </span>{{ to }}</span>
+                <button aria-label="To page later" onClick="{{ toPlus }}" style="width: 40px; height: 40px; border: 0; background: none; font-size: 19px; color: {{ t.ink }}">+</button>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isCustom }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size: 13px; color: {{ t.muted }}">Tap the check on any page above to add or remove it.</div>
+          </sc-if>
+        </div>
+        <div style="padding: 14px 0; border-bottom: 1px solid {{ t.line }}; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: {{ t.soft }}; padding: 3px; border-radius: 11px">
+            <button onClick="{{ pickBw }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ bwStyle }}">B&amp;W</button>
+            <button onClick="{{ pickColor }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ colorStyle }}">Color</button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: {{ t.soft }}; padding: 3px; border-radius: 11px">
+            <button onClick="{{ pickSingle }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ singleStyle }}">1-sided</button>
+            <button onClick="{{ pickDouble }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ doubleStyle }}">2-sided</button>
+          </div>
+        </div>
+        <div style="padding: 8px 0; border-bottom: 1px solid {{ t.line }}; display: flex; justify-content: space-between; align-items: center">
+          <div style="font-size: 15px; font-weight: 500">Copies</div>
+          <div style="display: flex; align-items: center; gap: 6px">
+            <button aria-label="Fewer copies" onClick="{{ minus }}" style="width: 40px; height: 40px; border-radius: 20px; border: 1px solid {{ t.line }}; background: none; font-size: 18px; color: {{ t.ink }}">−</button>
+            <span style="min-width: 28px; text-align: center; font-size: 16px; font-weight: 500">{{ copies }}</span>
+            <button aria-label="More copies" onClick="{{ plus }}" style="width: 40px; height: 40px; border-radius: 20px; border: 1px solid {{ t.line }}; background: none; font-size: 18px; color: {{ t.ink }}">+</button>
+          </div>
+        </div>
+        <div style="padding: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <div><div style="font-size: 15px; font-weight: 500">Use these settings next time</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">Page selection is never saved</div></div>
+          <button role="switch" aria-checked="{{ rememberSettings }}" aria-label="Use these settings next time" onClick="{{ toggleSettings }}" style="width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; display: flex; box-sizing: border-box; flex-shrink: 0; {{ settingsSwitch }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
+        </div>
+      </div>
+      <div style="padding: 12px 24px 28px; border-top: 1px solid {{ t.line }}; display: flex; justify-content: space-between; align-items: center">
+        <div style="font-size: 13px; color: {{ t.muted }}">{{ priceSub }}</div>
+        <div style="font-size: 26px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums">{{ totalStr }}</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isSource }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Add a document" style="position: absolute; left: 0; right: 0; bottom: 0; background: {{ t.surface }}; color: {{ t.ink }}; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,0.18); display: flex; flex-direction: column; padding-bottom: 30px; animation: p4ySheet .35s cubic-bezier(.2,.8,.2,1)">
+      <div style="width: 38px; height: 5px; border-radius: 3px; background: {{ t.line }}; align-self: center; margin-top: 8px"></div>
+      <div style="padding: 8px 24px 4px; display: flex; justify-content: space-between; align-items: center">
+        <h2 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.03em">{{ sourceTitle }}</h2>
+        <button onClick="{{ close }}" style="font: inherit; font-size: 15px; font-weight: 600; background: none; border: 0; padding: 12px 0; color: {{ t.detail }}">Cancel</button>
+      </div>
+      <div style="margin: 0 24px; border-top: 1px solid {{ t.line }}">
+        <button onClick="{{ startUpload }}" style="width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid {{ t.line }}; padding: 16px 0; display: flex; align-items: center; gap: 14px">
+          <div style="width: 40px; height: 40px; border-radius: 12px; background: {{ t.soft }}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></div>
+          <div style="flex: 1"><div style="font-size: 16px; font-weight: 500">Browse files</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">iCloud Drive, Google Drive, downloads</div></div>
+        </button>
+        <button onClick="{{ startUpload }}" style="width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid {{ t.line }}; padding: 16px 0; display: flex; align-items: center; gap: 14px">
+          <div style="width: 40px; height: 40px; border-radius: 12px; background: {{ t.soft }}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="M21 15l-5-5L5 21"></path></svg></div>
+          <div style="flex: 1"><div style="font-size: 16px; font-weight: 500">Photo library</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">Photos and screenshots</div></div>
+        </button>
+        <button onClick="{{ startUpload }}" style="width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 16px 0; display: flex; align-items: center; gap: 14px">
+          <div style="width: 40px; height: 40px; border-radius: 12px; background: {{ t.soft }}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"></path></svg></div>
+          <div style="flex: 1"><div style="font-size: 16px; font-weight: 500">Scan with camera</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">Turn paper pages into a PDF</div></div>
+        </button>
+      </div>
+      <div style="margin: 8px 24px 0; font-size: 12px; color: {{ t.muted }}">PDF, Word, JPG or PNG · up to 50 MB · deleted after printing</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPayment }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Payment" style="position: absolute; left: 0; right: 0; bottom: 0; background: {{ t.surface }}; color: {{ t.ink }}; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,0.18); display: flex; flex-direction: column; padding-bottom: 30px; animation: p4ySheet .35s cubic-bezier(.2,.8,.2,1)">
+      <div style="width: 38px; height: 5px; border-radius: 3px; background: {{ t.line }}; align-self: center; margin-top: 8px"></div>
+      <div style="padding: 8px 24px 6px; display: flex; justify-content: space-between; align-items: center">
+        <h2 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.03em">Payment</h2>
+        <button onClick="{{ close }}" style="font: inherit; font-size: 15px; font-weight: 600; background: none; border: 0; padding: 12px 0; color: {{ t.detail }}">Done</button>
+      </div>
+      <div style="margin: 0 24px; border-top: 1px solid {{ t.line }}">
+        <button onClick="{{ close }}" style="width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid {{ t.line }}; padding: 18px 0; display: flex; align-items: center; gap: 14px">
+          <div style="flex: 1"><div style="font-size: 16px; font-weight: 500">Pay at station</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 3px">Cash or card when you collect</div></div>
+          <div style="width: 22px; height: 22px; border-radius: 11px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; {{ payRadio }}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{ t.onBtn }}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+        </button>
+        <a href="LuxPay.dc.html" style="width: 100%; text-decoration: none; color: inherit; padding: 18px 0; display: flex; align-items: center; gap: 14px">
+          <div style="flex: 1"><div style="font-size: 16px; font-weight: 500">Pay online now</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 3px">Card or Apple Pay</div></div>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+        </a>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"hasDoc":{"editor":"boolean","default":false,"section":"State"},"uploading":{"editor":"boolean","default":false,"section":"State"},"pages":{"editor":"enum","options":["range","all","custom"],"default":"range","section":"State"},"sheet":{"editor":"enum","options":["none","source","station","settings","payment"],"default":"none","section":"State"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const pm = props.pages || 'range';
+    const picked = [1, 2, 4, 7, 8];
+    const sel = [];
+    for (let i = 1; i <= 12; i++) sel.push(pm === 'all' ? true : pm === 'custom' ? picked.indexOf(i) >= 0 : i <= 8);
+    this.state = { sheet: props.sheet || 'none', hasDoc: !!props.hasDoc, uploading: !!props.uploading, progress: props.uploading ? 64 : 0, station: 0, rememberStation: true, rememberSettings: true,
+      mode: pm, from: 1, to: 8, sel, color: true, duplex: true, copies: 2, cur: 0, curS: 0 };
+    this.setMainStrip = (el) => { this.mainEl = el; };
+    this.setSheetStrip = (el) => { this.sheetEl = el; };
+  }
+  componentDidUpdate(prev) {
+    if (prev.sheet !== this.props.sheet) this.setState({ sheet: this.props.sheet || 'none' });
+    if (prev.hasDoc !== this.props.hasDoc) this.setState({ hasDoc: !!this.props.hasDoc });
+    if (prev.uploading !== this.props.uploading) this.setState({ uploading: !!this.props.uploading, progress: this.props.uploading ? 64 : 0 });
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  startUpload() {
+    clearInterval(this.timer);
+    this.setState({ sheet: 'none', uploading: true, hasDoc: false, progress: 0, cur: 0, curS: 0 });
+    this.timer = setInterval(() => {
+      const p = this.state.progress + 8;
+      if (p >= 100) { clearInterval(this.timer); this.setState({ progress: 100, uploading: false, hasDoc: true }); }
+      else this.setState({ progress: p });
+    }, 110);
+  }
+  rangeSel(from, to) {
+    const sel = [];
+    for (let i = 1; i <= 12; i++) sel.push(i >= from && i <= to);
+    return sel;
+  }
+  renderVals() {
+    const THEMES = {
+      onyx: { bg: '#F6F4EF', surface: '#FFFFFF', ink: '#151515', muted: '#6A665E', line: '#E6E1D7', btn: '#151515', onBtn: '#F6F4EF', detail: '#7E6129', soft: '#EDE9E1' },
+      midnight: { bg: '#0E1115', surface: '#171B21', ink: '#F2EFE8', muted: '#A2A6AD', line: '#2A2F37', btn: '#D9C08B', onBtn: '#14130F', detail: '#D9C08B', soft: '#1D2229' },
+      sage: { bg: '#F2F3EE', surface: '#FFFFFF', ink: '#1A2420', muted: '#5D6862', line: '#DEE2DA', btn: '#2E4A3D', onBtn: '#F2F3EE', detail: '#2E4A3D', soft: '#E6EAE2' },
+      navy: { bg: '#F4F5F7', surface: '#FFFFFF', ink: '#111A2C', muted: '#5C6474', line: '#E0E3E9', btn: '#14213D', onBtn: '#F4F5F7', detail: '#14213D', soft: '#E7EAF0' }
+    };
+    const t = THEMES[this.props.theme] || THEMES.onyx;
+    const s = this.state;
+    const total = 12;
+    const count = s.sel.filter(Boolean).length;
+    const idx = []; s.sel.forEach((v, i) => { if (v) idx.push(i + 1); });
+    const contiguous = count > 0 && idx[idx.length - 1] - idx[0] + 1 === count;
+    let pagesText = 'No pages selected';
+    if (count === total) pagesText = 'All 12 pages';
+    else if (count === 1) pagesText = 'Page ' + idx[0];
+    else if (contiguous) pagesText = 'Pages ' + idx[0] + '–' + idx[idx.length - 1];
+    else if (count > 0) pagesText = count + ' pages selected';
+    const rate = s.color ? 0.40 : 0.10;
+    const sides = count * s.copies;
+    const fee = 0.25;
+    const sheets = (s.duplex ? Math.ceil(count / 2) : count) * s.copies;
+    const money = (n) => '$' + n.toFixed(2);
+    const pages = s.sel.map((on, i) => ({
+      n: i + 1, sel: on, color: s.color, op: on ? 1 : 0.4,
+      label: (on ? 'Remove page ' : 'Add page ') + (i + 1),
+      check: on ? ('background: ' + t.btn + '; border: 0') : 'background: rgba(255,255,255,0.92); border: 1.5px solid #B9B4AA',
+      checkInk: on ? t.onBtn : 'transparent',
+      toggle: () => { const sel = s.sel.slice(); sel[i] = !sel[i]; this.setState({ sel, mode: 'custom' }); }
+    }));
+    const STATIONS = [
+      { name: 'Home Station', dist: '0.2 mi', hours: 'Open until 10 pm', meta: 'Color · Double-sided · 1 in queue' },
+      { name: 'Oak Avenue', dist: '0.8 mi', hours: 'Open until 8 pm', meta: 'Black & white only · No queue' },
+      { name: 'Riverside Studio', dist: '1.9 mi', hours: 'Open until 9 pm', meta: 'Color · Double-sided · No queue' },
+      { name: 'Campus Station', dist: '1.4 mi', hours: 'Closed', meta: 'Offline · Out of paper', off: true }
+    ];
+    const seg = (on) => on ? ('background: ' + t.surface + '; color: ' + t.ink + '; box-shadow: 0 1px 3px rgba(0,0,0,0.14)') : ('background: transparent; color: ' + t.muted);
+    const sw = (on) => 'background: ' + (on ? t.btn : t.line) + '; justify-content: ' + (on ? 'flex-end' : 'flex-start');
+    const radio = (on) => on ? ('background: ' + t.btn + '; border: 0') : ('border: 1.5px solid ' + t.line);
+    const open = s.sheet !== 'none';
+    const st = STATIONS[s.station];
+    const step = (el, d) => { if (el && el.scrollBy) el.scrollBy({ left: d, behavior: 'smooth' }); };
+    const canOrder = s.hasDoc && count > 0;
+    return {
+      t, pages, open, hasDoc: s.hasDoc, noDoc: !s.hasDoc,
+      uploading: s.uploading, showEmpty: !s.hasDoc && !s.uploading,
+      progressPct: s.progress + '%',
+      uploadLabel: s.progress < 85 ? ('Uploading · ' + Math.round(1.4 * s.progress / 100 * 10) / 10 + ' of 1.4 MB') : 'Preparing preview…',
+      isSource: s.sheet === 'source', sourceTitle: s.hasDoc ? 'Replace document' : 'Add a document',
+      openSource: () => this.setState({ sheet: 'source' }),
+      startUpload: () => this.startUpload(),
+      cancelUpload: () => { clearInterval(this.timer); this.setState({ uploading: false, progress: 0 }); },
+      removeDoc: () => this.setState({ hasDoc: false, sheet: 'none', cur: 0, curS: 0 }),
+      rootBg: open ? '#000000' : t.bg,
+      mainStyle: open ? 'transform: scale(0.92) translateY(14px); border-radius: 14px; overflow: hidden' : '',
+      isStation: s.sheet === 'station', isSettings: s.sheet === 'settings' && s.hasDoc, isPayment: s.sheet === 'payment',
+      station: { name: st.name, sub: st.dist + ' · ' + st.hours + (s.rememberStation ? ' · Your default' : '') },
+      stations: STATIONS.map((x, i) => ({ name: x.name, dist: x.dist, meta: x.meta, off: !!x.off,
+        op: x.off ? 0.4 : 1, muted: t.muted, line: t.line, radio: radio(i === s.station),
+        check: i === s.station ? t.onBtn : 'transparent',
+        pick: () => this.setState({ station: i }) })),
+      settingsLine: s.hasDoc ? (pagesText + ' · ' + (s.color ? 'Color' : 'B&W')) : ((s.color ? 'Color' : 'B&W') + ' · ' + (s.duplex ? 'Double-sided' : 'Single-sided')),
+      settingsSub: s.hasDoc ? ((s.duplex ? 'Double-sided' : 'Single-sided') + ' · ' + s.copies + (s.copies === 1 ? ' copy' : ' copies')) : 'Your saved default · pick pages after upload',
+      settingsChangeOp: s.hasDoc ? 1 : 0.35,
+      selCaption: count + ' of ' + total + ' selected',
+      curLabel: 'Page ' + (s.cur + 1) + ' of ' + total,
+      curSheetLabel: 'Page ' + (s.curS + 1) + ' of ' + total,
+      priceSub: !s.hasDoc ? 'Add a document to see the price' : (count === 0 ? 'Select at least one page' : (sides + ' sides × ' + money(rate) + ' + ' + money(fee) + ' fee · ' + sheets + ' sheets')),
+      totalStr: s.hasDoc && count > 0 ? money(sides * rate + fee) : '—',
+      canOrder, cannotOrder: !canOrder,
+      isRange: s.mode === 'range', isCustom: s.mode === 'custom',
+      from: s.from, to: s.to, copies: s.copies,
+      rememberStation: s.rememberStation, rememberSettings: s.rememberSettings,
+      stationSwitch: sw(s.rememberStation), settingsSwitch: sw(s.rememberSettings), payRadio: radio(true),
+      allStyle: seg(s.mode === 'all'), rangeStyle: seg(s.mode === 'range'), customStyle: seg(s.mode === 'custom'),
+      bwStyle: seg(!s.color), colorStyle: seg(s.color), singleStyle: seg(!s.duplex), doubleStyle: seg(s.duplex),
+      setMainStrip: this.setMainStrip, setSheetStrip: this.setSheetStrip,
+      onMainScroll: (e) => { const i = Math.round(e.currentTarget.scrollLeft / 232); if (i !== s.cur) this.setState({ cur: Math.max(0, Math.min(total - 1, i)) }); },
+      onSheetScroll: (e) => { const i = Math.round(e.currentTarget.scrollLeft / 200); if (i !== s.curS) this.setState({ curS: Math.max(0, Math.min(total - 1, i)) }); },
+      mainPrev: () => step(this.mainEl, -232), mainNext: () => step(this.mainEl, 232),
+      sheetPrev: () => step(this.sheetEl, -200), sheetNext: () => step(this.sheetEl, 200),
+      openStation: () => this.setState({ sheet: 'station' }),
+      openSettings: () => { if (s.hasDoc) this.setState({ sheet: 'settings' }); },
+      openPayment: () => this.setState({ sheet: 'payment' }),
+      close: () => this.setState({ sheet: 'none' }),
+      toggleStation: () => this.setState({ rememberStation: !s.rememberStation }),
+      toggleSettings: () => this.setState({ rememberSettings: !s.rememberSettings }),
+      pickAll: () => this.setState({ mode: 'all', sel: this.rangeSel(1, total) }),
+      pickRange: () => this.setState({ mode: 'range', sel: this.rangeSel(s.from, s.to) }),
+      pickCustom: () => this.setState({ mode: 'custom' }),
+      pickBw: () => this.setState({ color: false }), pickColor: () => this.setState({ color: true }),
+      pickSingle: () => this.setState({ duplex: false }), pickDouble: () => this.setState({ duplex: true }),
+      fromMinus: () => { const f = Math.max(1, s.from - 1); this.setState({ from: f, sel: this.rangeSel(f, s.to) }); },
+      fromPlus: () => { const f = Math.min(s.to, s.from + 1); this.setState({ from: f, sel: this.rangeSel(f, s.to) }); },
+      toMinus: () => { const v = Math.max(s.from, s.to - 1); this.setState({ to: v, sel: this.rangeSel(s.from, v) }); },
+      toPlus: () => { const v = Math.min(total, s.to + 1); this.setState({ to: v, sel: this.rangeSel(s.from, v) }); },
+      minus: () => this.setState({ copies: Math.max(1, s.copies - 1) }),
+      plus: () => this.setState({ copies: Math.min(50, s.copies + 1) })
+    };
+  }
+}
+</script>
+</body>
+</html>

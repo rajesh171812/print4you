@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Payment methods</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.8}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{ t.bg }}; color: {{ t.ink }}; font-family: Geist, Inter, system-ui, sans-serif; padding: 16px 24px 30px; display: flex; flex-direction: column">
+  <div style="height: 44px; display: flex; align-items: center">
+    <a href="LuxSettings.dc.html" aria-label="Back to Settings" style="width: 44px; height: 44px; margin-left: -12px; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+  </div>
+  <h1 style="margin: 8px 0 0; font-size: 30px; font-weight: 600; letter-spacing: -0.035em">Payment methods</h1>
+
+  <div style="margin-top: 22px; font-size: 13px; color: {{ t.muted }}">Saved</div>
+  <div style="margin-top: 6px; border-top: 1px solid {{ t.line }}">
+    <div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid {{ t.line }}">
+      <span style="width: 44px; height: 30px; border-radius: 6px; background: {{ t.ink }}; color: {{ t.bg }}; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">PAY</span>
+      <div style="flex: 1"><div style="font-size: 15px; font-weight: 500">Apple Pay</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 2px">Available on this device</div></div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid {{ t.line }}">
+      <span style="width: 44px; height: 30px; border-radius: 6px; background: #1F3B8C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">VISA</span>
+      <div style="flex: 1"><div style="font-size: 15px; font-weight: 500">Visa •••• 4242</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 2px">Expires 08/28</div></div>
+      <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 10px; background: {{ t.soft }}">Default</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid {{ t.line }}">
+      <span style="width: 44px; height: 30px; border-radius: 6px; background: #2B2B2B; color: #F2B544; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">MC</span>
+      <div style="flex: 1"><div style="font-size: 15px; font-weight: 500">Mastercard •••• 8812</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 2px">Expires 11/27</div></div>
+      <button style="font: inherit; font-size: 13px; background: none; border: 0; padding: 10px 0; color: #B5483B">Remove</button>
+    </div>
+    <a href="LuxPayAdd.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid {{ t.line }}">
+      <span style="width: 44px; height: 30px; border-radius: 6px; border: 1.5px dashed {{ t.muted }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ t.ink }}" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span>
+      <div style="flex: 1; font-size: 15px; font-weight: 500">Add a card</div>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+    </a>
+  </div>
+
+  <div style="margin-top: 26px; font-size: 13px; color: {{ t.muted }}">Default for new orders</div>
+  <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; background: {{ t.soft }}; padding: 3px; border-radius: 12px">
+    <sc-for list="{{ defaults }}" as="d" hint-placeholder-count="3">
+      <button onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" style="font: inherit; font-size: 13px; font-weight: 500; height: 40px; border: 0; border-radius: 9px; {{ d.style }}">{{ d.label }}</button>
+    </sc-for>
+  </div>
+  <div style="font-size: 12px; color: {{ t.muted }}; margin-top: 8px">You can change it on any order before you place it.</div>
+
+  <div style="margin-top: 26px; font-size: 13px; color: {{ t.muted }}">Receipts</div>
+  <div style="margin-top: 6px; display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid {{ t.line }}; border-bottom: 1px solid {{ t.line }}">
+    <div style="flex: 1"><div style="font-size: 15px">Email me a receipt</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 2px">Sent to name@email.com after each payment</div></div>
+    <button role="switch" aria-checked="{{ receipts }}" aria-label="Email me a receipt" onClick="{{ toggleReceipts }}" style="width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; display: flex; box-sizing: border-box; flex-shrink: 0; {{ receiptSw }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
+  </div>
+
+  <div style="flex: 1"></div>
+  <div style="display: flex; gap: 10px; align-items: flex-start; padding: 14px; border-radius: 14px; background: {{ t.soft }}; font-size: 13px; color: {{ t.muted }}; line-height: 1.45">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.ink }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><rect x="4" y="10" width="16" height="11" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+    <span>Cards are stored by our payment provider. Print4you never sees or keeps your full card number.</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { def: 'station', receipts: true }; }
+  renderVals() {
+    const THEMES = {
+      onyx: { bg: '#F6F4EF', surface: '#FFFFFF', soft: '#EDE9E1', ink: '#151515', muted: '#6A665E', line: '#E0DBD0', btn: '#151515' },
+      midnight: { bg: '#0E1115', surface: '#171B21', soft: '#20252D', ink: '#F2EFE8', muted: '#A2A6AD', line: '#2F353E', btn: '#D9C08B' },
+      sage: { bg: '#F2F3EE', surface: '#FFFFFF', soft: '#E6EAE2', ink: '#1A2420', muted: '#5D6862', line: '#D6DBD2', btn: '#2E4A3D' },
+      navy: { bg: '#F4F5F7', surface: '#FFFFFF', soft: '#E7EAF0', ink: '#111A2C', muted: '#5C6474', line: '#D9DDE5', btn: '#14213D' }
+    };
+    const t = THEMES[this.props.theme] || THEMES.onyx;
+    const s = this.state;
+    const opts = [['station', 'At station'], ['visa', 'Visa 4242'], ['apple', 'Apple Pay']];
+    return {
+      t,
+      defaults: opts.map(([id, label]) => ({ label, on: s.def === id,
+        style: s.def === id ? ('background: ' + t.surface + '; color: ' + t.ink + '; box-shadow: 0 1px 3px rgba(0,0,0,0.14)') : ('background: transparent; color: ' + t.muted),
+        pick: () => this.setState({ def: id }) })),
+      receipts: s.receipts,
+      receiptSw: 'background: ' + (s.receipts ? t.btn : t.line) + '; justify-content: ' + (s.receipts ? 'flex-end' : 'flex-start'),
+      toggleReceipts: () => this.setState({ receipts: !s.receipts })
+    };
+  }
+}
+</script>
+</body>
+</html>

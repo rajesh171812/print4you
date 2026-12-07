@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.8}
+</style>
+</helmet>
+<div style="width: 390px; height: 1460px; box-sizing: border-box; background: {{ t.bg }}; color: {{ t.ink }}; font-family: Geist, Inter, system-ui, sans-serif; display: flex; flex-direction: column; transition: background .3s, color .3s">
+  <div style="flex: 1; padding: 22px 24px 24px; display: flex; flex-direction: column">
+    <h1 style="margin: 8px 0 0; font-size: 32px; font-weight: 600; letter-spacing: -0.035em">Settings</h1>
+
+    <a href="#" style="margin-top: 22px; text-decoration: none; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 18px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
+      <div style="width: 48px; height: 48px; border-radius: 24px; background: {{ t.btn }}; color: {{ t.onBtn }}; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+      </div>
+      <div style="flex: 1"><div style="font-size: 16px; font-weight: 600">Your name</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">Phone or email · Edit profile</div></div>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+    </a>
+
+    <div style="margin-top: 28px; font-size: 13px; color: {{ t.muted }}">Defaults for new orders</div>
+    <div style="margin-top: 8px; border-top: 1px solid {{ t.line }}">
+      <a href="LuxStationSheet.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 15px 0; border-bottom: 1px solid {{ t.line }}">
+        <div style="flex: 1; font-size: 15px">Pickup station</div><div style="font-size: 14px; color: {{ t.muted }}">Home Station</div>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+      </a>
+      <a href="LuxSettingsSheet.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 15px 0; border-bottom: 1px solid {{ t.line }}">
+        <div style="flex: 1; font-size: 15px">Print settings</div><div style="font-size: 14px; color: {{ t.muted }}">Color · 2-sided · 2 copies</div>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+      </a>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 15px 0; border-bottom: 1px solid {{ t.line }}">
+        <div style="flex: 1; font-size: 15px">Paper size</div><div style="font-size: 14px; color: {{ t.muted }}">Letter 8.5 × 11</div>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+      </div>
+      <a href="LuxPayCards.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 15px 0; border-bottom: 1px solid {{ t.line }}">
+        <div style="flex: 1; font-size: 15px">Payment methods</div><div style="font-size: 14px; color: {{ t.muted }}">Visa 4242, Apple Pay</div>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+      </a>
+    </div>
+
+    <div style="margin-top: 28px; font-size: 13px; color: {{ t.muted }}">Notifications</div>
+    <div style="margin-top: 8px; border-top: 1px solid {{ t.line }}">
+      <sc-for list="{{ toggles }}" as="g" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid {{ g.line }}">
+          <div style="flex: 1"><div style="font-size: 15px">{{ g.label }}</div><div style="font-size: 13px; color: {{ g.muted }}; margin-top: 2px">{{ g.sub }}</div></div>
+          <button role="switch" aria-checked="{{ g.on }}" aria-label="{{ g.label }}" onClick="{{ g.flip }}" style="width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; display: flex; box-sizing: border-box; flex-shrink: 0; transition: background .2s; {{ g.sw }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="margin-top: 28px; font-size: 13px; color: {{ t.muted }}">Appearance</div>
+    <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{ themes }}" as="h" hint-placeholder-count="4">
+        <button onClick="{{ h.pick }}" aria-pressed="{{ h.on }}" style="font: inherit; color: inherit; background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 8px">
+          <div style="width: 100%; height: 64px; border-radius: 14px; box-sizing: border-box; background: {{ h.bg }}; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; {{ h.ring }}">
+            <div style="width: 60%; height: 14px; border-radius: 5px; background: {{ h.btn }}"></div>
+          </div>
+          <span style="font-size: 13px; {{ h.text }}">{{ h.name }}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="margin-top: 28px; font-size: 13px; color: {{ t.muted }}">Privacy</div>
+    <div style="margin-top: 8px; border-top: 1px solid {{ t.line }}">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid {{ t.line }}">
+        <div style="flex: 1"><div style="font-size: 15px">Delete files after printing</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">Removed from our servers once printed</div></div>
+        <button role="switch" aria-checked="{{ autoDelete }}" aria-label="Delete files after printing" onClick="{{ flipDelete }}" style="width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; display: flex; box-sizing: border-box; flex-shrink: 0; transition: background .2s; {{ deleteSw }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 15px 0; border-bottom: 1px solid {{ t.line }}">
+        <div style="flex: 1; font-size: 15px">Saved documents</div><div style="font-size: 14px; color: {{ t.muted }}">2 drafts</div>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+      </div>
+    </div>
+
+    <div style="margin-top: 28px; font-size: 13px; color: {{ t.muted }}">Support</div>
+    <div style="margin-top: 8px; border-top: 1px solid {{ t.line }}">
+      <div style="display: flex; align-items: center; padding: 15px 0; border-bottom: 1px solid {{ t.line }}"><div style="flex: 1; font-size: 15px">Help &amp; FAQ</div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></div>
+      <div style="display: flex; align-items: center; padding: 15px 0; border-bottom: 1px solid {{ t.line }}"><div style="flex: 1; font-size: 15px">Contact a station</div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></div>
+      <div style="display: flex; align-items: center; padding: 15px 0; border-bottom: 1px solid {{ t.line }}"><div style="flex: 1; font-size: 15px">Terms &amp; privacy policy</div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></div>
+    </div>
+
+    <a href="LuxAuth.dc.html" style="margin-top: 24px; height: 50px; border-radius: 14px; border: 1px solid {{ t.line }}; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; font-weight: 500; color: {{ t.ink }}">Sign out</a>
+    <a href="LuxEdgeDelete.dc.html" style="margin-top: 6px; text-decoration: none; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #B5483B">Delete account</a>
+    <div style="margin-top: 4px; font-size: 12px; color: {{ t.muted }}; text-align: center">Print4you · version 0.1 (mockup)</div>
+  </div>
+
+  <nav aria-label="Main" style="height: 78px; border-top: 1px solid {{ t.line }}; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 10px; box-sizing: border-box">
+    <a href="LuxHome.dc.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: {{ t.muted }}">
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="LuxOrders.dc.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: {{ t.muted }}">
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"></rect><path d="M9 8h6M9 12h6M9 16h3"></path></svg>Orders</a>
+    <a href="LuxSettings.dc.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: {{ t.ink }}">
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Settings</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"$preview":{"width":390,"height":1460}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { theme: props.theme || 'onyx', started: true, ready: true, news: false, autoDelete: true };
+  }
+  componentDidUpdate(prev) {
+    if (prev.theme !== this.props.theme) this.setState({ theme: this.props.theme || 'onyx' });
+  }
+  renderVals() {
+    const THEMES = {
+      onyx: { name: 'Onyx', bg: '#F6F4EF', surface: '#FFFFFF', ink: '#151515', muted: '#6A665E', line: '#E6E1D7', btn: '#151515', onBtn: '#F6F4EF', detail: '#7E6129' },
+      midnight: { name: 'Midnight', bg: '#0E1115', surface: '#171B21', ink: '#F2EFE8', muted: '#A2A6AD', line: '#2A2F37', btn: '#D9C08B', onBtn: '#14130F', detail: '#D9C08B' },
+      sage: { name: 'Sage', bg: '#F2F3EE', surface: '#FFFFFF', ink: '#1A2420', muted: '#5D6862', line: '#DEE2DA', btn: '#2E4A3D', onBtn: '#F2F3EE', detail: '#2E4A3D' },
+      navy: { name: 'Navy', bg: '#F4F5F7', surface: '#FFFFFF', ink: '#111A2C', muted: '#5C6474', line: '#E0E3E9', btn: '#14213D', onBtn: '#F4F5F7', detail: '#14213D' }
+    };
+    const s = this.state;
+    const t = THEMES[s.theme] || THEMES.onyx;
+    const sw = (on) => 'background: ' + (on ? t.btn : t.line) + '; justify-content: ' + (on ? 'flex-end' : 'flex-start');
+    const rows = [
+      { key: 'started', label: 'Printing started', sub: 'When the station starts your job' },
+      { key: 'ready', label: 'Ready for pickup', sub: 'With your pickup code' },
+      { key: 'news', label: 'Offers and news', sub: 'New stations and price changes' }
+    ];
+    return {
+      t,
+      toggles: rows.map((r) => ({ label: r.label, sub: r.sub, on: s[r.key], sw: sw(s[r.key]), line: t.line, muted: t.muted,
+        flip: () => this.setState({ [r.key]: !s[r.key] }) })),
+      themes: Object.keys(THEMES).map((k) => ({ name: THEMES[k].name, bg: THEMES[k].bg, btn: THEMES[k].btn, on: s.theme === k,
+        ring: s.theme === k ? ('border: 2px solid ' + t.ink) : ('border: 1px solid ' + t.line),
+        text: s.theme === k ? ('color: ' + t.ink + '; font-weight: 600') : ('color: ' + t.muted),
+        pick: () => this.setState({ theme: k }) })),
+      autoDelete: s.autoDelete, deleteSw: sw(s.autoDelete),
+      flipDelete: () => this.setState({ autoDelete: !s.autoDelete })
+    };
+  }
+}
+</script>
+</body>
+</html>

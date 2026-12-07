@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edge case screens</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.8}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: {{ rootBg }}; color: {{ t.ink }}; font-family: Geist, Inter, system-ui, sans-serif">
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+    <style>
+      @keyframes eIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+      @keyframes ePop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+      @keyframes eSheet{from{transform:translateY(100%)}to{transform:none}}
+      @keyframes eFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    </style>
+  </svg>
+
+  <sc-if value="{{ hasBg }}" hint-placeholder-val="{{ false }}">
+    <img src="{{ bgSrc }}" alt="" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; {{ bgStyle }}">
+    <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.35)"></div>
+  </sc-if>
+
+  <sc-if value="{{ isCenter }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; inset: 0; padding: 60px 28px 34px; display: flex; flex-direction: column; background: {{ t.bg }}">
+      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+        <div style="width: 96px; height: 96px; border-radius: 30px; background: {{ c.iconBg }}; display: flex; align-items: center; justify-content: center; animation: ePop .5s cubic-bezier(.3,1.4,.5,1) both, eFloat 3s 0.6s ease-in-out infinite">
+          <svg aria-hidden="true" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="{{ c.iconInk }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ c.icon }}"></path></svg>
+        </div>
+        <div style="font-size: 28px; font-weight: 600; letter-spacing: -0.035em; margin-top: 26px; line-height: 1.1; animation: eIn .4s .1s ease-out both">{{ c.title }}</div>
+        <div style="font-size: 15px; color: {{ t.muted }}; margin-top: 10px; line-height: 1.5; max-width: 310px; animation: eIn .4s .2s ease-out both">{{ c.body }}</div>
+        <sc-if value="{{ c.hasPoints }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 22px; display: flex; flex-direction: column; gap: 10px; text-align: left; width: 100%; animation: eIn .4s .3s ease-out both">
+            <sc-for list="{{ c.points }}" as="p" hint-placeholder-count="3">
+              <div style="display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: {{ p.bg }}">
+                <span style="width: 26px; height: 26px; border-radius: 13px; background: {{ p.numBg }}; color: {{ p.numInk }}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0">{{ p.n }}</span>
+                <span style="font-size: 14px">{{ p.text }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <a href="{{ c.primaryHref }}" style="text-decoration: none; height: 56px; border-radius: 16px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center">{{ c.primary }}</a>
+      <sc-if value="{{ c.hasSecondary }}" hint-placeholder-val="{{ true }}">
+        <a href="{{ c.secondaryHref }}" style="margin-top: 8px; text-decoration: none; height: 48px; font-size: 15px; display: flex; align-items: center; justify-content: center; color: {{ t.detail }}">{{ c.secondary }}</a>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isSheet }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ c.title }}" style="position: absolute; left: 0; right: 0; bottom: 0; background: {{ t.surface }}; border-radius: 20px 20px 0 0; padding: 10px 24px 30px; box-shadow: 0 -10px 40px rgba(0,0,0,0.2); animation: eSheet .35s cubic-bezier(.2,.8,.2,1) both">
+      <div style="width: 38px; height: 5px; border-radius: 3px; background: {{ t.line }}; margin: 0 auto"></div>
+      <div style="margin-top: 18px; width: 56px; height: 56px; border-radius: 18px; background: {{ c.iconBg }}; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{ c.iconInk }}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{ c.icon }}"></path></svg>
+      </div>
+      <div style="font-size: 22px; font-weight: 600; letter-spacing: -0.03em; margin-top: 14px">{{ c.title }}</div>
+      <div style="font-size: 14px; color: {{ t.muted }}; margin-top: 6px; line-height: 1.5">{{ c.body }}</div>
+      <sc-if value="{{ c.hasInput }}" hint-placeholder-val="{{ false }}">
+        <input type="password" aria-label="{{ c.inputLabel }}" placeholder="{{ c.inputLabel }}" style="margin-top: 16px; width: 100%; height: 52px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid {{ t.ink }}; background: {{ t.surface }}; padding: 0 16px; font: inherit; font-size: 16px; color: {{ t.ink }}">
+      </sc-if>
+      <sc-if value="{{ c.hasOptions }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{ opts }}" as="o" hint-placeholder-count="3">
+            <button onClick="{{ o.pick }}" style="text-align: left; font: inherit; color: inherit; background: {{ o.bg }}; border-radius: 14px; padding: 13px 14px; display: flex; gap: 12px; align-items: center; box-sizing: border-box; {{ o.border }}">
+              <span style="flex: 1"><span style="display: block; font-size: 15px; font-weight: 500">{{ o.label }}</span><span style="display: block; font-size: 12px; color: {{ o.muted }}; margin-top: 2px">{{ o.sub }}</span></span>
+              <span style="width: 22px; height: 22px; border-radius: 11px; box-sizing: border-box; flex-shrink: 0; display: flex; align-items: center; justify-content: center; {{ o.radio }}"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="{{ o.checkInk }}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <a href="{{ c.primaryHref }}" style="margin-top: 20px; text-decoration: none; height: 56px; border-radius: 16px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center">{{ c.primary }}</a>
+      <a href="{{ c.secondaryHref }}" style="margin-top: 6px; text-decoration: none; height: 46px; font-size: 15px; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}">{{ c.secondary }}</a>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDialog }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 28px">
+      <div role="alertdialog" aria-label="{{ c.title }}" style="width: 100%; background: {{ t.surface }}; border-radius: 22px; padding: 24px 22px 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: ePop .3s ease-out both">
+        <div style="width: 48px; height: 48px; border-radius: 16px; background: #FBE9E6; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B5483B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ c.icon }}"></path></svg>
+        </div>
+        <div style="font-size: 21px; font-weight: 600; letter-spacing: -0.03em; margin-top: 14px">{{ c.title }}</div>
+        <div style="font-size: 14px; color: {{ t.muted }}; margin-top: 8px; line-height: 1.5">{{ c.body }}</div>
+        <a href="{{ c.primaryHref }}" style="margin-top: 20px; text-decoration: none; height: 52px; border-radius: 15px; background: #B5483B; color: #FFFFFF; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center">{{ c.primary }}</a>
+        <a href="{{ c.secondaryHref }}" style="margin-top: 6px; text-decoration: none; height: 46px; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}">{{ c.secondary }}</a>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isReceipt }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: {{ t.bg }}; padding: 16px 24px 30px; display: flex; flex-direction: column">
+      <div style="height: 44px; display: flex; align-items: center; justify-content: space-between">
+        <a href="LuxOrderDone.dc.html" aria-label="Back" style="width: 44px; height: 44px; margin-left: -12px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></a>
+        <span style="font-size: 14px; color: {{ t.detail }}">Share</span>
+      </div>
+      <div style="margin-top: 10px; border-radius: 20px; background: {{ t.surface }}; padding: 22px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.06); animation: eIn .4s ease-out both">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start">
+          <div><div style="font-size: 18px; font-weight: 600; letter-spacing: -0.02em">Print4you</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 3px">Receipt · #P4Y-2064</div></div>
+          <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 10px; background: #E3F4EA; color: #1F5C3A">Paid</span>
+        </div>
+        <div style="font-size: 40px; font-weight: 600; letter-spacing: -0.04em; margin-top: 22px">$0.85</div>
+        <div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">Dec 2, 2026 · 4:10 pm</div>
+        <div style="margin-top: 18px; border-top: 1px dashed {{ t.line }}">
+          <sc-for list="{{ receiptRows }}" as="r" hint-placeholder-count="6">
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; font-size: 14px; {{ r.style }}"><span style="color: {{ r.labelInk }}">{{ r.label }}</span><span>{{ r.value }}</span></div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="flex: 1"></div>
+      <button style="height: 54px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">Download PDF</button>
+      <div style="text-align: center; font-size: 12px; color: {{ t.muted }}; margin-top: 12px">A copy was emailed to name@email.com</div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"screen":{"editor":"enum","options":["perm-location","perm-notify","home-empty","no-stations","offline","upload-too-big","upload-locked","station-issue","cancel-confirm","refund-done","expired","delete-account","account-deleted","receipt","orders-empty"],"default":"perm-location","section":"State"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { opt: 1 }; }
+  renderVals() {
+    const THEMES = {
+      onyx: { bg: '#F6F4EF', surface: '#FFFFFF', soft: '#EDE9E1', ink: '#151515', muted: '#6A665E', line: '#E0DBD0', btn: '#151515', onBtn: '#F6F4EF', detail: '#7E6129', accent: '#D8B97F' },
+      midnight: { bg: '#0E1115', surface: '#171B21', soft: '#20252D', ink: '#F2EFE8', muted: '#A2A6AD', line: '#2F353E', btn: '#D9C08B', onBtn: '#14130F', detail: '#D9C08B', accent: '#D9C08B' },
+      sage: { bg: '#F2F3EE', surface: '#FFFFFF', soft: '#E6EAE2', ink: '#1A2420', muted: '#5D6862', line: '#D6DBD2', btn: '#2E4A3D', onBtn: '#F2F3EE', detail: '#2E4A3D', accent: '#C9DBBE' },
+      navy: { bg: '#F4F5F7', surface: '#FFFFFF', soft: '#E7EAF0', ink: '#111A2C', muted: '#5C6474', line: '#D9DDE5', btn: '#14213D', onBtn: '#F4F5F7', detail: '#14213D', accent: '#F2A988' }
+    };
+    const t = THEMES[this.props.theme] || THEMES.onyx;
+    const I = {
+      pin: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z M12 7a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',
+      bell: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0',
+      pinoff: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 11-5.7 M18.6 7.5c.3.6.4 1.3.4 2C19 14.8 12 21 12 21 M3 3l18 18',
+      wifioff: 'M5 12.6a10 10 0 0 1 5-2.3 M19 12.6a10 10 0 0 0-2.2-1.4 M2 8.8a15 15 0 0 1 4.2-2.6 M22 8.8A15 15 0 0 0 11 5.1 M8.5 16.1a5 5 0 0 1 7 0 M12 20h.01 M3 3l18 18',
+      filex: 'M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z M14 3v5h5 M10 12l4 4 M14 12l-4 4',
+      lock: 'M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z M8 10V7a4 4 0 0 1 8 0v3',
+      warn: 'M12 3l10 18H2z M12 10v4 M12 17.5h.01',
+      check: 'M5 12.5l4.5 4.5L19 7.5',
+      clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7v5l3 2',
+      trash: 'M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3',
+      doc: 'M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z M14 3v5h5 M9 13h6 M9 17h4',
+      inbox: 'M3 13h5l2 3h4l2-3h5 M5 5h14l2 8v6H3v-6z'
+    };
+    const BG = { checkout: '/_blob/5271e14664f6d7bb045016052545750e', orders: '/_blob/5a52fedc9d7074769a02b9d5a4b7ee29', details: '/_blob/62ee5007257fb90df20cd117a08bc9b4', settings: '/_blob/3395a7de39de675804f420ba4dbff92c' };
+    const soft = { iconBg: t.soft, iconInk: t.ink };
+    const ok = { iconBg: '#E3F4EA', iconInk: '#2F7D4F' };
+    const bad = { iconBg: '#FBE9E6', iconInk: '#B5483B' };
+    const S = {
+      'perm-location': Object.assign({ layout: 'center', icon: I.pin, title: 'Find stations near you', body: 'We use your location only to show nearby printing stations and directions. Never in the background.', primary: 'Allow location', primaryHref: 'LuxHome.dc.html', secondary: 'Enter a ZIP code instead', secondaryHref: 'LuxEdgeNoStations.dc.html' }, soft),
+      'perm-notify': Object.assign({ layout: 'center', icon: I.bell, title: 'Know the moment it’s ready', body: 'We’ll only message you about your orders: printing started, ready for pickup, and any problems.', primary: 'Turn on notifications', primaryHref: 'LuxHome.dc.html', secondary: 'Not now', secondaryHref: 'LuxHome.dc.html' }, soft),
+      'home-empty': Object.assign({ layout: 'center', icon: I.doc, title: 'Your first print is 3 taps away', body: 'Nothing printed yet. Here’s how it works:', points: ['Upload a PDF, Word file or photo', 'Pick a nearby station', 'Collect with your 4-digit code'], primary: 'Print a document', primaryHref: 'LuxSourceSheet.dc.html', secondary: 'See stations near me', secondaryHref: 'LuxStationSheet.dc.html' }, { iconBg: t.accent, iconInk: '#1C1509' }),
+      'no-stations': Object.assign({ layout: 'center', icon: I.pinoff, title: 'No stations near you yet', body: 'The closest open station is 12 mi away in Riverside. Try another area, or we’ll tell you when one opens nearby.', primary: 'Search another area', primaryHref: 'LuxStationSheet.dc.html', secondary: 'Notify me when one opens', secondaryHref: 'LuxHome.dc.html' }, soft),
+      'offline': Object.assign({ layout: 'center', icon: I.wifioff, title: 'You’re offline', body: 'Your document and settings are saved as a draft. We’ll finish uploading as soon as you’re back online.', primary: 'Try again', primaryHref: 'LuxCheckoutDoc.dc.html', secondary: 'Go to drafts', secondaryHref: 'LuxOrders.dc.html' }, soft),
+      'upload-too-big': Object.assign({ layout: 'sheet', bg: 'checkout', icon: I.filex, title: 'This file is too large', body: 'Thesis_full.pdf is 74 MB. The limit is 50 MB. Try a smaller copy, or export only the pages you need.', primary: 'Choose another file', primaryHref: 'LuxSourceSheet.dc.html', secondary: 'Cancel', secondaryHref: 'LuxCheckout.dc.html' }, bad),
+      'upload-locked': Object.assign({ layout: 'sheet', bg: 'checkout', icon: I.lock, title: 'This PDF is password-protected', body: 'Enter the password so we can print it. We use it once to open the file and never store it.', hasInput: true, inputLabel: 'PDF password', primary: 'Unlock and continue', primaryHref: 'LuxCheckoutDoc.dc.html', secondary: 'Choose another file', secondaryHref: 'LuxSourceSheet.dc.html' }, soft),
+      'station-issue': Object.assign({ layout: 'sheet', bg: 'orders', icon: I.warn, title: 'Home Station hit a snag', body: 'A paper jam paused printing. Your order is safe. What would you like to do?', options: [['Wait for Home Station', 'Usually fixed in under 15 min'], ['Move to Riverside Studio', '1.9 mi · free · ready in about 5 min'], ['Cancel order', 'Full refund to your card']], primary: 'Confirm', primaryHref: 'LuxOrderPrinting.dc.html', secondary: 'Not now', secondaryHref: 'LuxOrders.dc.html' }, bad),
+      'cancel-confirm': { layout: 'dialog', bg: 'details', icon: I.warn, title: 'Cancel this order?', body: 'Thesis chapter 2.pdf hasn’t started printing yet, so you won’t be charged.', primary: 'Cancel order', primaryHref: 'LuxEdgeRefund.dc.html', secondary: 'Keep order', secondaryHref: 'LuxOrders.dc.html' },
+      'refund-done': Object.assign({ layout: 'center', icon: I.check, title: 'Order cancelled', body: '$6.65 is on its way back to Visa •••• 4242. It can take 5–10 business days to show.', primary: 'Back to orders', primaryHref: 'LuxOrders.dc.html', secondary: '', secondaryHref: '#' }, ok),
+      'expired': Object.assign({ layout: 'center', icon: I.clock, title: 'This order expired', body: 'Event tickets.pdf wasn’t collected within 48 hours, so the station securely shredded the prints. You weren’t charged.', primary: 'Print it again', primaryHref: 'LuxCheckoutDoc.dc.html', secondary: 'Get help', secondaryHref: '#' }, soft),
+      'delete-account': { layout: 'dialog', bg: 'settings', icon: I.trash, title: 'Delete your account?', body: 'Your order history, saved stations and saved cards will be permanently removed. Orders in progress will be cancelled and refunded. This can’t be undone.', primary: 'Delete account', primaryHref: 'LuxEdgeDeleted.dc.html', secondary: 'Keep my account', secondaryHref: 'LuxSettings.dc.html' },
+      'account-deleted': Object.assign({ layout: 'center', icon: I.check, title: 'Your account is deleted', body: 'All your data has been removed. You can still print as a guest any time.', primary: 'Done', primaryHref: 'LuxAuth.dc.html', secondary: '', secondaryHref: '#' }, ok),
+      'receipt': { layout: 'receipt' },
+      'orders-empty': Object.assign({ layout: 'center', icon: I.inbox, title: 'No orders yet', body: 'Documents you print will show up here, with live status and pickup codes.', primary: 'Print a document', primaryHref: 'LuxSourceSheet.dc.html', secondary: '', secondaryHref: '#' }, soft)
+    };
+    const key = this.props.screen || 'perm-location';
+    const c0 = S[key] || S['perm-location'];
+    const c = Object.assign({}, c0, {
+      hasSecondary: !!c0.secondary,
+      hasPoints: !!c0.points,
+      points: (c0.points || []).map((text, i) => ({ n: i + 1, text, bg: t.surface, numBg: t.btn, numInk: t.onBtn })),
+      hasInput: !!c0.hasInput,
+      hasOptions: !!c0.options
+    });
+    const radio = (on) => on ? ('background: ' + t.btn + '; border: 0') : ('border: 1.5px solid ' + t.line);
+    return {
+      t, c,
+      rootBg: c0.bg ? '#000000' : t.bg,
+      hasBg: !!c0.bg, bgSrc: BG[c0.bg] || '',
+      bgStyle: c0.layout === 'sheet' ? 'transform: scale(0.92) translateY(14px); transform-origin: 50% 0; border-radius: 14px' : '',
+      isCenter: c0.layout === 'center', isSheet: c0.layout === 'sheet', isDialog: c0.layout === 'dialog', isReceipt: c0.layout === 'receipt',
+      opts: (c0.options || []).map(([label, sub], i) => ({ label, sub, muted: t.muted, bg: this.state.opt === i ? t.soft : t.surface,
+        border: this.state.opt === i ? ('border: 1.5px solid ' + t.ink) : ('border: 1px solid ' + t.line),
+        radio: radio(this.state.opt === i), checkInk: this.state.opt === i ? t.onBtn : 'transparent', pick: () => this.setState({ opt: i }) })),
+      receiptRows: [['File', 'Tax form.pdf'], ['Station', 'Home Station'], ['Print', '6 pages · B&W · 2-sided'], ['6 sides × $0.10', '$0.60'], ['Service fee', '$0.25'], ['Paid with', 'Visa •••• 4242']].map(([label, value], i) => ({ label, value, labelInk: t.muted, style: i === 3 ? ('border-top: 1px dashed ' + t.line + '; margin-top: 4px; padding-top: 14px') : '' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

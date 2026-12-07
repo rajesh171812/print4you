@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notifications</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: {{ rootBg }}; color: {{ t.ink }}; font-family: Geist, Inter, system-ui, sans-serif">
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+    <style>
+      @keyframes nDrop{0%{transform:translateY(-140%)}100%{transform:none}}
+      @keyframes nIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+      @keyframes nPing{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.6);opacity:0}}
+    </style>
+  </svg>
+
+  <sc-if value="{{ isLock }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; inset: 0; background: #1B1F27">
+      <div style="position: absolute; left: -80px; top: 120px; width: 360px; height: 360px; border-radius: 180px; background: #2D3A4E"></div>
+      <div style="position: absolute; right: -120px; top: 420px; width: 380px; height: 380px; border-radius: 190px; background: #3B2F2A"></div>
+      <div style="position: absolute; inset: 0; background: rgba(15,17,22,0.35)"></div>
+      <div style="position: absolute; left: 0; right: 0; top: 70px; text-align: center; color: #FFFFFF">
+        <div style="font-size: 18px; font-weight: 500; opacity: .85">Saturday, December 5</div>
+        <div style="font-size: 88px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; margin-top: 4px">11:52</div>
+      </div>
+      <div style="position: absolute; left: 12px; right: 12px; top: 300px; display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{ lockItems }}" as="n" hint-placeholder-count="3">
+          <a href="{{ n.href }}" style="text-decoration: none; display: flex; gap: 12px; padding: 13px 14px; border-radius: 22px; background: rgba(245,245,247,0.86); color: #111111; animation: nIn .45s ease-out both; animation-delay: {{ n.delay }}">
+            <span style="width: 38px; height: 38px; border-radius: 10px; background: #151515; color: #F6F4EF; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; flex-shrink: 0">P</span>
+            <span style="flex: 1; min-width: 0">
+              <span style="display: flex; justify-content: space-between; font-size: 13px"><span style="font-weight: 600">{{ n.title }}</span><span style="color: #6B6B70; flex-shrink: 0; padding-left: 8px">{{ n.time }}</span></span>
+              <span style="display: block; font-size: 13px; line-height: 1.35; margin-top: 2px; color: #2A2A2E">{{ n.body }}</span>
+            </span>
+          </a>
+        </sc-for>
+        <div style="text-align: center; font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 6px">Tap a notification to open it in Print4you</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isBanner }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0">
+      <sc-if value="{{ isStation }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="Owner" theme="{{ themeKey }}" hint-size="390px,844px"></dc-import>
+      </sc-if>
+      <sc-if value="{{ isCustomer }}" hint-placeholder-val="{{ true }}">
+        <dc-import name="LuxHome" theme="{{ themeKey }}" hint-size="390px,844px"></dc-import>
+      </sc-if>
+    </div>
+    <a href="{{ banner.href }}" role="status" style="position: absolute; left: 10px; right: 10px; top: 10px; text-decoration: none; display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 20px; background: {{ banner.bg }}; color: #FFFFFF; box-shadow: 0 16px 40px rgba(0,0,0,0.28); animation: nDrop .5s cubic-bezier(.2,.9,.3,1.1) both">
+      <span style="position: relative; width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ banner.icon }}"></path></svg>
+      </span>
+      <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 600">{{ banner.title }}</span><span style="display: block; font-size: 13px; opacity: .85; margin-top: 2px; line-height: 1.35">{{ banner.body }}</span></span>
+      <span style="font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 12px; background: #FFFFFF; color: {{ banner.bg }}; flex-shrink: 0">{{ banner.cta }}</span>
+    </a>
+  </sc-if>
+
+  <sc-if value="{{ isInbox }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: {{ t.bg }}; display: flex; flex-direction: column">
+      <div style="padding: 16px 20px 0; display: flex; align-items: center; justify-content: space-between">
+        <a href="{{ backHref }}" aria-label="Back" style="width: 44px; height: 44px; margin-left: -12px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></a>
+        <sc-if value="{{ hasItems }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ markAll }}" style="font: inherit; font-size: 14px; background: none; border: 0; padding: 12px 0; color: {{ t.detail }}">Mark all as read</button>
+        </sc-if>
+      </div>
+      <div style="padding: 0 20px; display: flex; align-items: baseline; gap: 10px">
+        <h1 style="margin: 4px 0 0; font-size: 30px; font-weight: 600; letter-spacing: -0.035em">Notifications</h1>
+        <sc-if value="{{ hasUnread }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 10px; background: {{ t.btn }}; color: {{ t.onBtn }}">{{ unreadCount }} new</span></sc-if>
+      </div>
+      <sc-if value="{{ hasItems }}" hint-placeholder-val="{{ true }}">
+        <div style="flex: 1; overflow-y: auto; padding: 8px 20px 24px">
+          <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+            <div style="font-size: 13px; color: {{ g.muted }}; margin: 14px 0 4px">{{ g.label }}</div>
+            <sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3">
+              <a href="{{ n.href }}" onClick="{{ n.read }}" style="text-decoration: none; display: flex; gap: 12px; padding: 14px 12px; margin: 0 -12px; border-radius: 16px; background: {{ n.bg }}; animation: nIn .35s ease-out both; animation-delay: {{ n.delay }}">
+                <span style="position: relative; width: 40px; height: 40px; border-radius: 20px; background: {{ n.iconBg }}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                  <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{ n.iconInk }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ n.icon }}"></path></svg>
+                </span>
+                <span style="flex: 1; min-width: 0">
+                  <span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 15px; font-weight: {{ n.weight }}">{{ n.title }}</span><span style="font-size: 12px; color: {{ n.muted }}; flex-shrink: 0">{{ n.time }}</span></span>
+                  <span style="display: block; font-size: 13px; color: {{ n.muted }}; margin-top: 3px; line-height: 1.4">{{ n.body }}</span>
+                  <sc-if value="{{ n.hasCta }}" hint-placeholder-val="{{ false }}"><span style="display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 10px; {{ n.ctaStyle }}">{{ n.cta }}</span></sc-if>
+                </span>
+                <span style="width: 8px; height: 8px; border-radius: 4px; margin-top: 6px; flex-shrink: 0; background: {{ n.dot }}"></span>
+              </a>
+            </sc-for>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ noItems }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 40px 80px">
+          <div style="width: 88px; height: 88px; border-radius: 28px; background: {{ t.soft }}; display: flex; align-items: center; justify-content: center; animation: nIn .5s ease-out both">
+            <svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="{{ t.ink }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+          </div>
+          <div style="font-size: 24px; font-weight: 600; letter-spacing: -0.03em; margin-top: 22px">You’re all caught up</div>
+          <div style="font-size: 15px; color: {{ t.muted }}; margin-top: 8px; line-height: 1.5">{{ emptyBody }}</div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"side":{"editor":"enum","options":["customer","station"],"default":"customer","section":"State"},"view":{"editor":"enum","options":["lock","banner","inbox","empty"],"default":"inbox","section":"State"},"event":{"editor":"enum","options":["snag","ready","reminder","started","jam","neworder","ink"],"default":"snag","section":"State"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { read: {} }; }
+  renderVals() {
+    const THEMES = {
+      onyx: { bg: '#F6F4EF', surface: '#FFFFFF', soft: '#EDE9E1', ink: '#151515', muted: '#6A665E', line: '#E0DBD0', btn: '#151515', onBtn: '#F6F4EF', detail: '#7E6129', unreadBg: '#FFFFFF' },
+      midnight: { bg: '#0E1115', surface: '#171B21', soft: '#20252D', ink: '#F2EFE8', muted: '#A2A6AD', line: '#2F353E', btn: '#D9C08B', onBtn: '#14130F', detail: '#D9C08B', unreadBg: '#171B21' },
+      sage: { bg: '#F2F3EE', surface: '#FFFFFF', soft: '#E6EAE2', ink: '#1A2420', muted: '#5D6862', line: '#D6DBD2', btn: '#2E4A3D', onBtn: '#F2F3EE', detail: '#2E4A3D', unreadBg: '#FFFFFF' },
+      navy: { bg: '#F4F5F7', surface: '#FFFFFF', soft: '#E7EAF0', ink: '#111A2C', muted: '#5C6474', line: '#D9DDE5', btn: '#14213D', onBtn: '#F4F5F7', detail: '#14213D', unreadBg: '#FFFFFF' }
+    };
+    const themeKey = this.props.theme || 'onyx';
+    const t = THEMES[themeKey] || THEMES.onyx;
+    const side = this.props.side || 'customer';
+    const view = this.props.view || 'inbox';
+    const I = {
+      warn: 'M12 3l10 18H2z M12 10v4 M12 17.5h.01',
+      check: 'M5 12.5l4.5 4.5L19 7.5',
+      printer: 'M6 9V3h12v6 M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2 M6 14h12v7H6z',
+      clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7v5l3 2',
+      receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6',
+      refund: 'M3 12a9 9 0 1 0 3-6.7 M3 4v5h5',
+      plus: 'M12 5v14 M5 12h14',
+      drop: 'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z',
+      bank: 'M3 10l9-6 9 6 M5 10v8 M19 10v8 M9 10v8 M15 10v8 M3 20h18'
+    };
+    const K = {
+      warn: ['#FBE9E6', '#B5483B'], ok: ['#E3F4EA', '#2F7D4F'], info: [t.soft, t.ink], amber: ['#FBF0DC', '#A35A1C']
+    };
+    const C = {
+      today: [
+        { id: 'snag', kind: 'warn', icon: I.warn, title: 'Home Station hit a snag', body: 'Resume_2026.pdf is paused (paper jam). Your order is safe.', time: 'now', cta: 'Choose what to do', href: 'LuxEdgeStationIssue.dc.html', unread: true },
+        { id: 'ready', kind: 'ok', icon: I.check, title: 'Ready for pickup · code 3157', body: 'Event tickets.pdf is waiting at Riverside Studio until Dec 7.', time: '9 min', cta: 'Show code', href: 'LuxOrderReady.dc.html', unread: true },
+        { id: 'remind', kind: 'amber', icon: I.clock, title: 'Pickup reminder', body: 'Boarding pass.pdf at Home Station expires in 6 hours.', time: '1 h', cta: '', href: 'LuxOrders.dc.html', unread: true },
+        { id: 'start', kind: 'info', icon: I.printer, title: 'Printing started', body: 'Resume_2026.pdf · about 2 minutes.', time: '11:43 am', cta: '', href: 'LuxOrderPrinting.dc.html', unread: false }
+      ],
+      earlier: [
+        { id: 'refund', kind: 'info', icon: I.refund, title: 'Refund on its way', body: '$2.65 back to Visa •••• 4242 for Thesis chapter 2.pdf.', time: 'Dec 3', cta: '', href: 'LuxEdgeRefund.dc.html', unread: false },
+        { id: 'rcpt', kind: 'info', icon: I.receipt, title: 'Receipt · $0.85', body: 'Tax form.pdf, collected at Home Station.', time: 'Dec 2', cta: 'View receipt', href: 'LuxEdgeReceipt.dc.html', unread: false }
+      ]
+    };
+    const S = {
+      today: [
+        { id: 'jam', kind: 'warn', icon: I.warn, title: 'Printer stopped · paper jam', body: '3 orders waiting. Customers see “Delayed”.', time: 'now', cta: 'Fix or move orders', href: 'OwnerAlert.dc.html', unread: true },
+        { id: 'new1', kind: 'ok', icon: I.plus, title: 'New order · $4.25 paid', body: 'Leo · Garden party flyer.png · 10 color copies.', time: '2 min', cta: 'View in queue', href: 'OwnerQueue.dc.html', unread: true },
+        { id: 'new2', kind: 'info', icon: I.plus, title: 'New order · pay at pickup', body: 'Priya · Thesis chapter 2.pdf · 24 pages B&W.', time: '6 min', cta: '', href: 'OwnerQueue.dc.html', unread: true },
+        { id: 'ink', kind: 'amber', icon: I.drop, title: 'Color ink is low (18%)', body: 'About 40 color pages left.', time: '15 min', cta: '', href: 'Owner.dc.html', unread: false },
+        { id: 'collect', kind: 'info', icon: I.check, title: 'Collected · $6.65 cash', body: 'Maya picked up Resume_2026.pdf.', time: '11:58 am', cta: '', href: 'OwnerCollected.dc.html', unread: false }
+      ],
+      earlier: [
+        { id: 'expire', kind: 'amber', icon: I.clock, title: 'Uncollected for 42 hours', body: 'Ana · Boarding pass.pdf expires in 6 hours. We reminded her.', time: 'Yesterday', cta: '', href: 'OwnerQueue.dc.html', unread: false },
+        { id: 'payout', kind: 'ok', icon: I.bank, title: 'Payout sent · $176.20', body: 'To your bank account ending 0921.', time: 'Dec 1', cta: '', href: 'OwnerEarnings.dc.html', unread: false }
+      ]
+    };
+    const data = side === 'station' ? S : C;
+    const read = this.state.read;
+    const mk = (n, i) => {
+      const unread = n.unread && !read[n.id] && !read.__all;
+      const k = K[n.kind];
+      return { title: n.title, body: n.body, time: n.time, icon: n.icon, href: n.href, cta: n.cta, hasCta: !!n.cta,
+        iconBg: k[0], iconInk: k[1], muted: t.muted, weight: unread ? '600' : '500',
+        bg: unread ? t.unreadBg : 'transparent', dot: unread ? (n.kind === 'warn' ? '#B5483B' : t.btn) : 'transparent',
+        ctaStyle: n.kind === 'warn' ? 'background: #B5483B; color: #FFFFFF' : ('background: ' + t.btn + '; color: ' + t.onBtn),
+        delay: (i * 0.05).toFixed(2) + 's', read: () => this.setState({ read: Object.assign({}, read, { [n.id]: true }) }) };
+    };
+    const all = data.today.concat(data.earlier);
+    const unreadCount = all.filter((n) => n.unread && !read[n.id] && !read.__all).length;
+    const lockSrc = side === 'station'
+      ? [S.today[0], S.today[1], S.today[3], S.earlier[0]]
+      : [C.today[0], C.today[1], C.today[2]];
+    const empty = view === 'empty';
+    return {
+      t, themeKey,
+      rootBg: view === 'lock' ? '#1B1F27' : t.bg,
+      isLock: view === 'lock', isBanner: view === 'banner', isInbox: view === 'inbox' || empty,
+      isStation: side === 'station', isCustomer: side !== 'station',
+      lockItems: lockSrc.map((n, i) => ({ title: n.title, body: n.body, time: n.time, href: n.href, delay: (0.1 + i * 0.12).toFixed(2) + 's' })),
+      banner: (function () {
+        const ev = this.props.event || (side === 'station' ? 'jam' : 'snag');
+        const B = {
+          snag: { bg: '#B5483B', icon: I.warn, title: 'Home Station hit a snag', body: 'Resume_2026.pdf is paused. Your order is safe.', cta: 'Choose', href: 'LuxEdgeStationIssue.dc.html' },
+          ready: { bg: '#2F7D4F', icon: I.check, title: 'Ready for pickup · code 3157', body: 'Event tickets.pdf is waiting at Riverside Studio.', cta: 'Show', href: 'LuxOrderReady.dc.html' },
+          reminder: { bg: '#A35A1C', icon: I.clock, title: 'Pickup reminder', body: 'Boarding pass.pdf expires in 6 hours.', cta: 'View', href: 'LuxOrders.dc.html' },
+          started: { bg: '#151515', icon: I.printer, title: 'Printing started', body: 'Resume_2026.pdf · about 2 minutes.', cta: 'Track', href: 'LuxOrderPrinting.dc.html' },
+          jam: { bg: '#B5483B', icon: I.warn, title: 'Printer stopped · paper jam', body: '3 orders waiting. Customers see “Delayed”.', cta: 'Fix', href: 'OwnerAlert.dc.html' },
+          neworder: { bg: '#2F7D4F', icon: I.plus, title: 'New order · $4.25 paid', body: 'Leo · Garden party flyer.png · 10 copies.', cta: 'View', href: 'OwnerQueue.dc.html' },
+          ink: { bg: '#A35A1C', icon: I.drop, title: 'Color ink is low (18%)', body: 'About 40 color pages left.', cta: 'OK', href: 'Owner.dc.html' }
+        };
+        return B[ev] || B.snag;
+      }).call(this),
+      backHref: side === 'station' ? 'Owner.dc.html' : 'LuxHome.dc.html',
+      hasItems: !empty, noItems: empty,
+      hasUnread: !empty && unreadCount > 0, unreadCount,
+      markAll: () => this.setState({ read: { __all: true } }),
+      emptyBody: side === 'station' ? 'New orders, printer alerts and payouts will show up here.' : 'Order updates, pickup codes and receipts will show up here.',
+      groups: [['Today', data.today], ['Earlier', data.earlier]].map(([label, items]) => ({ label, muted: t.muted, items: items.map(mk) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

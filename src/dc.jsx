@@ -1,0 +1,267 @@
+// A small renderer for the Print4you design screens (*.dc.html).
+// Each screen file holds markup with {{ holes }}, <sc-if>, <sc-for> and
+// <dc-import>, plus a `class Component extends DCLogic` script that returns
+// the values the markup reads. This file turns that into React components.
+import React from 'react';
+
+const rawFiles = import.meta.glob('./screens/*.dc.html', { query: '?raw', import: 'default', eager: true });
+import BLOBS from './blobs.js';
+
+const SOURCES = {};
+for (const [path, text] of Object.entries(rawFiles)) {
+  SOURCES[path.split('/').pop().replace('.dc.html', '')] = text;
+}
+const ASSETS = BLOBS;
+
+export const SCREEN_NAMES = Object.keys(SOURCES);
+
+// ---- navigation -----------------------------------------------------------
+let navigate = (name) => { window.location.hash = '#/s/' + name; };
+export function setNavigator(fn) { navigate = fn; }
+
+function linkTarget(href) {
+  if (!href) return null;
+  const local = href.match(/^([A-Za-z0-9_]+)\.dc\.html$/);
+  if (local && SOURCES[local[1]]) return { screen: local[1] };
+  const play = href.match(/#play-([A-Za-z0-9_]+)$/);
+  if (play && SOURCES[play[1]]) return { screen: play[1], external: true };
+  return null;
+}
+
+// ---- values in holes --------------------------------------------------------
+const HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
+const WHOLE = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+
+function lookup(expr, scopes) {
+  const e = expr.trim();
+  if (e === 'true') return true;
+  if (e === 'false') return false;
+  if (e === 'null') return null;
+  if (/^-?\d+(\.\d+)?$/.test(e)) return Number(e);
+  if (/^(['"]).*\1$/.test(e)) return e.slice(1, -1);
+  const parts = e.split('.');
+  for (let i = scopes.length - 1; i >= 0; i--) {
+    const scope = scopes[i];
+    if (scope && Object.prototype.hasOwnProperty.call(scope, parts[0])) {
+      let v = scope[parts[0]];
+      for (let j = 1; j < parts.length; j++) v = v == null ? undefined : v[parts[j]];
+      return v;
+    }
+  }
+  return undefined;
+}
+
+function interpolate(text, scopes) {
+  return text.replace(HOLE, (_, expr) => {
+    const v = lookup(expr, scopes);
+    return v == null ? '' : String(v);
+  });
+}
+
+function attrValue(raw, scopes) {
+  const whole = raw.match(WHOLE);
+  if (whole) return lookup(whole[1], scopes);
+  if (raw.includes('{{')) return interpolate(raw, scopes);
+  return raw;
+}
+
+// ---- attribute names ------------------------------------------------------
+const NAME_MAP = {
+  class: 'className', for: 'htmlFor', tabindex: 'tabIndex', readonly: 'readOnly',
+  defaultvalue: 'defaultValue', defaultchecked: 'defaultChecked', inputmode: 'inputMode',
+  maxlength: 'maxLength', autocomplete: 'autoComplete', autofocus: 'autoFocus',
+  colspan: 'colSpan', rowspan: 'rowSpan', crossorigin: 'crossOrigin', srcset: 'srcSet',
+  'xlink:href': 'xlinkHref'
+};
+const camel = (s) => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+
+function reactName(name) {
+  const lower = name.toLowerCase();
+  if (NAME_MAP[lower]) return NAME_MAP[lower];
+  if (/^on[a-z]+$/.test(lower)) {
+    const ev = { onclick: 'onClick', onclickcapture: 'onClickCapture', onchange: 'onChange', oninput: 'onInput',
+      onscroll: 'onScroll', onkeydown: 'onKeyDown', onkeyup: 'onKeyUp', onfocus: 'onFocus', onblur: 'onBlur',
+      onsubmit: 'onSubmit', onpointerdown: 'onPointerDown', onpointerup: 'onPointerUp', onmouseenter: 'onMouseEnter',
+      onmouseleave: 'onMouseLeave' }[lower];
+    return ev || 'on' + lower.charAt(2).toUpperCase() + lower.slice(3);
+  }
+  if (lower.startsWith('aria-') || lower.startsWith('data-')) return lower;
+  if (name.includes('-')) return camel(name);
+  return name;
+}
+
+function parseStyle(text) {
+  const out = {};
+  if (!text) return out;
+  let depth = 0, buf = '';
+  const decls = [];
+  for (const ch of text) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (ch === ';' && depth === 0) { decls.push(buf); buf = ''; } else buf += ch;
+  }
+  decls.push(buf);
+  for (const d of decls) {
+    const i = d.indexOf(':');
+    if (i < 0) continue;
+    const prop = d.slice(0, i).trim();
+    let val = d.slice(i + 1).trim();
+    if (!prop || !val) continue;
+    if (val.includes('/_blob/')) val = val.replace(/\/_blob\/([0-9a-f]+)/g, (_, id) => ASSETS[id] || '');
+    out[prop.startsWith('--') ? prop : camel(prop)] = val;
+  }
+  return out;
+}
+
+const BOOLEAN_ATTRS = new Set(['disabled', 'checked', 'readOnly', 'required', 'multiple', 'autoFocus', 'hidden', 'open', 'selected']);
+
+// ---- markup to React --------------------------------------------------------
+function buildProps(el, scopes, key) {
+  const props = { key };
+  let href = null;
+  for (const attr of Array.from(el.attributes)) {
+    const n = attr.name;
+    if (n.startsWith('hint-')) continue;
+    let v = attrValue(attr.value, scopes);
+    const rn = reactName(n);
+    if (rn === 'style') { props.style = parseStyle(typeof v === 'string' ? v : ''); continue; }
+    if (BOOLEAN_ATTRS.has(rn)) { props[rn] = v === '' ? true : !!v && v !== 'false'; continue; }
+    if (rn === 'src' && typeof v === 'string' && v.startsWith('/_blob/')) v = ASSETS[v.slice(7)] || '';
+    if (rn === 'href') { href = v; }
+    props[rn] = v;
+  }
+  if (el.tagName.toLowerCase() === 'a' && typeof href === 'string') {
+    const target = linkTarget(href);
+    if (target) {
+      const userClick = props.onClick;
+      props.href = '#/s/' + target.screen;
+      if (target.external) {
+        props.target = '_blank';
+        props.rel = 'noopener';
+        props.onClick = userClick;
+      } else {
+        delete props.target;
+        props.onClick = (e) => {
+          if (typeof userClick === 'function') userClick(e);
+          e.preventDefault();
+          navigate(target.screen);
+        };
+      }
+    } else if (href === '#') {
+      const userClick = props.onClick;
+      props.onClick = (e) => { e.preventDefault(); if (typeof userClick === 'function') userClick(e); };
+    }
+  }
+  return props;
+}
+
+function renderNodes(nodes, scopes, keyBase) {
+  const out = [];
+  nodes.forEach((node, i) => {
+    const r = renderNode(node, scopes, keyBase + '.' + i);
+    if (Array.isArray(r)) out.push(...r); else if (r != null && r !== '') out.push(r);
+  });
+  return out;
+}
+
+function renderNode(node, scopes, key) {
+  if (node.nodeType === 3) {
+    const t = node.nodeValue;
+    if (!t.trim()) return t.includes('\n') ? null : t;
+    return t.includes('{{') ? interpolate(t, scopes) : t;
+  }
+  if (node.nodeType !== 1) return null;
+  const tag = node.tagName.toLowerCase();
+  const kids = Array.from(node.childNodes);
+
+  if (tag === 'sc-if') {
+    const v = attrValue(node.getAttribute('value') || '', scopes);
+    return v ? React.createElement(React.Fragment, { key }, ...renderNodes(kids, scopes, key)) : null;
+  }
+  if (tag === 'sc-for') {
+    const list = attrValue(node.getAttribute('list') || '', scopes) || [];
+    const as = node.getAttribute('as') || 'item';
+    return React.createElement(React.Fragment, { key },
+      ...list.map((item, idx) => React.createElement(React.Fragment, { key: key + '#' + idx },
+        ...renderNodes(kids, scopes.concat([{ [as]: item, $index: idx }]), key + '#' + idx))));
+  }
+  if (tag === 'dc-import') {
+    const name = node.getAttribute('name');
+    const props = { key };
+    for (const attr of Array.from(node.attributes)) {
+      if (attr.name === 'name' || attr.name.startsWith('hint-')) continue;
+      props[camel(attr.name)] = attrValue(attr.value, scopes);
+    }
+    const C = getScreen(name);
+    return C ? React.createElement(C, props) : null;
+  }
+  if (tag === 'style') {
+    return React.createElement('style', { key }, node.textContent);
+  }
+  if (tag === 'template') return null;
+
+  const props = buildProps(node, scopes, key);
+  const children = renderNodes(kids, scopes, key);
+  const realTag = node.namespaceURI === 'http://www.w3.org/2000/svg' ? node.tagName : tag;
+  return React.createElement(realTag, props, ...(children.length ? children : []));
+}
+
+// ---- screen components ------------------------------------------------------
+const injected = new Set();
+function injectHead(name, doc) {
+  if (injected.has(name)) return;
+  injected.add(name);
+  const helmet = doc.querySelector('x-dc > helmet') || doc.querySelector('helmet');
+  if (!helmet) return;
+  helmet.querySelectorAll('style').forEach((s) => {
+    const el = document.createElement('style');
+    el.setAttribute('data-screen', name);
+    el.textContent = s.textContent.replace(/body\s*\{\s*margin:\s*0\s*\}/g, '');
+    document.head.appendChild(el);
+  });
+}
+
+class DCLogicBase extends React.Component {
+  constructor(props) {
+    super(props);
+    if (!this.state) this.state = {};
+  }
+  renderVals() { return {}; }
+  render() {
+    const { nodes } = this.constructor.__dc;
+    const vals = this.renderVals() || {};
+    return React.createElement(React.Fragment, null, ...renderNodes(nodes, [vals], this.constructor.__dc.name));
+  }
+}
+
+const cache = {};
+export function getScreen(name) {
+  if (cache[name]) return cache[name];
+  const src = SOURCES[name];
+  if (!src) return null;
+  const doc = new DOMParser().parseFromString(src, 'text/html');
+  injectHead(name, doc);
+  const root = doc.querySelector('x-dc');
+  const nodes = root ? Array.from(root.childNodes).filter((n) => !(n.nodeType === 1 && n.tagName.toLowerCase() === 'helmet')) : [];
+  const scriptEl = doc.querySelector('script[data-dc-script]');
+  let Comp;
+  try {
+    const code = scriptEl ? scriptEl.textContent : 'class Component extends DCLogic { renderVals() { return {}; } }';
+    // eslint-disable-next-line no-new-func
+    Comp = new Function('DCLogic', code + '\n;return Component;')(DCLogicBase);
+  } catch (err) {
+    console.error('Screen script failed:', name, err);
+    Comp = class extends DCLogicBase {};
+  }
+  let defaults = {};
+  try { defaults = JSON.parse(scriptEl ? scriptEl.getAttribute('data-props') || '{}' : '{}'); } catch (e) { defaults = {}; }
+  Comp.__dc = { nodes, name, preview: defaults.$preview || { width: 390, height: 844 } };
+  Comp.displayName = name;
+  cache[name] = Comp;
+  return Comp;
+}
+
+export function screenSize(name) {
+  const C = getScreen(name);
+  return C ? C.__dc.preview : { width: 390, height: 844 };
+}

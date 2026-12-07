@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pay online</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.8}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #000000; font-family: Geist, Inter, system-ui, sans-serif">
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+    <style>
+      @keyframes p4ySheet{from{transform:translateY(100%)}to{transform:none}}
+      @keyframes p4yIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+      @keyframes p4yPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+      @keyframes p4ySpin{to{transform:rotate(360deg)}}
+      @keyframes p4yShake{0%,100%{transform:none}25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+    </style>
+  </svg>
+  <img src="/_blob/c17952f33b8d71b441ad9306fb442501" alt="" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform: scale(0.92) translateY(14px); transform-origin: 50% 0; border-radius: 14px; opacity: 0.6">
+
+  <div role="dialog" aria-label="{{ dialogLabel }}" style="position: absolute; left: 0; right: 0; bottom: 0; height: {{ sheetH }}; background: {{ t.surface }}; color: {{ t.ink }}; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,0.2); display: flex; flex-direction: column; animation: p4ySheet .35s cubic-bezier(.2,.8,.2,1); transition: height .3s ease">
+    <div style="width: 38px; height: 5px; border-radius: 3px; background: {{ t.line }}; align-self: center; margin-top: 8px; flex-shrink: 0"></div>
+
+    <sc-if value="{{ isMethods }}" hint-placeholder-val="{{ true }}">
+      <div style="flex: 1; display: flex; flex-direction: column; padding: 8px 24px 28px; animation: p4yIn .3s ease-out both">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <h2 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.03em">Payment</h2>
+          <a href="LuxCheckoutDoc.dc.html" style="font-size: 15px; font-weight: 600; text-decoration: none; padding: 12px 0; color: {{ t.detail }}">Cancel</a>
+        </div>
+        <div style="margin-top: 6px; padding: 12px 14px; border-radius: 14px; background: {{ t.soft }}; display: flex; justify-content: space-between; align-items: center">
+          <div><div style="font-size: 14px; font-weight: 500">Resume_2026.pdf</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 2px">16 sides × $0.40 + $0.25 fee · Home Station</div></div>
+          <div style="font-size: 20px; font-weight: 600; letter-spacing: -0.02em">$6.65</div>
+        </div>
+        <div style="margin-top: 14px; font-size: 13px; color: {{ t.muted }}">Pay now</div>
+        <div style="margin-top: 4px">
+          <sc-for list="{{ methods }}" as="m" hint-placeholder-count="4">
+            <button onClick="{{ m.pick }}" style="width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid {{ m.line }}; padding: 13px 0; display: flex; align-items: center; gap: 14px">
+              <span style="width: 44px; height: 30px; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; {{ m.badge }}">{{ m.short }}</span>
+              <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px; font-weight: 500">{{ m.label }}</span><span style="display: block; font-size: 12px; color: {{ m.muted }}; margin-top: 2px">{{ m.sub }}</span></span>
+              <span style="width: 22px; height: 22px; border-radius: 11px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0; {{ m.radio }}"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="{{ m.checkInk }}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+            </button>
+          </sc-for>
+          <button onClick="{{ goAdd }}" style="width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid {{ t.line }}; padding: 13px 0; display: flex; align-items: center; gap: 14px">
+            <span style="width: 44px; height: 30px; border-radius: 6px; border: 1.5px dashed {{ t.muted }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ t.ink }}" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span>
+            <span style="flex: 1; font-size: 15px; font-weight: 500">Add a card</span>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+          </button>
+        </div>
+        <div style="margin-top: 14px; font-size: 13px; color: {{ t.muted }}">Pay later</div>
+        <button onClick="{{ pickStation }}" style="width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 13px 0; display: flex; align-items: center; gap: 14px">
+          <span style="width: 44px; height: 30px; border-radius: 6px; background: {{ t.soft }}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.ink }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18"></path></svg></span>
+          <span style="flex: 1"><span style="display: block; font-size: 15px; font-weight: 500">Pay at station</span><span style="display: block; font-size: 12px; color: {{ t.muted }}; margin-top: 2px">Cash or card when you collect</span></span>
+          <span style="width: 22px; height: 22px; border-radius: 11px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0; {{ stationRadio }}"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="{{ stationCheck }}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+        </button>
+        <div style="flex: 1"></div>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: {{ t.muted }}; margin-bottom: 10px">
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>Encrypted. We never see your full card number.</div>
+        <button onClick="{{ pay }}" style="height: 56px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">{{ payLabel }}</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isAdd }}" hint-placeholder-val="{{ false }}">
+      <div style="flex: 1; display: flex; flex-direction: column; padding: 8px 24px 28px; animation: p4yIn .3s ease-out both">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <button aria-label="Back to payment methods" onClick="{{ goMethods }}" style="width: 40px; height: 44px; margin-left: -10px; border: 0; background: none; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
+          <h2 style="margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em">Add a card</h2>
+          <div style="width: 30px"></div>
+        </div>
+        <div style="margin-top: 10px; height: 168px; border-radius: 18px; background: {{ t.btn }}; color: {{ t.onBtn }}; padding: 18px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 14px 30px rgba(0,0,0,0.18)">
+          <div style="display: flex; justify-content: space-between; align-items: center"><span style="width: 36px; height: 26px; border-radius: 5px; background: {{ t.chip }}"></span><span style="font-size: 12px; opacity: 0.7">Debit or credit</span></div>
+          <div style="font-size: 20px; letter-spacing: 0.12em; font-variant-numeric: tabular-nums">4242 4242 4242 4242</div>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; opacity: 0.85"><span>YOUR NAME</span><span>08 / 28</span></div>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: {{ t.muted }}; margin-top: 16px">Card number
+          <input inputmode="numeric" defaultValue="4242 4242 4242 4242" style="height: 48px; box-sizing: border-box; border-radius: 12px; border: 1px solid {{ t.line }}; background: {{ t.surface }}; padding: 0 14px; font: inherit; font-size: 16px; color: {{ t.ink }}">
+        </label>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: {{ t.muted }}">Expiry
+            <input defaultValue="08 / 28" style="height: 48px; box-sizing: border-box; border-radius: 12px; border: 1px solid {{ t.line }}; background: {{ t.surface }}; padding: 0 14px; font: inherit; font-size: 16px; color: {{ t.ink }}">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: {{ t.muted }}">Security code
+            <input inputmode="numeric" placeholder="CVC" style="height: 48px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid {{ t.ink }}; background: {{ t.surface }}; padding: 0 14px; font: inherit; font-size: 16px; color: {{ t.ink }}">
+          </label>
+        </div>
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-top: 10px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: {{ t.muted }}">Name on card
+            <input defaultValue="Your name" style="height: 48px; box-sizing: border-box; border-radius: 12px; border: 1px solid {{ t.line }}; background: {{ t.surface }}; padding: 0 14px; font: inherit; font-size: 16px; color: {{ t.ink }}">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: {{ t.muted }}">ZIP
+            <input inputmode="numeric" defaultValue="10001" style="height: 48px; box-sizing: border-box; border-radius: 12px; border: 1px solid {{ t.line }}; background: {{ t.surface }}; padding: 0 14px; font: inherit; font-size: 16px; color: {{ t.ink }}">
+          </label>
+        </div>
+        <div style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <div><div style="font-size: 15px; font-weight: 500">Save for next time</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 2px">Saved securely with our payment provider</div></div>
+          <button role="switch" aria-checked="{{ save }}" aria-label="Save card for next time" onClick="{{ toggleSave }}" style="width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; display: flex; box-sizing: border-box; flex-shrink: 0; {{ saveSw }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
+        </div>
+        <div style="flex: 1"></div>
+        <button onClick="{{ payNew }}" style="height: 56px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">Add card and pay $6.65</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isProcessing }}" hint-placeholder-val="{{ false }}">
+      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 32px 20px">
+        <div style="width: 64px; height: 64px; border-radius: 32px; border: 4px solid {{ t.line }}; border-top-color: {{ t.btn }}; box-sizing: border-box; animation: p4ySpin .8s linear infinite"></div>
+        <div style="font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin-top: 22px">Confirming payment…</div>
+        <div style="font-size: 14px; color: {{ t.muted }}; margin-top: 8px; line-height: 1.5">{{ processingSub }}<br>Please keep the app open.</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isSuccess }}" hint-placeholder-val="{{ false }}">
+      <div style="flex: 1; display: flex; flex-direction: column; padding: 8px 24px 28px">
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+          <div style="width: 76px; height: 76px; border-radius: 38px; background: #3E9B63; display: flex; align-items: center; justify-content: center; animation: p4yPop .5s cubic-bezier(.3,1.5,.5,1) both">
+            <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+          </div>
+          <div style="font-size: 26px; font-weight: 600; letter-spacing: -0.03em; margin-top: 20px; animation: p4yIn .4s .15s ease-out both">{{ successTitle }}</div>
+          <div style="font-size: 14px; color: {{ t.muted }}; margin-top: 6px; animation: p4yIn .4s .25s ease-out both">{{ successSub }}</div>
+        </div>
+        <div style="border-top: 1px solid {{ t.line }}; animation: p4yIn .4s .35s ease-out both">
+          <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid {{ t.line }}; font-size: 14px"><span style="color: {{ t.muted }}">Printing at</span><span>Home Station</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid {{ t.line }}; font-size: 14px"><span style="color: {{ t.muted }}">Receipt</span><span>Sent to name@email.com</span></div>
+        </div>
+        <a href="LuxConfirmed.dc.html" style="margin-top: 18px; text-decoration: none; height: 56px; border-radius: 16px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center">Track my order</a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isFailed }}" hint-placeholder-val="{{ false }}">
+      <div style="flex: 1; display: flex; flex-direction: column; padding: 8px 24px 28px">
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+          <div style="width: 76px; height: 76px; border-radius: 38px; background: #FBE9E6; display: flex; align-items: center; justify-content: center; animation: p4yShake .45s ease-in-out both">
+            <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B5483B" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5h.01"></path></svg>
+          </div>
+          <div style="font-size: 24px; font-weight: 600; letter-spacing: -0.03em; margin-top: 20px">Payment didn’t go through</div>
+          <div style="font-size: 14px; color: {{ t.muted }}; margin-top: 8px; line-height: 1.5; max-width: 300px">Your bank declined Mastercard •••• 8812. No money was taken, and your order is saved.</div>
+        </div>
+        <button onClick="{{ goMethods }}" style="height: 56px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">Try another way to pay</button>
+        <a href="LuxConfirmed.dc.html" style="margin-top: 10px; text-decoration: none; height: 52px; border-radius: 15px; border: 1px solid {{ t.line }}; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center">Pay at station instead</a>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"step":{"editor":"enum","options":["methods","add","processing","success","failed"],"default":"methods","section":"State"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: props.step || 'methods', method: 'visa', save: true };
+  }
+  componentDidUpdate(prev) { if (prev.step !== this.props.step) this.setState({ step: this.props.step || 'methods' }); }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  run(method) {
+    clearTimeout(this.timer);
+    this.setState({ step: 'processing', method });
+    this.timer = setTimeout(() => this.setState({ step: method === 'mc' ? 'failed' : 'success' }), 1800);
+  }
+  renderVals() {
+    const THEMES = {
+      onyx: { surface: '#FFFFFF', soft: '#EFEBE3', ink: '#151515', muted: '#6A665E', line: '#E6E1D7', btn: '#151515', onBtn: '#F6F4EF', detail: '#7E6129', chip: '#D8B97F' },
+      midnight: { surface: '#171B21', soft: '#20252D', ink: '#F2EFE8', muted: '#A2A6AD', line: '#2A2F37', btn: '#D9C08B', onBtn: '#14130F', detail: '#D9C08B', chip: '#14130F' },
+      sage: { surface: '#FFFFFF', soft: '#E9ECE5', ink: '#1A2420', muted: '#5D6862', line: '#DEE2DA', btn: '#2E4A3D', onBtn: '#F2F3EE', detail: '#2E4A3D', chip: '#C9DBBE' },
+      navy: { surface: '#FFFFFF', soft: '#EAEDF2', ink: '#111A2C', muted: '#5C6474', line: '#E0E3E9', btn: '#14213D', onBtn: '#F4F5F7', detail: '#14213D', chip: '#F2A988' }
+    };
+    const t = THEMES[this.props.theme] || THEMES.onyx;
+    const s = this.state;
+    const radio = (on) => on ? ('background: ' + t.btn + '; border: 0') : ('border: 1.5px solid ' + t.line);
+    const LIST = [
+      { id: 'apple', short: 'PAY', label: 'Apple Pay', sub: 'Fastest · confirm with Face ID', badge: 'background: ' + t.ink + '; color: ' + t.surface },
+      { id: 'visa', short: 'VISA', label: 'Visa •••• 4242', sub: 'Default · expires 08/28', badge: 'background: #1F3B8C; color: #FFFFFF' },
+      { id: 'mc', short: 'MC', label: 'Mastercard •••• 8812', sub: 'Expires 11/27', badge: 'background: #2B2B2B; color: #F2B544' }
+    ];
+    const names = { apple: 'Apple Pay', visa: 'Visa •••• 4242', mc: 'Mastercard •••• 8812', new: 'Visa •••• 4242', station: 'Pay at station' };
+    const step = s.step;
+    return {
+      t,
+      isMethods: step === 'methods', isAdd: step === 'add', isProcessing: step === 'processing', isSuccess: step === 'success', isFailed: step === 'failed',
+      dialogLabel: { methods: 'Payment', add: 'Add a card', processing: 'Confirming payment', success: 'Payment complete', failed: 'Payment failed' }[step],
+      sheetH: step === 'processing' ? '360px' : (step === 'success' || step === 'failed') ? '520px' : '790px',
+      methods: LIST.map((m) => ({ short: m.short, label: m.label, sub: m.sub, badge: m.badge, muted: t.muted, line: t.line,
+        radio: radio(s.method === m.id), checkInk: s.method === m.id ? t.onBtn : 'transparent',
+        pick: () => this.setState({ method: m.id }) })),
+      stationRadio: radio(s.method === 'station'), stationCheck: s.method === 'station' ? t.onBtn : 'transparent',
+      pickStation: () => this.setState({ method: 'station' }),
+      payLabel: s.method === 'apple' ? 'Pay $6.65 with Apple Pay' : s.method === 'station' ? 'Place order · pay at station' : 'Pay $6.65',
+      pay: () => { if (s.method === 'station') this.setState({ step: 'success', method: 'station' }); else this.run(s.method); },
+      payNew: () => this.run('new'),
+      processingSub: 'Checking with ' + (s.method === 'apple' ? 'Apple Pay' : 'your bank') + '.',
+      successTitle: s.method === 'station' ? 'Order placed' : '$6.65 paid',
+      successSub: s.method === 'station' ? 'Pay $6.65 when you collect · Order #P4Y-2081' : ('with ' + (names[s.method] || 'Visa •••• 4242') + ' · Order #P4Y-2081'),
+      save: s.save, saveSw: 'background: ' + (s.save ? t.btn : t.line) + '; justify-content: ' + (s.save ? 'flex-end' : 'flex-start'),
+      toggleSave: () => this.setState({ save: !s.save }),
+      goAdd: () => this.setState({ step: 'add' }),
+      goMethods: () => this.setState({ step: 'methods' })
+    };
+  }
+}
+</script>
+</body>
+</html>
