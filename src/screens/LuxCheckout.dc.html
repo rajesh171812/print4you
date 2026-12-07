@@ -297,6 +297,7 @@ class Component extends DCLogic {
     for (let i = 1; i <= 12; i++) sel.push(pm === 'all' ? true : pm === 'custom' ? picked.indexOf(i) >= 0 : i <= 8);
     this.state = { sheet: props.sheet || 'none', hasDoc: !!props.hasDoc, uploading: !!props.uploading, progress: props.uploading ? 64 : 0, station: 0, rememberStation: true, rememberSettings: true,
       mode: pm, from: 1, to: 8, sel, color: true, duplex: true, copies: 2, cur: 0, curS: 0 };
+    this.entrySheet = props.sheet && props.sheet !== 'none' ? props.sheet : null;
     this.setMainStrip = (el) => { this.mainEl = el; };
     this.setSheetStrip = (el) => { this.sheetEl = el; };
   }
@@ -404,7 +405,11 @@ class Component extends DCLogic {
       openStation: () => this.setState({ sheet: 'station' }),
       openSettings: () => { if (s.hasDoc) this.setState({ sheet: 'settings' }); },
       openPayment: () => this.setState({ sheet: 'payment' }),
-      close: () => this.setState({ sheet: 'none' }),
+      close: () => {
+        // Opened straight onto a sheet from another screen (e.g. Home): closing goes back there.
+        if (this.entrySheet && s.sheet === this.entrySheet && typeof window !== 'undefined' && window.__p4yBack) { window.__p4yBack(s.hasDoc ? 'LuxCheckoutDoc' : 'LuxCheckout'); return; }
+        this.setState({ sheet: 'none' });
+      },
       toggleStation: () => this.setState({ rememberStation: !s.rememberStation }),
       toggleSettings: () => this.setState({ rememberSettings: !s.rememberSettings }),
       pickAll: () => this.setState({ mode: 'all', sel: this.rangeSel(1, total) }),

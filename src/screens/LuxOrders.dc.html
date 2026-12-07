@@ -234,6 +234,7 @@ a{color:inherit}a:hover{opacity:.8}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
+    this.entryDetail = props.detail && props.detail !== 'none' ? props.detail : null;
     this.state = { tab: 'orders', detail: props.detail && props.detail !== 'none' ? props.detail : null, notifyGlobal: props.notify !== false, perOrder: {} };
   }
   componentDidUpdate(prev) {
@@ -357,7 +358,10 @@ class Component extends DCLogic {
       ordersTab: onOrders ? on : off, draftsTab: onOrders ? off : on,
       showOrders: () => this.setState({ tab: 'orders' }),
       showDrafts: () => this.setState({ tab: 'drafts' }),
-      close: () => this.setState({ detail: null })
+      close: () => {
+        if (this.entryDetail && s.detail === this.entryDetail && typeof window !== 'undefined' && window.__p4yBack) { window.__p4yBack('LuxOrders'); return; }
+        this.setState({ detail: null });
+      }
     };
   }
 }

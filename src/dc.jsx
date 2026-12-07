@@ -16,8 +16,34 @@ const ASSETS = BLOBS;
 export const SCREEN_NAMES = Object.keys(SOURCES);
 
 // ---- navigation -----------------------------------------------------------
-let navigate = (name) => { window.location.hash = '#/s/' + name; };
-export function setNavigator(fn) { navigate = fn; }
+let inAppSteps = 0;
+let navigate = (name) => { inAppSteps += 1; window.location.hash = '#/s/' + name; };
+export function setNavigator(fn) { navigate = (name) => { inAppSteps += 1; fn(name); }; }
+// Sheets opened straight from another screen close back to it; with nowhere to go back to,
+// show the screen underneath instead.
+if (typeof window !== 'undefined') {
+  window.__p4yBack = (fallback) => {
+    if (inAppSteps > 0) { inAppSteps -= 1; window.history.back(); }
+    else if (fallback) window.location.replace('#/s/' + fallback);
+  };
+}
+
+// Controls that are not wired up in this prototype say so, instead of doing nothing.
+let toastTimer = null;
+export function toast(msg) {
+  let el = document.getElementById('p4y-toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'p4y-toast';
+    el.setAttribute('role', 'status');
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.className = 'show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 1800);
+}
+const PLACEHOLDER = 'Not part of this prototype yet';
 
 function linkTarget(href) {
   if (!href) return null;
@@ -153,10 +179,13 @@ function buildProps(el, scopes, key) {
           navigate(target.screen);
         };
       }
-    } else if (href === '#') {
+    } else if (href === '#' || href === '') {
       const userClick = props.onClick;
-      props.onClick = (e) => { e.preventDefault(); if (typeof userClick === 'function') userClick(e); };
+      props.onClick = (e) => { e.preventDefault(); if (typeof userClick === 'function') userClick(e); else toast(PLACEHOLDER); };
     }
+  }
+  if (el.tagName.toLowerCase() === 'button' && typeof props.onClick !== 'function' && !props.disabled) {
+    props.onClick = () => toast(PLACEHOLDER);
   }
   return props;
 }
@@ -184,7 +213,7 @@ function fitStyle(style, depth) {
 }
 function scrollStyle(style) {
   if (!style) return style;
-  if (/^1( |$)/.test(String(style.flex || ''))) return { ...style, minHeight: 0, overflowY: 'auto', overflowX: 'hidden' };
+  if (/^1( |$)/.test(String(style.flex || ''))) return { ...style, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', __scroll: true };
   return style;
 }
 
@@ -228,7 +257,10 @@ function renderNode(node, scopes, key, fill) {
 
   const props = buildProps(node, scopes, key);
   if (depth != null && depth <= 1 && props.style) props.style = fitStyle(props.style, depth);
-  if (depth === 1 && props.style) props.style = scrollStyle(props.style);
+  if (depth === 1 && props.style) {
+    props.style = scrollStyle(props.style);
+    if (props.style.__scroll) { delete props.style.__scroll; props.className = ((props.className || '') + ' p4y-scroll').trim(); }
+  }
   const children = renderNodes(kids, scopes, key, depth != null && depth < 1 && tag !== 'svg' ? depth + 1 : null);
   const realTag = node.namespaceURI === 'http://www.w3.org/2000/svg' ? node.tagName : tag;
   return React.createElement(realTag, props, ...(children.length ? children : []));
