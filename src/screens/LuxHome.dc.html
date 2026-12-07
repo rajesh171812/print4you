@@ -50,15 +50,20 @@ a{color:inherit}a:hover{opacity:.8}
     <div style="margin-top: 24px; display: flex; justify-content: space-between; align-items: flex-end">
       <div>
         <div style="font-size: 17px; font-weight: 600; letter-spacing: -0.02em">Active orders</div>
-        <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: {{ t.muted }}; margin-top: 3px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #3E9B63"></span>2 ready to collect · 1 printing</div>
+        <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: {{ t.muted }}; margin-top: 3px"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{ summaryDot }}"></span>{{ summary }}</div>
       </div>
       <a href="LuxOrders.dc.html" style="font-size: 14px; text-decoration: none; color: {{ t.detail }}; padding: 8px 0">View all</a>
     </div>
+    <sc-if value="{{ hasActive }}" hint-placeholder-val="{{ true }}">
     <div class="p4y-strip" onScroll="{{ onScroll }}" style="margin: 12px -24px 0; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 24px; scroll-padding: 0 24px">
-      <div style="flex-shrink: 0; scroll-snap-align: start"><dc-import name="LuxOrderCard" theme="{{ themeKey }}" stage="ready" file="Event tickets.pdf" station="Riverside Studio" code="3157" price="$1.05" hint-size="300px,150px"></dc-import></div>
-      <div style="flex-shrink: 0; scroll-snap-align: start"><dc-import name="LuxOrderCard" theme="{{ themeKey }}" stage="ready" file="Boarding pass.pdf" station="Home Station" code="7740" price="$0.65" href="LuxOrders.dc.html" hint-size="300px,150px"></dc-import></div>
-      <div style="flex-shrink: 0; scroll-snap-align: start"><dc-import name="LuxOrderCard" theme="{{ themeKey }}" stage="printing" hint-size="300px,150px"></dc-import></div>
+      <sc-for list="{{ active }}" as="a" hint-placeholder-count="3">
+        <div style="flex-shrink: 0; scroll-snap-align: start"><dc-import name="LuxOrderCard" theme="{{ themeKey }}" stage="{{ a.stage }}" file="{{ a.file }}" station="{{ a.station }}" code="{{ a.code }}" price="{{ a.price }}" eta="{{ a.eta }}" oid="{{ a.id }}" hint-size="300px,150px"></dc-import></div>
+      </sc-for>
     </div>
+    </sc-if>
+    <sc-if value="{{ noActive }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top: 12px; height: 150px; border-radius: 20px; border: 1px dashed {{ t.line }}; display: flex; align-items: center; justify-content: center; font-size: 14px; color: {{ t.muted }}">No active orders</div>
+    </sc-if>
     <div style="display: flex; justify-content: center; gap: 6px; margin-top: 12px">
       <sc-for list="{{ dots }}" as="d" hint-placeholder-count="3">
         <span style="height: 6px; border-radius: 3px; transition: width .25s, background .25s; {{ d.style }}"></span>
@@ -100,6 +105,28 @@ class Component extends DCLogic {
     };
     const t = THEMES[this.props.theme] || THEMES.onyx;
     const cur = this.state.cur;
+    const P = typeof window !== 'undefined' && window.P4Y;
+    const rank = { ready: 0, printing: 1, placed: 2 };
+    let active;
+    if (P) {
+      const O = P.orders();
+      active = Object.keys(O).filter((id) => rank[O[id].stage] !== undefined)
+        .sort((a, b) => rank[O[a].stage] - rank[O[b].stage] || (O[b].seq || 0) - (O[a].seq || 0))
+        .map((id) => { const o = O[id]; return { id, stage: o.stage, file: o.file, station: P.station(o), code: o.code, price: P.money(P.price(o)), eta: o.eta || '' }; });
+    } else {
+      active = [
+        { id: 'tix', stage: 'ready', file: 'Event tickets.pdf', station: 'Riverside Studio', code: '3157', price: '$1.05', eta: '' },
+        { id: 'pass', stage: 'ready', file: 'Boarding pass.pdf', station: 'Home Station', code: '7740', price: '$0.65', eta: '' },
+        { id: 'resume', stage: 'printing', file: 'Resume_2026.pdf', station: 'Home Station', code: '4821', price: '$6.65', eta: '~2 min' }
+      ];
+    }
+    const nReady = active.filter((x) => x.stage === 'ready').length;
+    const nPrint = active.filter((x) => x.stage === 'printing').length;
+    const nQueue = active.filter((x) => x.stage === 'placed').length;
+    const summary = [];
+    if (nReady) summary.push(nReady + ' ready to collect');
+    if (nPrint) summary.push(nPrint + ' printing');
+    if (nQueue) summary.push(nQueue + ' in queue');
     return {
       t, themeKey: this.props.theme || 'onyx',
       act: ({
@@ -108,8 +135,11 @@ class Component extends DCLogic {
         sage: { bg: '#C9DBBE', ink: '#16211B', sub: '#3F5146', btn: '#2E4A3D', btnInk: '#F2F3EE', shadow: 'rgba(46,74,61,0.18)' },
         navy: { bg: '#F2A988', ink: '#1A1210', sub: '#5A3427', btn: '#14213D', btnInk: '#F4F5F7', shadow: 'rgba(200,100,60,0.22)' }
       })[this.props.theme || 'onyx'],
-      dots: [0, 1, 2].map((i) => ({ style: i === cur ? ('width: 18px; background: ' + t.ink) : ('width: 6px; background: ' + t.line) })),
-      onScroll: (e) => { const i = Math.min(2, Math.round(e.currentTarget.scrollLeft / 312)); if (i !== cur) this.setState({ cur: i }); }
+      active, hasActive: active.length > 0, noActive: active.length === 0,
+      summary: summary.length ? summary.join(' · ') : 'Nothing printing right now',
+      summaryDot: nReady ? '#3E9B63' : t.muted,
+      dots: active.length > 1 ? active.map((x, i) => ({ style: i === cur ? ('width: 18px; background: ' + t.ink) : ('width: 6px; background: ' + t.line) })) : [],
+      onScroll: (e) => { const i = Math.max(0, Math.min(active.length - 1, Math.round(e.currentTarget.scrollLeft / 312))); if (i !== cur) this.setState({ cur: i }); }
     };
   }
 }

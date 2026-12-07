@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { getScreen, setNavigator } from './dc.jsx';
+import { toast } from './toast.js';
+if (typeof window !== 'undefined') window.__p4yToast = toast;
 
 function readRoute() {
   const m = window.location.hash.match(/^#\/s\/([A-Za-z0-9_]+)/);
@@ -22,7 +24,12 @@ function ScreenView({ name }) {
 function ScenariosView() {
   const Scenarios = getScreen('Scenarios');
   useEffect(() => { document.title = 'Print4you prototype · scenarios'; }, []);
-  return <div className="scenarios"><Scenarios /></div>;
+  return (
+    <div className="scenarios">
+      <Scenarios />
+      <button className="reset-demo" onClick={() => { window.P4Y.reset(); window.__p4yToast && window.__p4yToast('Demo orders reset'); }}>Reset demo orders</button>
+    </div>
+  );
 }
 
 export default function App() {

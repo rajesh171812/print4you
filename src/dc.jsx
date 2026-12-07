@@ -6,6 +6,9 @@ import React from 'react';
 
 const rawFiles = import.meta.glob('./screens/*.dc.html', { query: '?raw', import: 'default', eager: true });
 import BLOBS from './blobs.js';
+import { toast } from './toast.js';
+import P4Y from './store.js';
+export { toast };
 
 const SOURCES = {};
 for (const [path, text] of Object.entries(rawFiles)) {
@@ -29,20 +32,6 @@ if (typeof window !== 'undefined') {
 }
 
 // Controls that are not wired up in this prototype say so, instead of doing nothing.
-let toastTimer = null;
-export function toast(msg) {
-  let el = document.getElementById('p4y-toast');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'p4y-toast';
-    el.setAttribute('role', 'status');
-    document.body.appendChild(el);
-  }
-  el.textContent = msg;
-  el.className = 'show';
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.className = ''; }, 1800);
-}
 const PLACEHOLDER = 'Not part of this prototype yet';
 
 function linkTarget(href) {
@@ -287,6 +276,8 @@ class DCLogicBase extends React.Component {
     if (!this.state) this.state = {};
   }
   renderVals() { return {}; }
+  componentDidMount() { this.__unsub = P4Y.subscribe(() => this.forceUpdate()); }
+  componentWillUnmount() { if (this.__unsub) this.__unsub(); }
   render() {
     const { nodes } = this.constructor.__dc;
     const vals = this.renderVals() || {};

@@ -142,17 +142,17 @@ a{color:inherit}a:hover{opacity:.8}
 
   <div style="margin-top: 20px; border: 1px solid {{ t.line }}; border-radius: 18px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center">
     <div><div style="font-size: 13px; color: {{ t.muted }}">Pickup code</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 2px">Show this at the station</div></div>
-    <div style="font-weight: 600; font-size: 38px; line-height: 1; letter-spacing: 0.08em; font-variant-numeric: tabular-nums">4821</div>
+    <div style="font-weight: 600; font-size: 38px; line-height: 1; letter-spacing: 0.08em; font-variant-numeric: tabular-nums">{{ code }}</div>
   </div>
 
   <div style="margin-top: 8px">
     <div style="display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid {{ t.line }}">
-      <div><div style="font-size: 15px; font-weight: 500">Home Station</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">0.2 mi · Open until 10 pm</div></div>
+      <div><div style="font-size: 15px; font-weight: 500">{{ stName }}</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">{{ stSub }}</div></div>
       <a href="#" style="font-size: 14px; text-decoration: none; color: {{ t.detail }}; padding: 10px 0">Directions</a>
     </div>
     <div style="display: flex; justify-content: space-between; align-items: center; padding: 13px 0">
       <div><div style="font-size: 15px; font-weight: 500">Pay at station</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">Cash or card on pickup</div></div>
-      <div style="font-weight: 600; letter-spacing: -0.02em; font-size: 24px">$6.65</div>
+      <div style="font-weight: 600; letter-spacing: -0.02em; font-size: 24px">{{ price }}</div>
     </div>
   </div>
 
@@ -166,11 +166,11 @@ class Component extends DCLogic {
     super(props);
     this.state = { stage: props.stage === 'ready' ? 'ready' : 'printing' };
   }
-  componentDidMount() { this.schedule(); }
+  componentDidMount() { if (super.componentDidMount) super.componentDidMount(); this.schedule(); }
   componentDidUpdate(prev) {
     if (prev.stage !== this.props.stage) { this.setState({ stage: this.props.stage === 'ready' ? 'ready' : 'printing' }); this.schedule(); }
   }
-  componentWillUnmount() { clearTimeout(this.timer); }
+  componentWillUnmount() { if (super.componentWillUnmount) super.componentWillUnmount(); clearTimeout(this.timer); }
   schedule() {
     clearTimeout(this.timer);
     const st = this.props.stage || 'printing';
@@ -191,13 +191,20 @@ class Component extends DCLogic {
     };
     const t = THEMES[this.props.theme] || THEMES.onyx;
     const il = ILLUS[this.props.theme] || ILLUS.onyx;
-    const ready = this.state.stage === 'ready';
-    const done = ready ? 3 : 2;
+    const P = typeof window !== 'undefined' && window.P4Y;
+    const o = P && P.last();
+    const live = o ? o.stage : null;
+    const ready = live ? (live === 'ready' || live === 'collected') : this.state.stage === 'ready';
+    const queued = live === 'placed';
+    const done = ready ? 3 : queued ? 1 : 2;
+    const stName = o ? P.station(o) : 'Home Station';
     const labels = ['Placed', 'Printing', 'Ready', 'Collected'];
     return {
       t, il, ready, printing: !ready,
-      title: ready ? 'Ready for pickup.' : 'It’s printing.',
-      sub: ready ? 'Packed and waiting at Home Station. Show your code to collect.' : 'Resume_2026.pdf is printing at Home Station. About 2 minutes left.',
+      code: o ? o.code : '4821', stName, stSub: o ? (o.stSub || '0.2 mi · Open until 10 pm') : '0.2 mi · Open until 10 pm',
+      price: o ? P.money(P.price(o)) : '$6.65',
+      title: ready ? 'Ready for pickup.' : queued ? 'Order placed.' : 'It’s printing.',
+      sub: ready ? ('Packed and waiting at ' + stName + '. Show your code to collect.') : queued ? ((o ? o.file : 'Resume_2026.pdf') + ' is in the queue at ' + stName + '. We’ll let you know when it starts printing.') : ((o ? o.file : 'Resume_2026.pdf') + ' is printing at ' + stName + '. About 2 minutes left.'),
       steps: labels.map((label, i) => ({
         label,
         bar: i < done ? t.btn : t.line,

@@ -24,3 +24,5 @@ button { cursor: pointer; }
   background: rgba(21,21,21,0.92); color: #F6F4EF; font: 500 14px/1.3 Geist, Inter, system-ui, sans-serif; padding: 11px 16px; border-radius: 14px; z-index: 50;
   transition: opacity .2s, transform .2s; white-space: nowrap; }
 #p4y-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.reset-demo{position:fixed;right:16px;bottom:16px;z-index:50;height:40px;padding:0 16px;border-radius:20px;border:1px solid #E0DBD0;background:#FFFFFF;color:#151515;font:500 13px Geist,Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.10);cursor:pointer}

@@ -40,11 +40,12 @@ a{color:inherit}a:hover{opacity:.8}
       <sc-if value="{{ onOrders }}" hint-placeholder-val="{{ true }}">
         <div style="display: flex; flex-direction: column">
           <div style="margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap">
-            <span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 13px; font-weight: 500"><span style="width: 7px; height: 7px; border-radius: 4px; background: #5BC487"></span>2 ready</span>
-            <span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid {{ t.line }}; font-size: 13px"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{ t.detail }}"></span>2 printing</span>
-            <span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid {{ t.line }}; font-size: 13px"><span style="width: 7px; height: 7px; border-radius: 4px; border: 1.5px solid {{ t.muted }}; box-sizing: border-box"></span>1 in queue</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 13px; font-weight: 500"><span style="width: 7px; height: 7px; border-radius: 4px; background: #5BC487"></span>{{ nReady }} ready</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid {{ t.line }}; font-size: 13px"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{ t.detail }}"></span>{{ nPrint }} printing</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid {{ t.line }}; font-size: 13px"><span style="width: 7px; height: 7px; border-radius: 4px; border: 1.5px solid {{ t.muted }}; box-sizing: border-box"></span>{{ nQueue }} in queue</span>
           </div>
 
+          <sc-if value="{{ hasReady }}" hint-placeholder-val="{{ true }}">
           <div style="font-size: 13px; font-weight: 600; margin-top: 20px">Ready for pickup</div>
           <div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">Held for 48 hours · pay when you collect</div>
           <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px">
@@ -55,7 +56,9 @@ a{color:inherit}a:hover{opacity:.8}
               </div>
             </sc-for>
           </div>
+          </sc-if>
 
+          <sc-if value="{{ hasPrint }}" hint-placeholder-val="{{ true }}">
           <div style="font-size: 13px; font-weight: 600; margin-top: 22px">Printing now</div>
           <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px">
             <sc-for list="{{ printList }}" as="o" hint-placeholder-count="2">
@@ -65,7 +68,9 @@ a{color:inherit}a:hover{opacity:.8}
               </div>
             </sc-for>
           </div>
+          </sc-if>
 
+          <sc-if value="{{ hasQueue }}" hint-placeholder-val="{{ true }}">
           <div style="font-size: 13px; font-weight: 600; margin-top: 22px">In queue</div>
           <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px">
             <sc-for list="{{ queueList }}" as="o" hint-placeholder-count="1">
@@ -75,6 +80,7 @@ a{color:inherit}a:hover{opacity:.8}
               </div>
             </sc-for>
           </div>
+          </sc-if>
 
           <div style="font-size: 13px; font-weight: 600; margin-top: 24px">Past</div>
           <div style="margin-top: 2px">
@@ -223,7 +229,7 @@ a{color:inherit}a:hover{opacity:.8}
       </div>
 
       <div style="padding: 12px 24px 28px; border-top: 1px solid {{ t.line }}; display: flex; gap: 10px; flex-shrink: 0">
-        <button style="height: 52px; padding: 0 18px; border-radius: 15px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: {{ d.secondaryInk }}">{{ d.secondary }}</button>
+        <button onClick="{{ d.secondaryFn }}" style="height: 52px; padding: 0 18px; border-radius: 15px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: {{ d.secondaryInk }}">{{ d.secondary }}</button>
         <a href="{{ d.primaryHref }}" style="flex: 1; text-decoration: none; height: 52px; border-radius: 15px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center">{{ d.primary }}</a>
       </div>
     </div>
@@ -234,8 +240,11 @@ a{color:inherit}a:hover{opacity:.8}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.entryDetail = props.detail && props.detail !== 'none' ? props.detail : null;
-    this.state = { tab: 'orders', detail: props.detail && props.detail !== 'none' ? props.detail : null, notifyGlobal: props.notify !== false, perOrder: {} };
+    const P = typeof window !== 'undefined' && window.P4Y;
+    const f = P && P.focused();
+    this.entryDetail = props.detail && props.detail !== 'none' ? (f || props.detail) : null;
+    if (P) P.focus(null);
+    this.state = { tab: 'orders', detail: this.entryDetail, notifyGlobal: props.notify !== false, perOrder: {} };
   }
   componentDidUpdate(prev) {
     if (prev.detail !== this.props.detail) this.setState({ detail: this.props.detail && this.props.detail !== 'none' ? this.props.detail : null });
@@ -255,7 +264,8 @@ class Component extends DCLogic {
       home: { name: 'Home Station', sub: '0.2 mi · Open until 10 pm' },
       river: { name: 'Riverside Studio', sub: '1.9 mi · Open until 9 pm' }
     };
-    const O = {
+    const P = typeof window !== 'undefined' && window.P4Y;
+    const O = P ? P.orders() : {
       tix: { file: 'Event tickets.pdf', stage: 'ready', st: 'river', code: '3157', num: '#P4Y-2077', total: 1, from: 1, to: 1, color: true, duplex: false, copies: 2, times: ['10:12 am', '10:13 am', '10:15 am', ''], hold: 'Held until Dec 7' },
       pass: { file: 'Boarding pass.pdf', stage: 'ready', st: 'home', code: '7740', num: '#P4Y-2079', total: 1, from: 1, to: 1, color: true, duplex: false, copies: 1, times: ['10:40 am', '10:41 am', '10:42 am', ''], hold: 'Held until Dec 7' },
       resume: { file: 'Resume_2026.pdf', stage: 'printing', st: 'home', code: '4821', num: '#P4Y-2081', total: 12, from: 1, to: 8, color: true, duplex: true, copies: 2, times: ['11:42 am', '11:43 am', '~2 min', ''], eta: '~2 min' },
@@ -265,14 +275,16 @@ class Component extends DCLogic {
       garage: { file: 'Garage sale sign.png', stage: 'collected', st: 'river', code: '1835', num: '#P4Y-2051', total: 1, from: 1, to: 1, color: true, duplex: false, copies: 5, times: ['Nov 28, 9:20 am', '9:21 am', '9:24 am', '11:02 am'], when: 'Collected Nov 28' },
       notes: { file: 'Notes ch3.pdf', stage: 'cancelled', st: 'home', code: '1502', num: '#P4Y-2040', total: 15, from: 4, to: 15, color: false, duplex: false, copies: 1, times: ['Nov 20, 8:05 pm', '', '', ''], when: 'Cancelled Nov 20' }
     };
+    const stOf = (o) => ST[o.st] || { name: o.stName || 'Home Station', sub: o.stSub || '' };
+    const ids = (stages) => Object.keys(O).filter((k) => stages.indexOf(O[k].stage) >= 0).sort((a, b) => (O[b].seq || 0) - (O[a].seq || 0));
     const money = (n) => '$' + n.toFixed(2);
-    const calc = (o) => { const pages = o.to - o.from + 1; const rate = o.color ? 0.40 : 0.10; const sides = pages * o.copies; return { pages, rate, sides, total: sides * rate + 0.25 }; };
+    const calc = (o) => { const pages = o.count != null ? o.count : o.to - o.from + 1; const rate = o.color ? 0.40 : 0.10; const sides = pages * o.copies; return { pages, rate, sides, total: sides * rate + 0.25 }; };
     const aria = (id) => 'Open details for ' + O[id].file;
-    const card = (id) => { const o = O[id]; return { theme: themeKey, stage: o.stage, file: o.file, station: ST[o.st].name, code: o.code, price: money(calc(o).total), eta: o.eta || '', aria: aria(id), open: () => this.setState({ detail: id }) }; };
+    const card = (id) => { const o = O[id]; return { theme: themeKey, stage: o.stage, file: o.file, station: stOf(o).name, code: o.code, price: money(calc(o).total), eta: o.eta || '', aria: aria(id), open: () => this.setState({ detail: id }) }; };
     const past = (id) => { const o = O[id]; const c = o.stage === 'cancelled'; return { file: o.file, when: o.when, price: money(calc(o).total), dot: c ? '#B5483B' : '#3E9B63', muted: t.muted, line: t.line, priceInk: c ? t.muted : t.ink, open: () => this.setState({ detail: id }) }; };
 
     let d = { file: '', pages: [], timeline: [] };
-    const o = s.detail ? O[s.detail] : null;
+    const o = s.detail && O[s.detail] ? O[s.detail] : null;
     if (o) {
       const c = calc(o);
       const order = ['placed', 'printing', 'ready', 'collected'];
@@ -328,10 +340,11 @@ class Component extends DCLogic {
         pages,
         previewCaption: (c.pages > nPrev ? ('Showing ' + nPrev + ' of ' + c.pages + ' printed pages') : (c.pages + (c.pages === 1 ? ' page' : ' pages'))) + ' · ' + (o.color ? 'Color' : 'B&W'),
         timeline,
-        station: ST[o.st].name, stationSub: ST[o.st].sub,
-        printLine: (o.from === 1 && o.to === o.total ? (o.total === 1 ? '1 page' : 'All ' + o.total + ' pages') : ('Pages ' + o.from + '–' + o.to + ' of ' + o.total)) + ' · ' + (o.color ? 'Color' : 'B&W'),
+        station: stOf(o).name, stationSub: stOf(o).sub,
+        printLine: (o.count != null && o.count !== o.to - o.from + 1) ? (o.count + ' of ' + o.total + ' pages · ' + (o.color ? 'Color' : 'B&W')) : (o.from === 1 && o.to === o.total ? (o.total === 1 ? '1 page' : 'All ' + o.total + ' pages') : ('Pages ' + o.from + '–' + o.to + ' of ' + o.total)) + ' · ' + (o.color ? 'Color' : 'B&W'),
         printSub: (o.duplex ? 'Double-sided' : 'Single-sided') + ' · ' + o.copies + (o.copies === 1 ? ' copy' : ' copies') + ' · Letter',
-        payLine: o.stage === 'collected' ? 'Paid at station' : cancelled ? 'Not charged' : 'Pay at station',
+        payLine: cancelled ? 'Not charged' : o.paid ? (o.stage === 'collected' ? 'Paid' : 'Paid online') : 'Pay at station',
+        secondaryFn: o.stage === 'placed' && P ? (() => { P.setStage(s.detail, 'cancelled'); this.setState({ detail: null }); }) : undefined,
         priceSub: c.sides + ' sides × ' + money(c.rate) + ' + $0.25 fee',
         price: money(c.total),
         secondary: actions[0], primary: actions[1], primaryHref: actions[2],
@@ -350,10 +363,12 @@ class Component extends DCLogic {
       t, d, open,
       rootBg: open ? '#000000' : t.bg,
       mainStyle: open ? 'transform: scale(0.92) translateY(14px); border-radius: 14px; overflow: hidden' : '',
-      readyList: ['tix', 'pass'].map(card),
-      printList: ['resume', 'flyer'].map(card),
-      queueList: ['thesis'].map(card),
-      pastList: ['tax', 'garage', 'notes'].map(past),
+      readyList: ids(['ready']).map(card),
+      printList: ids(['printing']).map(card),
+      queueList: ids(['placed']).map(card),
+      pastList: ids(['collected', 'cancelled']).map(past),
+      nReady: ids(['ready']).length, nPrint: ids(['printing']).length, nQueue: ids(['placed']).length,
+      hasReady: ids(['ready']).length > 0, hasPrint: ids(['printing']).length > 0, hasQueue: ids(['placed']).length > 0,
       onOrders, onDrafts: !onOrders,
       ordersTab: onOrders ? on : off, draftsTab: onOrders ? off : on,
       showOrders: () => this.setState({ tab: 'orders' }),

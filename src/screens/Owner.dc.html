@@ -73,9 +73,14 @@ a{color:inherit}a:hover{opacity:.8}
         </div>
 
         <div style="border-radius: 18px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 14px 16px">
-          <div style="display: flex; justify-content: space-between; align-items: center"><div style="font-size: 15px; font-weight: 600">Now printing</div><span style="font-size: 12px; color: {{ t.muted }}">Page 5 of 8 · copy 2</span></div>
-          <div style="font-size: 14px; margin-top: 8px">Resume_2026.pdf <span style="color: {{ t.muted }}">· Maya · #4821</span></div>
-          <div style="margin-top: 10px; height: 6px; border-radius: 3px; background: {{ t.line }}; overflow: hidden"><div style="height: 6px; width: 100%; background: {{ t.btn }}; transform-origin: 0 50%; animation: oFill 2s ease-in-out infinite alternate"></div></div>
+          <div style="display: flex; justify-content: space-between; align-items: center"><div style="font-size: 15px; font-weight: 600">Now printing</div><span style="font-size: 12px; color: {{ t.muted }}">{{ np.sub }}</span></div>
+          <div style="font-size: 14px; margin-top: 8px">{{ np.file }} <span style="color: {{ t.muted }}">{{ np.who }}</span></div>
+          <sc-if value="{{ np.on }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top: 10px; height: 6px; border-radius: 3px; background: {{ t.line }}; overflow: hidden"><div style="height: 6px; width: 100%; background: {{ t.btn }}; transform-origin: 0 50%; animation: oFill 2s ease-in-out infinite alternate"></div></div>
+          </sc-if>
+          <sc-if value="{{ np.hasAction }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ np.act }}" style="margin-top: 12px; width: 100%; height: 44px; border-radius: 13px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 14px; font-weight: 500">{{ np.actLabel }}</button>
+          </sc-if>
         </div>
 
         <div>
@@ -131,7 +136,7 @@ a{color:inherit}a:hover{opacity:.8}
         </div>
         <button style="margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: {{ t.ink }}">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"></path></svg>Scan code instead</button>
-        <div style="margin-top: 10px; font-size: 12px; color: {{ t.muted }}">Try 4821 (pay at station) or 3157 (paid online)</div>
+        <div style="margin-top: 10px; font-size: 12px; color: {{ t.muted }}">{{ codeHint }}</div>
       </div>
     </sc-if>
 
@@ -274,7 +279,7 @@ a{color:inherit}a:hover{opacity:.8}
       <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
         <button style="height: 48px; border-radius: 14px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: {{ t.ink }}">Reprint</button>
         <button style="height: 48px; border-radius: 14px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: {{ t.ink }}">Message</button>
-        <button style="height: 48px; border-radius: 14px; border: 1px solid #E5B5AE; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: #B5483B">Cancel</button>
+        <button onClick="{{ jd.cancel }}" style="height: 48px; border-radius: 14px; border: 1px solid #E5B5AE; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: #B5483B">Cancel</button>
       </div>
       <button onClick="{{ jd.primaryFn }}" style="margin-top: 10px; width: 100%; height: 54px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">{{ jd.primary }}</button>
     </div>
@@ -323,11 +328,34 @@ class Component extends DCLogic {
       pass: { file: 'Boarding pass.pdf', name: 'Ana', code: '7740', meta: '1 page · Color', price: '$0.65', paid: false, status: 'ready', when: 'Ready 10:42 am', pages: [1], color: true },
       tax: { file: 'Tax form.pdf', name: 'Chris', code: '2290', meta: '6 pages · B&W · 2-sided', price: '$0.85', paid: true, status: 'done', when: 'Collected 4:10 pm', pages: [1, 2, 3], color: false }
     };
+    const P = typeof window !== 'undefined' && window.P4Y;
+    if (P) {
+      const O = P.orders();
+      const line = Object.keys(O).filter((k) => O[k].stage === 'placed').sort((a, b) => (O[a].seq || 0) - (O[b].seq || 0));
+      const nth = (i) => i === 0 ? 'Next up' : (i + 1) + (i === 1 ? 'nd' : i === 2 ? 'rd' : 'th') + ' in line';
+      Object.keys(J).forEach((k) => { delete J[k]; });
+      Object.keys(O).forEach((k) => {
+        const o = O[k];
+        const status = { placed: 'queued', printing: 'printing', ready: 'ready', collected: 'done' }[o.stage];
+        if (!status) return;
+        const n = P.count(o);
+        const pagesTxt = n === 1 ? '1 page' : (n !== o.to - o.from + 1 || (o.from === 1 && o.to === o.total)) ? (n + ' pages') : ('Pages ' + o.from + '–' + o.to);
+        J[k] = { file: o.file, name: o.name || 'Customer', code: o.code, seq: o.seq || 0,
+          meta: pagesTxt + ' · ' + (o.color ? 'Color' : 'B&W') + (o.duplex ? ' · 2-sided' : '') + (o.copies > 1 ? ' · ' + o.copies + ' copies' : ''),
+          price: P.money(P.price(o)), paid: !!o.paid, status,
+          when: status === 'queued' ? nth(line.indexOf(k)) : status === 'printing' ? ('Started ' + (o.times[1] || 'just now')) : status === 'ready' ? ('Ready ' + (o.times[2] || '')) : (o.when || 'Collected'),
+          pages: [0, 1, 2].slice(0, Math.min(3, n)).map((i) => o.from + i), color: o.color };
+      });
+    }
+    const by = (st) => Object.keys(J).filter((k) => J[k].status === st).sort((a, b) => st === 'queued' ? (J[a].seq || 0) - (J[b].seq || 0) : (J[b].seq || 0) - (J[a].seq || 0));
     const payStyle = (j) => j.paid ? 'background: #E3F4EA; color: #1F5C3A' : ('background: ' + t.soft + '; color: ' + t.ink);
     const payText = (j) => j.paid ? 'Paid online' : 'Pay at pickup';
     const go = (view) => () => this.setState({ view, job: null, err: false });
     const v = s.view;
-    const tabList = [['printing', 'Printing', ['resume']], ['queued', 'Queued', ['flyer', 'thesis']], ['ready', 'Ready', ['tix', 'pass']], ['done', 'Done', ['tax']]];
+    const tabList = [['printing', 'Printing', by('printing')], ['queued', 'Queued', by('queued')], ['ready', 'Ready', by('ready')], ['done', 'Done', by('done')]];
+    const move = (id, stage, tab) => { if (P) P.setStage(id, stage); this.setState({ job: null, view: 'queue', tab }); };
+    const nowId = by('printing')[0];
+    const nextId = by('queued')[0];
     const curTab = tabList.find((x) => x[0] === s.tab) || tabList[0];
     const press = (d) => () => {
       if (s.view !== 'pickup') return;
@@ -335,11 +363,12 @@ class Component extends DCLogic {
       if (s.code.length >= 4) return;
       const code = s.code + d;
       if (code.length < 4) return this.setState({ code, err: false });
-      const hit = Object.keys(J).find((k) => J[k].code === code && J[k].status === 'ready') || (code === '4821' ? 'resume' : null);
+      const hit = Object.keys(J).find((k) => J[k].code === code && J[k].status === 'ready') || (!P && code === '4821' ? 'resume' : null);
       if (hit) this.setState({ code, matched: hit, view: 'match' }); else this.setState({ code, err: true });
     };
-    const m = s.matched ? J[s.matched] : J.resume;
-    const jd = s.job ? J[s.job] : J.tix;
+    const anyJob = J[Object.keys(J)[0]];
+    const m = (s.matched && J[s.matched]) || J.resume || anyJob;
+    const jd = (s.job && J[s.job]) || J.tix || anyJob;
     const navItems = [
       ['today', 'Today', 'M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
       ['queue', 'Queue', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'],
@@ -360,15 +389,24 @@ class Component extends DCLogic {
       goAlert: go('alert'), goToday: go('today'), goPickup: () => this.setState({ view: 'pickup', code: '', err: false, matched: null }),
       goQueueReady: () => this.setState({ view: 'queue', tab: 'ready' }),
       supplies: [['Paper', 62, '≈150 sheets', false], ['Black ink', 40, '40%', false], ['Color ink', 18, '18% · low', true]].map(([label, pct, value, low]) => ({ label, value, pct: pct + '%', color: low ? '#C9752E' : t.btn, track: t.line, textColor: low ? '#A35A1C' : t.muted })),
-      readyRows: ['tix', 'pass'].map((k) => ({ code: J[k].code, name: J[k].name, file: J[k].file, meta: payText(J[k]) + ' · ' + J[k].when, price: J[k].price, line: t.line, soft: t.soft, muted: t.muted })),
+      np: nowId ? { on: true, file: J[nowId].file, who: '· ' + J[nowId].name + ' · #' + J[nowId].code, sub: J[nowId].meta, hasAction: true, actLabel: 'Mark ready for pickup', act: () => move(nowId, 'ready', 'ready') }
+        : nextId ? { on: false, file: 'Printer is free', who: '· ' + by('queued').length + ' waiting', sub: '', hasAction: true, actLabel: 'Start next · ' + J[nextId].file, act: () => move(nextId, 'printing', 'printing') }
+        : { on: false, file: 'Nothing to print', who: '', sub: '', hasAction: false, actLabel: '', act: () => {} },
+      codeHint: P ? (by('ready').length ? ('Ready codes: ' + by('ready').map((k) => J[k].code).join(', ')) : 'No orders are ready yet') : 'Try 4821 (pay at station) or 3157 (paid online)',
+      readyRows: by('ready').map((k) => ({ code: J[k].code, name: J[k].name, file: J[k].file, meta: payText(J[k]) + ' · ' + J[k].when, price: J[k].price, line: t.line, soft: t.soft, muted: t.muted })),
       tabs: tabList.map(([id, label, ids]) => ({ label: label + ' ' + ids.length, style: s.tab === id ? ('background: ' + t.surface + '; color: ' + t.ink + '; box-shadow: 0 1px 3px rgba(0,0,0,0.14)') : ('background: transparent; color: ' + t.muted), pick: () => this.setState({ tab: id }) })),
       jobs: curTab[2].map((k) => ({ file: J[k].file, name: J[k].name, code: J[k].code, meta: J[k].meta, price: J[k].price, pay: payText(J[k]), payStyle: payStyle(J[k]), when: J[k].when, line: t.line, bg: t.surface, muted: t.muted, open: () => this.setState({ job: k }) })),
       jobOpen: !!s.job,
       closeJob: () => this.setState({ job: null }),
       jd: { file: jd.file, name: jd.name, code: jd.code, when: jd.when, meta: jd.meta, price: jd.price, pay: payText(jd), payStyle: payStyle(jd),
         pages: jd.pages.map((n) => ({ n, color: jd.color })),
-        primary: jd.status === 'ready' ? 'Customer is here · verify code' : jd.status === 'printing' ? 'Pause this job' : jd.status === 'queued' ? 'Print now' : 'View receipt',
-        primaryFn: () => this.setState(jd.status === 'ready' ? { view: 'pickup', job: null, code: '' } : { job: null }) },
+        primary: jd.status === 'ready' ? 'Customer is here · verify code' : jd.status === 'printing' ? 'Mark ready for pickup' : jd.status === 'queued' ? 'Start printing' : 'View receipt',
+        primaryFn: () => {
+          if (jd.status === 'queued') return move(s.job, 'printing', 'printing');
+          if (jd.status === 'printing') return move(s.job, 'ready', 'ready');
+          this.setState(jd.status === 'ready' ? { view: 'pickup', job: null, code: '' } : { job: null });
+        },
+        cancel: () => { if (P && s.job && jd.status !== 'done') { P.setStage(s.job, 'cancelled'); this.setState({ job: null }); } } },
       codeBoxes: [0, 1, 2, 3].map((i) => ({ v: s.code[i] || '', bg: t.surface, border: s.err ? 'border: 1.5px solid #B5483B' : (i === s.code.length ? ('border: 2px solid ' + t.ink) : ('border: 1px solid ' + t.line)) })),
       codeShake: s.err ? 'animation: oShake .4s ease-in-out' : '',
       codeError: s.err ? 'No ready order with that code' : '',
@@ -378,8 +416,8 @@ class Component extends DCLogic {
       cardStyle: s.payBy === 'card' ? ('background: ' + t.onBtn + '; color: ' + t.btn) : ('background: transparent; color: ' + t.onBtn),
       payCash: () => this.setState({ payBy: 'cash' }), payCard: () => this.setState({ payBy: 'card' }),
       collectLabel: m.paid ? 'Mark as collected' : ('Got ' + m.price + ' · mark as collected'),
-      markCollected: () => this.setState({ view: 'done' }),
-      doneSub: m.paid ? (m.name + ' · already paid online') : (m.price + ' ' + s.payBy + ' recorded · ' + m.name),
+      markCollected: () => { const due = !m.paid; if (P && s.matched) P.setStage(s.matched, 'collected'); this.setState({ view: 'done', paidAtDesk: due }); },
+      doneSub: (s.paidAtDesk === undefined ? m.paid : !s.paidAtDesk) ? (m.name + ' · already paid online') : (m.price + ' ' + s.payBy + ' recorded · ' + m.name),
       fixSteps: ['Open the front cover and pull out tray 2.', 'Gently remove the stuck sheet, pulling straight out.', 'Close the cover. The printer restarts page 5 by itself.'].map((text, i) => ({ n: i + 1, text, line: t.line, soft: t.soft })),
       bars: [['M', 22], ['T', 31], ['W', 26], ['T', 44], ['F', 52], ['S', 24], ['S', 15]].map(([d, val], i) => ({ d, h: Math.round(val / 52 * 72) + 'px', color: i === 4 ? t.onBtn : 'rgba(255,255,255,0.32)', delay: (i * 0.05).toFixed(2) + 's' })),
       txns: [['Maya · Resume_2026.pdf', 'Cash at station · 11:58 am', '+$6.65'], ['Sam · Event tickets.pdf', 'Paid online · 10:15 am', '+$1.05'], ['Chris · Tax form.pdf', 'Paid online · Dec 2', '+$0.85']].map(([name, meta, amt]) => ({ name, meta, amt, line: t.line, muted: t.muted })),
