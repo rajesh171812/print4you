@@ -5,6 +5,7 @@
 import { toast } from './toast.js';
 
 const KEY = 'p4y-orders-v2';
+const EKEY = 'p4y-events-v1';
 
 const SEED = {
   tix: { file: 'Event tickets.pdf', stage: 'ready', st: 'river', code: '3157', num: '#P4Y-2077', total: 1, from: 1, to: 1, color: true, duplex: false, copies: 2, times: ['10:12 am', '10:13 am', '10:15 am', ''], hold: 'Held until Dec 9', name: 'Sam', paid: true, seq: 1 },
@@ -26,16 +27,22 @@ function load() {
 }
 
 let orders = load();
+function loadEvents() { try { const raw = localStorage.getItem(EKEY); if (raw) return JSON.parse(raw); } catch (e) {} return []; }
+let events = loadEvents();
 let focusId = null;
 let lastId = null;
 const listeners = new Set();
 
 function emit() { listeners.forEach((fn) => { try { fn(); } catch (e) {} }); }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(orders)); } catch (e) {} emit(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(orders)); localStorage.setItem(EKEY, JSON.stringify(events)); } catch (e) {} emit(); }
+function note(side, n) {
+  events = [Object.assign({ id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), side, time: now(), unread: true }, n)].concat(events).slice(0, 40);
+}
 function now() { return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase(); }
 
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
+    if (e.key === EKEY) { events = loadEvents(); emit(); return; }
     if (e.key !== KEY) return;
     const before = orders;
     orders = load();
@@ -60,10 +67,15 @@ const P4Y = {
     const n = 2084 + Object.keys(orders).filter((k) => k[0] === 'n').length;
     orders = Object.assign({}, orders, { [id]: Object.assign({ stage: 'placed', name: 'You', paid: false, copies: 1, times: [now(), '', '', ''], num: '#P4Y-' + n, code, seq: Math.max(0, ...seqs) + 1 }, o) });
     lastId = id;
+    const o2 = orders[id];
+    const pc = P4Y.count(o2);
+    const price = P4Y.money(P4Y.price(o2));
+    note('station', { kind: o2.paid ? 'ok' : 'info', icon: 'plus', title: 'New order · ' + (o2.paid ? price + ' paid' : 'pay at pickup'), body: o2.name + ' · ' + o2.file + ' · ' + pc + (pc === 1 ? ' page ' : ' pages ') + (o2.color ? 'color' : 'B&W') + (o2.copies > 1 ? ' · ' + o2.copies + ' copies' : ''), cta: 'View in queue', href: 'OwnerQueue.dc.html', oid: id });
+    note('customer', { kind: 'info', icon: 'receipt', title: 'Order placed · code ' + o2.code, body: o2.file + ' is in the queue at ' + P4Y.station(o2) + '.', href: 'LuxOrderPrinting.dc.html', oid: id });
     save();
     return orders[id];
   },
-  setStage(id, stage) {
+  setStage(id, stage, by) {
     const o = orders[id];
     if (!o) return;
     const times = o.times.slice();
@@ -72,6 +84,17 @@ const P4Y = {
     const extra = stage === 'collected' ? { paid: true, when: 'Collected today' } : stage === 'cancelled' ? { when: 'Cancelled today' } : {};
     if (stage === 'ready') extra.hold = 'Held for 48 hours';
     orders = Object.assign({}, orders, { [id]: Object.assign({}, o, { stage, times }, extra) });
+    const st = P4Y.station(o), price = P4Y.money(P4Y.price(o));
+    if (stage === 'printing') note('customer', { kind: 'info', icon: 'printer', title: 'Printing started', body: o.file + ' at ' + st + ' · about 2 minutes.', href: 'LuxOrderPrinting.dc.html', oid: id });
+    if (stage === 'ready') note('customer', { kind: 'ok', icon: 'check', title: 'Ready for pickup · code ' + o.code, body: o.file + ' is waiting at ' + st + ' for 48 hours.', cta: 'Show code', href: 'LuxOrderReady.dc.html', oid: id });
+    if (stage === 'collected') {
+      note('customer', { kind: 'info', icon: 'receipt', title: 'Receipt · ' + price, body: o.file + ', collected at ' + st + '.', href: 'LuxOrderDone.dc.html', oid: id });
+      note('station', { kind: 'info', icon: 'check', title: 'Collected · ' + price + (o.paid ? ' paid online' : ' at pickup'), body: o.name + ' picked up ' + o.file + '.', href: 'OwnerQueue.dc.html', oid: id });
+    }
+    if (stage === 'cancelled') {
+      if (by === 'customer') note('station', { kind: 'amber', icon: 'clock', title: 'Order cancelled by customer', body: o.name + ' cancelled ' + o.file + ' · code ' + o.code + '.', href: 'OwnerQueue.dc.html', oid: id });
+      else note('customer', { kind: 'warn', icon: 'warn', title: 'Order cancelled by the station', body: o.file + ' at ' + st + ' won’t be printed. You weren’t charged.', href: 'LuxOrders.dc.html', oid: id });
+    }
     save();
   },
   count: (o) => o.count != null ? o.count : (o.to - o.from + 1),
@@ -82,7 +105,11 @@ const P4Y = {
   focus(id) { focusId = id; },
   focused() { return focusId && orders[focusId] ? focusId : null; },
   last() { return lastId && orders[lastId] ? orders[lastId] : null; },
-  reset() { orders = clone(SEED); focusId = null; lastId = null; save(); }
+  events: (side) => events.filter((e) => e.side === side),
+  unread: (side) => events.filter((e) => e.side === side && e.unread).length,
+  markRead(id) { events = events.map((e) => e.id === id ? Object.assign({}, e, { unread: false }) : e); save(); },
+  markAll(side) { events = events.map((e) => e.side === side ? Object.assign({}, e, { unread: false }) : e); save(); },
+  reset() { orders = clone(SEED); events = []; focusId = null; lastId = null; save(); }
 };
 
 if (typeof window !== 'undefined') window.P4Y = P4Y;

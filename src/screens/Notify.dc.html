@@ -34,7 +34,7 @@ a{color:inherit}a:hover{opacity:.85}
       </div>
       <div style="position: absolute; left: 12px; right: 12px; top: 300px; display: flex; flex-direction: column; gap: 8px">
         <sc-for list="{{ lockItems }}" as="n" hint-placeholder-count="3">
-          <a href="{{ n.href }}" style="text-decoration: none; display: flex; gap: 12px; padding: 13px 14px; border-radius: 22px; background: rgba(245,245,247,0.86); color: #111111; animation: nIn .45s ease-out both; animation-delay: {{ n.delay }}">
+          <a href="{{ n.href }}" onClick="{{ n.open }}" style="text-decoration: none; display: flex; gap: 12px; padding: 13px 14px; border-radius: 22px; background: rgba(245,245,247,0.86); color: #111111; animation: nIn .45s ease-out both; animation-delay: {{ n.delay }}">
             <span style="width: 38px; height: 38px; border-radius: 10px; background: #151515; color: #F6F4EF; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; flex-shrink: 0">P</span>
             <span style="flex: 1; min-width: 0">
               <span style="display: flex; justify-content: space-between; font-size: 13px"><span style="font-weight: 600">{{ n.title }}</span><span style="color: #6B6B70; flex-shrink: 0; padding-left: 8px">{{ n.time }}</span></span>
@@ -165,27 +165,34 @@ class Component extends DCLogic {
     };
     const data = side === 'station' ? S : C;
     const read = this.state.read;
+    const P = typeof window !== 'undefined' && window.P4Y;
+    // Live updates from orders placed and moved in this prototype go on top.
+    const live = P && view !== 'empty' ? P.events(side).map((e) => ({ id: e.id, live: true, oid: e.oid, kind: e.kind, icon: I[e.icon] || I.check, title: e.title, body: e.body, time: e.time, cta: e.cta || '', href: e.href, unread: e.unread })) : [];
+    const today = live.concat(data.today);
     const mk = (n, i) => {
-      const unread = n.unread && !read[n.id] && !read.__all;
+      const unread = n.unread && (n.live || (!read[n.id] && !read.__all));
       const k = K[n.kind];
       return { title: n.title, body: n.body, time: n.time, icon: n.icon, href: n.href, cta: n.cta, hasCta: !!n.cta,
         iconBg: k[0], iconInk: k[1], muted: t.muted, weight: unread ? '600' : '500',
         bg: unread ? t.unreadBg : 'transparent', dot: unread ? (n.kind === 'warn' ? '#B5483B' : t.btn) : 'transparent',
         ctaStyle: n.kind === 'warn' ? 'background: #B5483B; color: #FFFFFF' : ('background: ' + t.btn + '; color: ' + t.onBtn),
-        delay: (i * 0.05).toFixed(2) + 's', read: () => this.setState({ read: Object.assign({}, read, { [n.id]: true }) }) };
+        delay: (i * 0.05).toFixed(2) + 's', read: () => {
+          if (n.live && P) { if (n.oid) P.focus(n.oid); P.markRead(n.id); return; }
+          this.setState({ read: Object.assign({}, read, { [n.id]: true }) });
+        } };
     };
-    const all = data.today.concat(data.earlier);
-    const unreadCount = all.filter((n) => n.unread && !read[n.id] && !read.__all).length;
+    const all = today.concat(data.earlier);
+    const unreadCount = all.filter((n) => n.unread && (n.live || (!read[n.id] && !read.__all))).length;
     const lockSrc = side === 'station'
-      ? [S.today[0], S.today[1], S.today[3], S.earlier[0]]
-      : [C.today[0], C.today[1], C.today[2]];
+      ? live.slice(0, 2).concat([S.today[0], S.today[1], S.today[3], S.earlier[0]]).slice(0, 4)
+      : live.slice(0, 2).concat([C.today[0], C.today[1], C.today[2]]).slice(0, 4);
     const empty = view === 'empty';
     return {
       t, themeKey,
       rootBg: view === 'lock' ? '#1B1F27' : t.bg,
       isLock: view === 'lock', isBanner: view === 'banner', isInbox: view === 'inbox' || empty,
       isStation: side === 'station', isCustomer: side !== 'station',
-      lockItems: lockSrc.map((n, i) => ({ title: n.title, body: n.body, time: n.time, href: n.href, delay: (0.1 + i * 0.12).toFixed(2) + 's' })),
+      lockItems: lockSrc.map((n, i) => ({ title: n.title, body: n.body, time: n.time, href: n.href, open: () => { if (n.live && P) { if (n.oid) P.focus(n.oid); P.markRead(n.id); } }, delay: (0.1 + i * 0.12).toFixed(2) + 's' })),
       banner: (function () {
         const ev = this.props.event || (side === 'station' ? 'jam' : 'snag');
         const B = {
@@ -202,9 +209,9 @@ class Component extends DCLogic {
       backHref: side === 'station' ? 'Owner.dc.html' : 'LuxHome.dc.html',
       hasItems: !empty, noItems: empty,
       hasUnread: !empty && unreadCount > 0, unreadCount,
-      markAll: () => this.setState({ read: { __all: true } }),
+      markAll: () => { if (P) P.markAll(side); this.setState({ read: { __all: true } }); },
       emptyBody: side === 'station' ? 'New orders, printer alerts and payouts will show up here.' : 'Order updates, pickup codes and receipts will show up here.',
-      groups: [['Today', data.today], ['Earlier', data.earlier]].map(([label, items]) => ({ label, muted: t.muted, items: items.map(mk) }))
+      groups: [['Today', today], ['Earlier', data.earlier]].map(([label, items]) => ({ label, muted: t.muted, items: items.map(mk) }))
     };
   }
 }

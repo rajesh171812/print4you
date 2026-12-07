@@ -344,7 +344,7 @@ class Component extends DCLogic {
         printLine: (o.count != null && o.count !== o.to - o.from + 1) ? (o.count + ' of ' + o.total + ' pages · ' + (o.color ? 'Color' : 'B&W')) : (o.from === 1 && o.to === o.total ? (o.total === 1 ? '1 page' : 'All ' + o.total + ' pages') : ('Pages ' + o.from + '–' + o.to + ' of ' + o.total)) + ' · ' + (o.color ? 'Color' : 'B&W'),
         printSub: (o.duplex ? 'Double-sided' : 'Single-sided') + ' · ' + o.copies + (o.copies === 1 ? ' copy' : ' copies') + ' · Letter',
         payLine: cancelled ? 'Not charged' : o.paid ? (o.stage === 'collected' ? 'Paid' : 'Paid online') : 'Pay at station',
-        secondaryFn: o.stage === 'placed' && P ? (() => { P.setStage(s.detail, 'cancelled'); this.setState({ detail: null }); }) : undefined,
+        secondaryFn: o.stage === 'placed' && P ? (() => { P.setStage(s.detail, 'cancelled', 'customer'); this.setState({ detail: null }); }) : undefined,
         priceSub: c.sides + ' sides × ' + money(c.rate) + ' + $0.25 fee',
         price: money(c.total),
         secondary: actions[0], primary: actions[1], primaryHref: actions[2],
