@@ -236,7 +236,7 @@ a{color:inherit}a:hover{opacity:.8}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"notify":{"editor":"boolean","default":true,"section":"State"},"detail":{"editor":"enum","options":["none","tix","pass","resume","flyer","thesis","tax","garage","notes"],"default":"none","section":"State"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"notify":{"editor":"boolean","default":true,"section":"State"},"tab":{"editor":"enum","options":["orders","drafts"],"default":"orders","section":"State"},"detail":{"editor":"enum","options":["none","tix","pass","resume","flyer","thesis","tax","garage","notes"],"default":"none","section":"State"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -244,7 +244,7 @@ class Component extends DCLogic {
     const f = P && P.focused();
     this.entryDetail = props.detail && props.detail !== 'none' ? (f || props.detail) : null;
     if (P) P.focus(null);
-    this.state = { tab: 'orders', detail: this.entryDetail, notifyGlobal: props.notify !== false, perOrder: {} };
+    this.state = { tab: props.tab === 'drafts' ? 'drafts' : 'orders', detail: this.entryDetail, notifyGlobal: props.notify !== false, perOrder: {} };
   }
   componentDidUpdate(prev) {
     if (prev.detail !== this.props.detail) this.setState({ detail: this.props.detail && this.props.detail !== 'none' ? this.props.detail : null });

@@ -24,6 +24,13 @@ a{color:inherit}a:hover{opacity:.8}
       @keyframes p4yDrop{0%{transform:translateY(-26px);opacity:0}12%{opacity:1}42%,100%{transform:translateY(48px);opacity:1}}
       @keyframes p4yPop{0%,58%{transform:scale(0)}68%{transform:scale(1.18)}76%,100%{transform:scale(1)}}
       @keyframes p4ySpark{0%,64%{opacity:0}72%{opacity:1}90%,100%{opacity:0}}
+      @keyframes p4yWait{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+      @keyframes p4ySpin{to{transform:rotate(360deg)}}
+      @keyframes p4yRoad{to{stroke-dashoffset:-22}}
+      @keyframes p4yDrive{0%{transform:translateX(-10px);opacity:0}10%{opacity:1}70%{transform:translateX(120px);opacity:1}86%,100%{transform:translateX(150px);opacity:0}}
+      @keyframes p4yBump{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}
+      @keyframes p4yWheel{to{transform:rotate(360deg)}}
+      @keyframes p4ySpeed{from{opacity:.25}to{opacity:1}}
     </style>
   </svg>
   <div style="display: flex; justify-content: space-between; align-items: center">
@@ -80,6 +87,113 @@ a{color:inherit}a:hover{opacity:.8}
         <g style="transform-box: view-box; transform-origin: 108px 104px; animation: p4yReach 2.6s ease-in-out infinite">
           <path d="M108 104 Q118 118 128 120" fill="none" stroke="{{ il.ink }}" stroke-width="12.0" stroke-linecap="round"></path><path d="M108 104 Q118 118 128 120" fill="none" stroke="{{ il.shirt }}" stroke-width="9" stroke-linecap="round"></path>
           <path d="M128 120 L142 116" fill="none" stroke="{{ il.ink }}" stroke-width="10.0" stroke-linecap="round"></path><path d="M128 120 L142 116" fill="none" stroke="{{ il.skin }}" stroke-width="7" stroke-linecap="round"></path>
+        </g>
+      </g></svg>
+    </sc-if>
+    <sc-if value="{{ queued }}" hint-placeholder-val="{{ false }}">
+      <svg role="img" aria-label="People waiting in line at the print station, your order is in the queue" width="342" height="230" viewBox="0 0 342 230"><g stroke="{{ il.ink }}" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M24 146 C16 90 70 38 146 46 C206 20 286 40 310 98 C334 152 300 206 228 208 L88 208 C46 206 28 180 24 146 Z" fill="{{ il.blob }}"></path>
+        <path d="M30 210 L318 210" fill="none" stroke-dasharray="3 5"></path>
+        <rect x="236" y="34" width="72" height="30" rx="6" fill="{{ il.machine }}"></rect>
+        <rect x="244" y="42" width="30" height="5" rx="2" fill="{{ il.accent }}" stroke="none"></rect>
+        <rect x="244" y="52" width="20" height="4" rx="2" fill="{{ il.blob }}" stroke="none"></rect>
+        <circle cx="294" cy="49" r="4" fill="{{ il.accent }}" style="animation: p4yBlink 1.2s ease-in-out infinite"></circle>
+        <path d="M272 64 L272 98" fill="none"></path>
+        <rect x="236" y="94" width="76" height="16" rx="5" fill="{{ il.lid }}"></rect>
+        <rect x="230" y="106" width="88" height="46" rx="9" fill="{{ il.machine }}"></rect>
+        <rect x="292" y="116" width="18" height="11" rx="3" fill="{{ il.accent }}"></rect>
+        <rect x="222" y="150" width="104" height="10" rx="3" fill="{{ il.ink }}"></rect>
+        <path d="M234 160 L228 208 M314 160 L320 208" stroke="{{ il.ink }}" stroke-width="3" stroke-linecap="round"></path>
+        <g style="animation: p4yWait 3.4s ease-in-out infinite; animation-delay: 0s">
+          <rect x="171" y="150" width="14" height="52" rx="3" fill="{{ il.pants }}"></rect>
+          <rect x="187" y="150" width="14" height="52" rx="3" fill="{{ il.pants }}"></rect>
+          <rect x="167" y="199" width="19" height="8" rx="4" fill="{{ il.shoe }}"></rect>
+          <rect x="187" y="199" width="21" height="8" rx="4" fill="{{ il.shoe }}"></rect>
+          <path d="M169 154 L171 104 Q172 90 186 90 Q200 90 201 104 L203 154 Z" fill="{{ il.accent }}"></path>
+          <path d="M198 106 Q204 128 200 146" fill="none" stroke="{{ il.ink }}" stroke-width="12.0" stroke-linecap="round"></path><path d="M198 106 Q204 128 200 146" fill="none" stroke="{{ il.accent }}" stroke-width="9" stroke-linecap="round"></path>
+          <circle cx="200" cy="149" r="4.5" fill="{{ il.skin }}"></circle>
+          <rect x="182" y="82" width="8" height="10" rx="3" fill="{{ il.skin }}"></rect>
+          <circle cx="186" cy="72" r="13" fill="{{ il.skin }}"></circle>
+          <path d="M173 71 Q172 55 187 55 Q201 55 199 70 Q192 63 181 66 Q178 73 173 71 Z" fill="{{ il.hair }}"></path>
+        </g>
+        <g style="animation: p4yWait 3.4s ease-in-out infinite; animation-delay: .4s">
+          <rect x="119" y="150" width="14" height="52" rx="3" fill="{{ il.pants }}"></rect>
+          <rect x="135" y="150" width="14" height="52" rx="3" fill="{{ il.pants }}"></rect>
+          <rect x="115" y="199" width="19" height="8" rx="4" fill="{{ il.shoe }}"></rect>
+          <rect x="135" y="199" width="21" height="8" rx="4" fill="{{ il.shoe }}"></rect>
+          <path d="M117 154 L119 104 Q120 90 134 90 Q148 90 149 104 L151 154 Z" fill="{{ il.leaf2 }}"></path>
+          <path d="M146 106 Q152 128 148 146" fill="none" stroke="{{ il.ink }}" stroke-width="12.0" stroke-linecap="round"></path><path d="M146 106 Q152 128 148 146" fill="none" stroke="{{ il.leaf2 }}" stroke-width="9" stroke-linecap="round"></path>
+          <circle cx="148" cy="149" r="4.5" fill="{{ il.skin }}"></circle>
+          <rect x="130" y="82" width="8" height="10" rx="3" fill="{{ il.skin }}"></rect>
+          <circle cx="134" cy="72" r="13" fill="{{ il.skin }}"></circle>
+          <path d="M121 71 Q120 55 135 55 Q149 55 147 70 Q140 63 129 66 Q126 73 121 71 Z" fill="{{ il.ink }}"></path>
+        </g>
+        <g style="animation: p4yWait 3.4s ease-in-out infinite; animation-delay: .8s">
+          <rect x="65" y="150" width="14" height="52" rx="3" fill="{{ il.pants }}"></rect>
+          <rect x="81" y="150" width="14" height="52" rx="3" fill="{{ il.pants }}"></rect>
+          <rect x="61" y="199" width="19" height="8" rx="4" fill="{{ il.shoe }}"></rect>
+          <rect x="81" y="199" width="21" height="8" rx="4" fill="{{ il.shoe }}"></rect>
+          <path d="M63 154 L65 104 Q66 90 80 90 Q94 90 95 104 L97 154 Z" fill="{{ il.shirt }}"></path>
+          <path d="M92 106 Q98 128 94 146" fill="none" stroke="{{ il.ink }}" stroke-width="12.0" stroke-linecap="round"></path><path d="M92 106 Q98 128 94 146" fill="none" stroke="{{ il.shirt }}" stroke-width="9" stroke-linecap="round"></path>
+          <circle cx="94" cy="149" r="4.5" fill="{{ il.skin }}"></circle>
+          <rect x="76" y="82" width="8" height="10" rx="3" fill="{{ il.skin }}"></rect>
+          <circle cx="80" cy="72" r="13" fill="{{ il.skin }}"></circle>
+          <path d="M67 71 Q66 55 81 55 Q95 55 93 70 Q86 63 75 66 Q72 73 67 71 Z" fill="{{ il.hair }}"></path>
+        </g>
+        <g style="animation: p4yBob 3s ease-in-out infinite">
+          <rect x="50" y="10" width="40" height="22" rx="11" fill="#FFFFFF"></rect>
+          <text x="70" y="25" text-anchor="middle" font-size="11" font-weight="600" fill="{{ il.ink }}" stroke="none" font-family="Geist, Inter, sans-serif">You</text>
+          <path d="M66 32 L70 38 L74 32 Z" fill="#FFFFFF"></path>
+        </g>
+        <g>
+          <circle cx="30" cy="104" r="15" fill="#FFFFFF"></circle>
+          <path d="M30 95 L30 104" fill="none" stroke-width="2" stroke-linecap="round" style="transform-box: view-box; transform-origin: 30px 104px; animation: p4ySpin 3s linear infinite"></path>
+          <path d="M30 104 L36 104" fill="none" stroke-width="2" stroke-linecap="round" style="transform-box: view-box; transform-origin: 30px 104px; animation: p4ySpin 36s linear infinite"></path>
+          <circle cx="30" cy="104" r="1.8" fill="{{ il.ink }}"></circle>
+        </g>
+      </g></svg>
+    </sc-if>
+    <sc-if value="{{ collected }}" hint-placeholder-val="{{ false }}">
+      <svg role="img" aria-label="A delivery truck driving away from the print store with your order" width="342" height="230" viewBox="0 0 342 230"><g stroke="{{ il.ink }}" stroke-width="1.5" stroke-linejoin="round">
+        <defs><clipPath id="p4yRoadClip"><rect x="0" y="0" width="342" height="230"></rect></clipPath></defs>
+        <path d="M26 142 C20 86 76 36 150 44 C212 20 290 42 312 102 C334 158 296 206 226 208 L90 208 C48 206 30 178 26 142 Z" fill="{{ il.blob }}"></path>
+        <path d="M262 56 C262 44 276 40 282 48 C288 38 304 42 304 54 C314 54 316 66 306 68 L262 68 C252 68 252 56 262 56 Z" fill="#FFFFFF"></path>
+        <rect x="30" y="92" width="92" height="116" rx="4" fill="{{ il.tint }}"></rect>
+        <path d="M24 92 L128 92 L122 70 L30 70 Z" fill="{{ il.accent }}"></path>
+        <path d="M44 70 L40 92 M62 70 L60 92 M80 70 L80 92 M98 70 L100 92 M114 70 L118 92" fill="none"></path>
+        <rect x="40" y="104" width="34" height="26" rx="3" fill="#FFFFFF"></rect>
+        <rect x="46" y="110" width="14" height="4" rx="2" fill="{{ il.accent }}" stroke="none"></rect>
+        <rect x="46" y="118" width="22" height="3" rx="1.5" fill="{{ il.ink }}" fill-opacity="0.28" stroke="none"></rect>
+        <rect x="84" y="140" width="28" height="68" rx="3" fill="{{ il.machine }}"></rect>
+        <circle cx="106" cy="174" r="2.4" fill="{{ il.accent }}"></circle>
+        <rect x="40" y="140" width="34" height="34" rx="3" fill="{{ il.blob }}"></rect>
+        <path d="M44 166 L50 154 L58 162 L64 150 L70 160" fill="none" stroke-width="1.5"></path>
+        <path d="M18 210 L326 210" fill="none" stroke-width="2.5" stroke-linecap="round"></path>
+        <path d="M130 218 L326 218" fill="none" stroke-width="2" stroke-dasharray="10 12" style="animation: p4yRoad .6s linear infinite"></path>
+        <g style="animation: p4yDrive 4.2s cubic-bezier(.45,0,.35,1) infinite">
+          <g style="animation: p4yBump .3s ease-in-out infinite alternate">
+            <path d="M116 150 L102 150 M118 164 L96 164 M116 178 L106 178" fill="none" stroke-width="2" stroke-linecap="round" style="animation: p4ySpeed .6s ease-in-out infinite alternate"></path>
+            <rect x="124" y="128" width="78" height="62" rx="5" fill="{{ il.cardLight }}"></rect>
+            <rect x="140" y="144" width="40" height="28" rx="2" fill="{{ il.card }}"></rect>
+            <rect x="156" y="144" width="8" height="28" fill="{{ il.cardLight }}"></rect>
+            <path d="M202 148 L232 148 Q240 148 244 156 L252 172 L252 190 L202 190 Z" fill="{{ il.machine }}"></path>
+            <path d="M210 154 L230 154 Q234 154 237 159 L242 170 L210 170 Z" fill="#FFFFFF"></path>
+            <rect x="246" y="176" width="8" height="6" rx="2" fill="{{ il.accent }}"></rect>
+          </g>
+          <g style="transform-box: fill-box; transform-origin: center; animation: p4yWheel .5s linear infinite">
+            <circle cx="150" cy="196" r="12" fill="{{ il.ink }}"></circle>
+            <circle cx="150" cy="196" r="4.5" fill="{{ il.blob }}"></circle>
+            <path d="M150 186 L150 191" stroke="{{ il.blob }}" stroke-width="2" stroke-linecap="round"></path>
+          </g>
+          <g style="transform-box: fill-box; transform-origin: center; animation: p4yWheel .5s linear infinite">
+            <circle cx="228" cy="196" r="12" fill="{{ il.ink }}"></circle>
+            <circle cx="228" cy="196" r="4.5" fill="{{ il.blob }}"></circle>
+            <path d="M228 186 L228 191" stroke="{{ il.blob }}" stroke-width="2" stroke-linecap="round"></path>
+          </g>
+        </g>
+        <g style="transform-box: fill-box; transform-origin: center; animation: p4yPop 4.2s ease-out infinite">
+          <circle cx="104" cy="58" r="13" fill="{{ t.btn }}"></circle>
+          <path d="M98 58.5 l4 4 l8 -8.5" fill="none" stroke="{{ t.onBtn }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
         </g>
       </g></svg>
     </sc-if>
@@ -160,7 +274,7 @@ a{color:inherit}a:hover{opacity:.8}
   <a href="LuxHome.dc.html" style="text-decoration: none; height: 56px; border-radius: 16px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center">Done</a>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"stage":{"editor":"enum","options":["printing","ready","auto"],"default":"printing","section":"State"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"stage":{"editor":"enum","options":["queued","printing","ready","collected","auto"],"default":"printing","section":"State"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -192,19 +306,21 @@ class Component extends DCLogic {
     const t = THEMES[this.props.theme] || THEMES.onyx;
     const il = ILLUS[this.props.theme] || ILLUS.onyx;
     const P = typeof window !== 'undefined' && window.P4Y;
-    const o = P && P.last();
+    const o = P && !this.props.stage ? P.last() : null;
     const live = o ? o.stage : null;
-    const ready = live ? (live === 'ready' || live === 'collected') : this.state.stage === 'ready';
-    const queued = live === 'placed';
-    const done = ready ? 3 : queued ? 1 : 2;
+    const pst = this.props.stage;
+    const collected = live ? live === 'collected' : pst === 'collected';
+    const ready = !collected && (live ? live === 'ready' : this.state.stage === 'ready');
+    const queued = live ? live === 'placed' : pst === 'queued';
+    const done = collected ? 4 : ready ? 3 : queued ? 1 : 2;
     const stName = o ? P.station(o) : 'Home Station';
     const labels = ['Placed', 'Printing', 'Ready', 'Collected'];
     return {
-      t, il, ready, printing: !ready,
+      t, il, ready, queued, collected, printing: !ready && !queued && !collected,
       code: o ? o.code : '4821', stName, stSub: o ? (o.stSub || '0.2 mi · Open until 10 pm') : '0.2 mi · Open until 10 pm',
       price: o ? P.money(P.price(o)) : '$6.65',
-      title: ready ? 'Ready for pickup.' : queued ? 'Order placed.' : 'It’s printing.',
-      sub: ready ? ('Packed and waiting at ' + stName + '. Show your code to collect.') : queued ? ((o ? o.file : 'Resume_2026.pdf') + ' is in the queue at ' + stName + '. We’ll let you know when it starts printing.') : ((o ? o.file : 'Resume_2026.pdf') + ' is printing at ' + stName + '. About 2 minutes left.'),
+      title: collected ? 'Collected. Enjoy!' : ready ? 'Ready for pickup.' : queued ? 'You’re in the queue.' : 'It’s printing.',
+      sub: collected ? ((o ? o.file : 'Resume_2026.pdf') + ' was picked up at ' + stName + '. Your receipt is in Notifications.') : ready ? ('Packed and waiting at ' + stName + '. Show your code to collect.') : queued ? ((o ? o.file : 'Resume_2026.pdf') + ' is in the queue at ' + stName + '. We’ll let you know when it starts printing.') : ((o ? o.file : 'Resume_2026.pdf') + ' is printing at ' + stName + '. About 2 minutes left.'),
       steps: labels.map((label, i) => ({
         label,
         bar: i < done ? t.btn : t.line,
