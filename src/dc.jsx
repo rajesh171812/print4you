@@ -124,7 +124,13 @@ function buildProps(el, scopes, key) {
     if (n.startsWith('hint-')) continue;
     let v = attrValue(attr.value, scopes);
     const rn = reactName(n);
-    if (rn === 'style') { props.style = parseStyle(typeof v === 'string' ? v : ''); continue; }
+    if (rn === 'style') {
+      props.style = parseStyle(typeof v === 'string' ? v : '');
+      // Bottom sheets were drawn for an 844px-tall phone: on shorter screens keep their top in view.
+      const st = props.style;
+      if (st.position === 'absolute' && /^0(px)?$/.test(String(st.bottom)) && /^\d+px$/.test(String(st.height || ''))) st.maxHeight = 'calc(100% - 24px)';
+      continue;
+    }
     if (BOOLEAN_ATTRS.has(rn)) { props[rn] = v === '' ? true : !!v && v !== 'false'; continue; }
     if (rn === 'src' && typeof v === 'string' && v.startsWith('/_blob/')) v = ASSETS[v.slice(7)] || '';
     if (rn === 'href') { href = v; }
@@ -155,16 +161,35 @@ function buildProps(el, scopes, key) {
   return props;
 }
 
-function renderNodes(nodes, scopes, keyBase) {
+function renderNodes(nodes, scopes, keyBase, fill) {
   const out = [];
   nodes.forEach((node, i) => {
-    const r = renderNode(node, scopes, keyBase + '.' + i);
+    const r = renderNode(node, scopes, keyBase + '.' + i, fill);
     if (Array.isArray(r)) out.push(...r); else if (r != null && r !== '') out.push(r);
   });
   return out;
 }
 
-function renderNode(node, scopes, key) {
+// When a screen fills the real device, its outer box (and boxes directly inside it)
+// drop the fixed 390 x 844 design size and take the device's width and height.
+function fitStyle(style, depth) {
+  if (!style) return style;
+  const out = { ...style };
+  const w = String(out.width || ''), h = String(out.height || '');
+  if (w === '390px') out.width = '100%';
+  if (depth === 0) {
+    if (/^\d+px$/.test(h) && parseInt(h, 10) >= 800) out.height = '100%';
+  } else if (h === '844px') out.height = '100%';
+  return out;
+}
+function scrollStyle(style) {
+  if (!style) return style;
+  if (/^1( |$)/.test(String(style.flex || ''))) return { ...style, minHeight: 0, overflowY: 'auto', overflowX: 'hidden' };
+  return style;
+}
+
+function renderNode(node, scopes, key, fill) {
+  const depth = fill == null ? null : fill;
   if (node.nodeType === 3) {
     const t = node.nodeValue;
     if (!t.trim()) return t.includes('\n') ? null : t;
@@ -176,7 +201,7 @@ function renderNode(node, scopes, key) {
 
   if (tag === 'sc-if') {
     const v = attrValue(node.getAttribute('value') || '', scopes);
-    return v ? React.createElement(React.Fragment, { key }, ...renderNodes(kids, scopes, key)) : null;
+    return v ? React.createElement(React.Fragment, { key }, ...renderNodes(kids, scopes, key, fill)) : null;
   }
   if (tag === 'sc-for') {
     const list = attrValue(node.getAttribute('list') || '', scopes) || [];
@@ -188,6 +213,7 @@ function renderNode(node, scopes, key) {
   if (tag === 'dc-import') {
     const name = node.getAttribute('name');
     const props = { key };
+    if (depth != null && depth <= 1) props.__fill = true;
     for (const attr of Array.from(node.attributes)) {
       if (attr.name === 'name' || attr.name.startsWith('hint-')) continue;
       props[camel(attr.name)] = attrValue(attr.value, scopes);
@@ -201,7 +227,9 @@ function renderNode(node, scopes, key) {
   if (tag === 'template') return null;
 
   const props = buildProps(node, scopes, key);
-  const children = renderNodes(kids, scopes, key);
+  if (depth != null && depth <= 1 && props.style) props.style = fitStyle(props.style, depth);
+  if (depth === 1 && props.style) props.style = scrollStyle(props.style);
+  const children = renderNodes(kids, scopes, key, depth != null && depth < 1 && tag !== 'svg' ? depth + 1 : null);
   const realTag = node.namespaceURI === 'http://www.w3.org/2000/svg' ? node.tagName : tag;
   return React.createElement(realTag, props, ...(children.length ? children : []));
 }
@@ -230,7 +258,7 @@ class DCLogicBase extends React.Component {
   render() {
     const { nodes } = this.constructor.__dc;
     const vals = this.renderVals() || {};
-    return React.createElement(React.Fragment, null, ...renderNodes(nodes, [vals], this.constructor.__dc.name));
+    return React.createElement(React.Fragment, null, ...renderNodes(nodes, [vals], this.constructor.__dc.name, this.props.__fill ? 0 : null));
   }
 }
 

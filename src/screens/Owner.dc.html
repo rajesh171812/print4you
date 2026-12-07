@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Station owner app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.8}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: {{ t.bg }}; color: {{ t.ink }}; font-family: Geist, Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+    <style>
+      @keyframes oIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+      @keyframes oPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+      @keyframes oPing{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.6);opacity:0}}
+      @keyframes oFill{0%{transform:scaleX(.2)}100%{transform:scaleX(.85)}}
+      @keyframes oSheet{from{transform:translateY(100%)}to{transform:none}}
+      @keyframes oShake{0%,100%{transform:none}25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+    </style>
+  </svg>
+
+  <div style="padding: 16px 20px 10px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0">
+    <div>
+      <div style="font-size: 12px; color: {{ t.muted }}">Station</div>
+      <div style="font-size: 18px; font-weight: 600; letter-spacing: -0.02em">Home Station</div>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <a href="OwnerNotifyInbox.dc.html" aria-label="Notifications, 3 new" style="position: relative; width: 40px; height: 40px; border-radius: 20px; border: 1px solid {{ t.line }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span style="position: absolute; top: 7px; right: 8px; width: 9px; height: 9px; border-radius: 5px; background: #B5483B; border: 2px solid {{ t.bg }}"></span>
+      </a>
+      <button onClick="{{ toggleOpen }}" style="display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 17px; border: 0; font: inherit; font-size: 13px; font-weight: 600; {{ openPill }}">
+      <span style="position: relative; width: 8px; height: 8px"><span style="position: absolute; inset: 0; border-radius: 4px; background: {{ openDot }}; animation: oPing 1.8s ease-out infinite"></span><span style="position: absolute; inset: 0; border-radius: 4px; background: {{ openDot }}"></span></span>{{ openLabel }}</button>
+    </div>
+  </div>
+
+  <div style="flex: 1; overflow-y: auto; padding: 4px 20px 20px">
+
+    <sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 14px; animation: oIn .3s ease-out both">
+        <button onClick="{{ goAlert }}" style="text-align: left; font: inherit; color: inherit; border: 0; border-radius: 16px; background: #FBE9E6; padding: 14px 16px; display: flex; gap: 12px; align-items: center">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B5483B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17.5h.01"></path></svg>
+          <span style="flex: 1"><span style="display: block; font-size: 14px; font-weight: 600; color: #8E2F24">Color ink is low (18%)</span><span style="display: block; font-size: 12px; color: #8E2F24; margin-top: 2px">About 40 color pages left · Order supplies</span></span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E2F24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <div style="border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 12px"><div style="font-size: 12px; color: {{ t.muted }}">Orders</div><div style="font-size: 24px; font-weight: 600; letter-spacing: -0.03em; margin-top: 4px">14</div></div>
+          <div style="border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 12px"><div style="font-size: 12px; color: {{ t.muted }}">Pages</div><div style="font-size: 24px; font-weight: 600; letter-spacing: -0.03em; margin-top: 4px">212</div></div>
+          <div style="border-radius: 16px; background: {{ t.btn }}; color: {{ t.onBtn }}; padding: 12px"><div style="font-size: 12px; opacity: .75">Earned</div><div style="font-size: 24px; font-weight: 600; letter-spacing: -0.03em; margin-top: 4px">$38.40</div></div>
+        </div>
+
+        <div style="border-radius: 18px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 14px 16px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <div style="font-size: 15px; font-weight: 600">Printer</div>
+            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #2F7D4F"><span style="width: 7px; height: 7px; border-radius: 4px; background: #3E9B63"></span>Online · printing</span>
+          </div>
+          <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{ supplies }}" as="s" hint-placeholder-count="3">
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{ s.label }}</span><span style="color: {{ s.textColor }}">{{ s.value }}</span></div>
+                <div style="margin-top: 5px; height: 6px; border-radius: 3px; background: {{ s.track }}; overflow: hidden"><div style="height: 6px; border-radius: 3px; width: {{ s.pct }}; background: {{ s.color }}"></div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="border-radius: 18px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 14px 16px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><div style="font-size: 15px; font-weight: 600">Now printing</div><span style="font-size: 12px; color: {{ t.muted }}">Page 5 of 8 · copy 2</span></div>
+          <div style="font-size: 14px; margin-top: 8px">Resume_2026.pdf <span style="color: {{ t.muted }}">· Maya · #4821</span></div>
+          <div style="margin-top: 10px; height: 6px; border-radius: 3px; background: {{ t.line }}; overflow: hidden"><div style="height: 6px; width: 100%; background: {{ t.btn }}; transform-origin: 0 50%; animation: oFill 2s ease-in-out infinite alternate"></div></div>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-size: 15px; font-weight: 600">Waiting for pickup</div><button onClick="{{ goQueueReady }}" style="font: inherit; font-size: 13px; background: none; border: 0; padding: 8px 0; color: {{ t.detail }}">See all</button></div>
+          <sc-for list="{{ readyRows }}" as="r" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid {{ r.line }}">
+              <div style="width: 52px; height: 36px; border-radius: 10px; background: {{ r.soft }}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; letter-spacing: 0.06em">{{ r.code }}</div>
+              <div style="flex: 1"><div style="font-size: 14px; font-weight: 500">{{ r.name }} · {{ r.file }}</div><div style="font-size: 12px; color: {{ r.muted }}; margin-top: 2px">{{ r.meta }}</div></div>
+              <div style="font-size: 14px; font-weight: 600">{{ r.price }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isQueue }}" hint-placeholder-val="{{ false }}">
+      <div style="animation: oIn .3s ease-out both">
+        <div style="font-size: 26px; font-weight: 600; letter-spacing: -0.035em">Queue</div>
+        <div style="margin-top: 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; background: {{ t.soft }}; padding: 3px; border-radius: 12px">
+          <sc-for list="{{ tabs }}" as="b" hint-placeholder-count="4">
+            <button onClick="{{ b.pick }}" style="font: inherit; font-size: 13px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ b.style }}">{{ b.label }}</button>
+          </sc-for>
+        </div>
+        <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{ jobs }}" as="j" hint-placeholder-count="3">
+            <button onClick="{{ j.open }}" style="text-align: left; font: inherit; color: inherit; border: 1px solid {{ j.line }}; background: {{ j.bg }}; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+              <span style="display: flex; justify-content: space-between; align-items: center; width: 100%"><span style="font-size: 15px; font-weight: 600">{{ j.file }}</span><span style="font-size: 15px; font-weight: 600">{{ j.price }}</span></span>
+              <span style="font-size: 13px; color: {{ j.muted }}">{{ j.name }} · Code {{ j.code }} · {{ j.meta }}</span>
+              <span style="display: flex; justify-content: space-between; align-items: center; width: 100%">
+                <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 10px; {{ j.payStyle }}">{{ j.pay }}</span>
+                <span style="font-size: 12px; color: {{ j.muted }}">{{ j.when }}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isPickup }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; align-items: center; animation: oIn .3s ease-out both">
+        <div style="align-self: flex-start; font-size: 26px; font-weight: 600; letter-spacing: -0.035em">Customer pickup</div>
+        <div style="align-self: flex-start; font-size: 14px; color: {{ t.muted }}; margin-top: 4px">Ask for their 4-digit code, or scan it.</div>
+        <div style="margin-top: 22px; display: flex; gap: 10px; {{ codeShake }}">
+          <sc-for list="{{ codeBoxes }}" as="c" hint-placeholder-count="4">
+            <div style="width: 58px; height: 68px; border-radius: 16px; background: {{ c.bg }}; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 600; box-sizing: border-box; {{ c.border }}">{{ c.v }}</div>
+          </sc-for>
+        </div>
+        <div style="height: 22px; margin-top: 8px; font-size: 13px; color: #B5483B">{{ codeError }}</div>
+        <div style="margin-top: 6px; display: grid; grid-template-columns: repeat(3, 84px); gap: 10px">
+          <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+            <button onClick="{{ k.press }}" aria-label="{{ k.aria }}" style="height: 58px; border-radius: 16px; border: 0; font: inherit; font-size: 24px; font-weight: 500; color: {{ k.ink }}; background: {{ k.bg }}">{{ k.label }}</button>
+          </sc-for>
+        </div>
+        <button style="margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: {{ t.ink }}">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"></path></svg>Scan code instead</button>
+        <div style="margin-top: 10px; font-size: 12px; color: {{ t.muted }}">Try 4821 (pay at station) or 3157 (paid online)</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isMatch }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; animation: oIn .3s ease-out both">
+        <button onClick="{{ goPickup }}" style="align-self: flex-start; font: inherit; font-size: 14px; background: none; border: 0; padding: 8px 0; color: {{ t.detail }}">‹ Different code</button>
+        <div style="margin-top: 4px; display: flex; align-items: center; gap: 10px"><span style="width: 28px; height: 28px; border-radius: 14px; background: #3E9B63; display: flex; align-items: center; justify-content: center; animation: oPop .4s ease-out both"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span style="font-size: 14px; font-weight: 600; color: #2F7D4F">Code {{ m.code }} matches</span></div>
+        <div style="font-size: 26px; font-weight: 600; letter-spacing: -0.035em; margin-top: 12px">{{ m.name }}</div>
+        <div style="margin-top: 14px; border-radius: 18px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 4px 16px">
+          <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid {{ t.line }}; font-size: 14px"><span style="color: {{ t.muted }}">File</span><span>{{ m.file }}</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid {{ t.line }}; font-size: 14px"><span style="color: {{ t.muted }}">Printed</span><span>{{ m.meta }}</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 12px 0; font-size: 14px"><span style="color: {{ t.muted }}">Shelf</span><span>Tray B · bundle {{ m.code }}</span></div>
+        </div>
+        <sc-if value="{{ m.due }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top: 14px; border-radius: 18px; background: {{ t.btn }}; color: {{ t.onBtn }}; padding: 16px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 14px; opacity: .8">Collect payment</span><span style="font-size: 30px; font-weight: 600; letter-spacing: -0.03em">{{ m.price }}</span></div>
+            <div style="margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: rgba(255,255,255,0.12); padding: 3px; border-radius: 11px">
+              <button onClick="{{ payCash }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 38px; border: 0; border-radius: 9px; {{ cashStyle }}">Cash</button>
+              <button onClick="{{ payCard }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 38px; border: 0; border-radius: 9px; {{ cardStyle }}">Card</button>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ m.paid }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 14px; border-radius: 18px; background: #E3F4EA; color: #1F5C3A; padding: 16px; display: flex; justify-content: space-between; align-items: center"><span style="font-size: 14px; font-weight: 600">Paid online</span><span style="font-size: 20px; font-weight: 600">{{ m.price }}</span></div>
+        </sc-if>
+        <div style="font-size: 13px; color: {{ t.muted }}; margin-top: 14px; line-height: 1.45">Hand over the prints, then confirm. The customer gets a receipt right away.</div>
+        <button onClick="{{ markCollected }}" style="margin-top: 16px; height: 56px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">{{ collectLabel }}</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+      <div style="min-height: 560px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+        <div style="width: 84px; height: 84px; border-radius: 42px; background: #3E9B63; display: flex; align-items: center; justify-content: center; animation: oPop .5s cubic-bezier(.3,1.5,.5,1) both"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+        <div style="font-size: 28px; font-weight: 600; letter-spacing: -0.035em; margin-top: 20px; animation: oIn .4s .15s ease-out both">Collected</div>
+        <div style="font-size: 15px; color: {{ t.muted }}; margin-top: 8px; animation: oIn .4s .25s ease-out both">{{ doneSub }}</div>
+        <button onClick="{{ goPickup }}" style="margin-top: 30px; height: 52px; padding: 0 28px; border-radius: 15px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 15px; font-weight: 500">Next pickup</button>
+        <button onClick="{{ goToday }}" style="margin-top: 6px; height: 44px; border: 0; background: none; font: inherit; font-size: 14px; color: {{ t.detail }}">Back to today</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isAlert }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; animation: oIn .3s ease-out both">
+        <div style="border-radius: 20px; background: #B5483B; color: #FFFFFF; padding: 18px">
+          <div style="display: flex; align-items: center; gap: 10px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17.5h.01"></path></svg><span style="font-size: 13px; font-weight: 600; opacity: .9">Printer stopped · 2 min ago</span></div>
+          <div style="font-size: 24px; font-weight: 600; letter-spacing: -0.03em; margin-top: 10px">Paper jam in tray 2</div>
+          <div style="font-size: 14px; opacity: .9; margin-top: 6px">3 orders are waiting. Customers see “Delayed”.</div>
+        </div>
+        <div style="margin-top: 18px; font-size: 15px; font-weight: 600">Fix it</div>
+        <sc-for list="{{ fixSteps }}" as="f" hint-placeholder-count="3">
+          <div style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid {{ f.line }}">
+            <span style="width: 24px; height: 24px; border-radius: 12px; background: {{ f.soft }}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0">{{ f.n }}</span>
+            <span style="font-size: 14px; line-height: 1.45">{{ f.text }}</span>
+          </div>
+        </sc-for>
+        <button onClick="{{ goToday }}" style="margin-top: 18px; height: 56px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">Fixed · resume printing</button>
+        <button style="margin-top: 10px; height: 52px; border-radius: 15px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: {{ t.ink }}">Move 3 orders to another station</button>
+        <button onClick="{{ toggleOpen }}" style="margin-top: 6px; height: 44px; border: 0; background: none; font: inherit; font-size: 14px; color: #B5483B">Pause station and notify customers</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isEarnings }}" hint-placeholder-val="{{ false }}">
+      <div style="animation: oIn .3s ease-out both">
+        <div style="font-size: 26px; font-weight: 600; letter-spacing: -0.035em">Earnings</div>
+        <div style="margin-top: 14px; border-radius: 20px; background: {{ t.btn }}; color: {{ t.onBtn }}; padding: 18px">
+          <div style="font-size: 13px; opacity: .75">This week · Dec 1–7</div>
+          <div style="font-size: 38px; font-weight: 600; letter-spacing: -0.04em; margin-top: 4px">$214.60</div>
+          <div style="font-size: 13px; opacity: .75; margin-top: 2px">96 orders · 1,384 pages</div>
+          <div style="margin-top: 16px; height: 90px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end">
+            <sc-for list="{{ bars }}" as="b" hint-placeholder-count="7">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end">
+                <div style="width: 100%; border-radius: 6px; background: {{ b.color }}; height: {{ b.h }}; transform-origin: bottom; animation: oIn .5s ease-out both; animation-delay: {{ b.delay }}"></div>
+                <span style="font-size: 11px; opacity: .7">{{ b.d }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <div style="border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 12px"><div style="font-size: 12px; color: {{ t.muted }}">Paid online</div><div style="font-size: 20px; font-weight: 600; margin-top: 4px">$128.35</div></div>
+          <div style="border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 12px"><div style="font-size: 12px; color: {{ t.muted }}">Cash and card at station</div><div style="font-size: 20px; font-weight: 600; margin-top: 4px">$86.25</div></div>
+        </div>
+        <div style="margin-top: 14px; border-radius: 16px; background: {{ t.soft }}; padding: 14px; display: flex; justify-content: space-between; align-items: center">
+          <div><div style="font-size: 14px; font-weight: 600">Next payout · Mon, Dec 8</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 2px">Online payments, minus processing fees</div></div>
+          <div style="font-size: 18px; font-weight: 600">$124.62</div>
+        </div>
+        <div style="margin-top: 16px; font-size: 15px; font-weight: 600">Recent</div>
+        <sc-for list="{{ txns }}" as="x" hint-placeholder-count="3">
+          <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid {{ x.line }}"><div><div style="font-size: 14px">{{ x.name }}</div><div style="font-size: 12px; color: {{ x.muted }}; margin-top: 2px">{{ x.meta }}</div></div><div style="font-size: 14px; font-weight: 600">{{ x.amt }}</div></div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isStation }}" hint-placeholder-val="{{ false }}">
+      <div style="animation: oIn .3s ease-out both">
+        <div style="font-size: 26px; font-weight: 600; letter-spacing: -0.035em">Station settings</div>
+        <div style="margin-top: 16px; font-size: 13px; color: {{ t.muted }}">Prices</div>
+        <div style="margin-top: 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: {{ t.muted }}">B&amp;W / side<input defaultValue="$0.10" style="height: 46px; box-sizing: border-box; border-radius: 12px; border: 1px solid {{ t.line }}; background: {{ t.surface }}; padding: 0 12px; font: inherit; font-size: 16px; color: {{ t.ink }}"></label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: {{ t.muted }}">Color / side<input defaultValue="$0.40" style="height: 46px; box-sizing: border-box; border-radius: 12px; border: 1px solid {{ t.line }}; background: {{ t.surface }}; padding: 0 12px; font: inherit; font-size: 16px; color: {{ t.ink }}"></label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: {{ t.muted }}">Order fee<input defaultValue="$0.25" style="height: 46px; box-sizing: border-box; border-radius: 12px; border: 1px solid {{ t.line }}; background: {{ t.surface }}; padding: 0 12px; font: inherit; font-size: 16px; color: {{ t.ink }}"></label>
+        </div>
+        <div style="margin-top: 20px; font-size: 13px; color: {{ t.muted }}">What this printer can do</div>
+        <div style="margin-top: 4px">
+          <sc-for list="{{ caps }}" as="c" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid {{ c.line }}">
+              <div style="flex: 1"><div style="font-size: 15px">{{ c.label }}</div><div style="font-size: 12px; color: {{ c.muted }}; margin-top: 2px">{{ c.sub }}</div></div>
+              <button role="switch" aria-checked="{{ c.on }}" aria-label="{{ c.label }}" onClick="{{ c.flip }}" style="width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; display: flex; box-sizing: border-box; flex-shrink: 0; {{ c.sw }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
+            </div>
+          </sc-for>
+        </div>
+        <div style="margin-top: 20px; font-size: 13px; color: {{ t.muted }}">Station</div>
+        <div style="margin-top: 4px">
+          <div style="display: flex; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid {{ t.line }}; font-size: 15px"><span>Opening hours</span><span style="color: {{ t.muted }}">Daily 8 am – 10 pm</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid {{ t.line }}; font-size: 15px"><span>Hold prints for</span><span style="color: {{ t.muted }}">48 hours</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid {{ t.line }}; font-size: 15px"><span>Max pages per order</span><span style="color: {{ t.muted }}">100</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid {{ t.line }}; font-size: 15px"><span>Address shown to customers</span><span style="color: {{ t.muted }}">Edit</span></div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ jobOpen }}" hint-placeholder-val="{{ false }}">
+    <button aria-label="Close job details" onClick="{{ closeJob }}" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(0,0,0,0.32)"></button>
+    <div role="dialog" aria-label="Job details" style="position: absolute; left: 0; right: 0; bottom: 0; background: {{ t.surface }}; border-radius: 18px 18px 0 0; padding: 10px 20px 28px; box-shadow: 0 -10px 40px rgba(0,0,0,0.2); animation: oSheet .35s cubic-bezier(.2,.8,.2,1) both">
+      <div style="width: 38px; height: 5px; border-radius: 3px; background: {{ t.line }}; margin: 0 auto"></div>
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 12px">
+        <div><div style="font-size: 20px; font-weight: 600; letter-spacing: -0.02em">{{ jd.file }}</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 4px">{{ jd.name }} · Code {{ jd.code }} · {{ jd.when }}</div></div>
+        <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 10px; {{ jd.payStyle }}">{{ jd.pay }}</span>
+      </div>
+      <div style="margin-top: 14px; display: flex; gap: 10px; overflow: hidden">
+        <sc-for list="{{ jd.pages }}" as="p" hint-placeholder-count="3">
+          <div style="width: 96px; height: 124px; border-radius: 3px; overflow: hidden; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 6px 14px rgba(0,0,0,0.08)">
+            <div style="width: 240px; height: 310px; transform: scale(0.4); transform-origin: 0 0"><dc-import name="LuxPage" page-n="{{ p.n }}" color="{{ p.color }}" hint-size="240px,310px"></dc-import></div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="margin-top: 14px; border-top: 1px solid {{ t.line }}">
+        <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid {{ t.line }}; font-size: 14px"><span style="color: {{ t.muted }}">Print</span><span>{{ jd.meta }}</span></div>
+        <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid {{ t.line }}; font-size: 14px"><span style="color: {{ t.muted }}">Total</span><span style="font-weight: 600">{{ jd.price }}</span></div>
+      </div>
+      <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <button style="height: 48px; border-radius: 14px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: {{ t.ink }}">Reprint</button>
+        <button style="height: 48px; border-radius: 14px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: {{ t.ink }}">Message</button>
+        <button style="height: 48px; border-radius: 14px; border: 1px solid #E5B5AE; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: #B5483B">Cancel</button>
+      </div>
+      <button onClick="{{ jd.primaryFn }}" style="margin-top: 10px; width: 100%; height: 54px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">{{ jd.primary }}</button>
+    </div>
+  </sc-if>
+
+  <nav aria-label="Station" style="height: 82px; flex-shrink: 0; border-top: 1px solid {{ t.line }}; background: {{ t.bg }}; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding-bottom: 12px; box-sizing: border-box">
+    <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+      <button onClick="{{ n.go }}" aria-label="{{ n.label }}" style="font: inherit; background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; padding: 6px 0; {{ n.style }}">
+        <span style="width: {{ n.box }}; height: {{ n.box }}; border-radius: 16px; display: flex; align-items: center; justify-content: center; {{ n.boxStyle }}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{ n.icon }}"></path></svg></span>{{ n.text }}</button>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"view":{"editor":"enum","options":["today","queue","job","pickup","match-due","match-paid","collected","alert","earnings","station","paused"],"default":"today","section":"State"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = this.fromProps(props);
+  }
+  fromProps(p) {
+    const v = p.view || 'today';
+    const base = { view: v, tab: 'printing', job: null, code: '', err: false, payBy: 'cash', open: v !== 'paused', matched: null, caps: { color: true, duplex: true, legal: false, auto: true } };
+    if (v === 'queue') base.tab = 'ready';
+    if (v === 'job') { base.view = 'queue'; base.tab = 'ready'; base.job = 'tix'; }
+    if (v === 'match-due') { base.view = 'match'; base.code = '4821'; base.matched = 'resume'; }
+    if (v === 'match-paid') { base.view = 'match'; base.code = '3157'; base.matched = 'tix'; }
+    if (v === 'collected') { base.view = 'done'; base.matched = 'resume'; }
+    if (v === 'paused') base.view = 'today';
+    return base;
+  }
+  componentDidUpdate(prev) { if (prev.view !== this.props.view) this.setState(this.fromProps(this.props)); }
+  renderVals() {
+    const THEMES = {
+      onyx: { bg: '#F6F4EF', surface: '#FFFFFF', soft: '#EDE9E1', ink: '#151515', muted: '#6A665E', line: '#E0DBD0', btn: '#151515', onBtn: '#F6F4EF', detail: '#7E6129' },
+      midnight: { bg: '#0E1115', surface: '#171B21', soft: '#20252D', ink: '#F2EFE8', muted: '#A2A6AD', line: '#2F353E', btn: '#D9C08B', onBtn: '#14130F', detail: '#D9C08B' },
+      sage: { bg: '#F2F3EE', surface: '#FFFFFF', soft: '#E6EAE2', ink: '#1A2420', muted: '#5D6862', line: '#D6DBD2', btn: '#2E4A3D', onBtn: '#F2F3EE', detail: '#2E4A3D' },
+      navy: { bg: '#F4F5F7', surface: '#FFFFFF', soft: '#E7EAF0', ink: '#111A2C', muted: '#5C6474', line: '#D9DDE5', btn: '#14213D', onBtn: '#F4F5F7', detail: '#14213D' }
+    };
+    const t = THEMES[this.props.theme] || THEMES.onyx;
+    const s = this.state;
+    const J = {
+      resume: { file: 'Resume_2026.pdf', name: 'Maya', code: '4821', meta: 'Pages 1–8 · Color · 2-sided · 2 copies', price: '$6.65', paid: false, status: 'printing', when: 'Started 11:43 am', pages: [1, 2, 3], color: true },
+      flyer: { file: 'Garden party flyer.png', name: 'Leo', code: '5208', meta: '1 page · Color · 10 copies', price: '$4.25', paid: true, status: 'queued', when: 'Next up', pages: [1], color: true },
+      thesis: { file: 'Thesis chapter 2.pdf', name: 'Priya', code: '6119', meta: '24 pages · B&W · 2-sided', price: '$2.65', paid: false, status: 'queued', when: '2nd in line', pages: [1, 2, 3], color: false },
+      tix: { file: 'Event tickets.pdf', name: 'Sam', code: '3157', meta: '1 page · Color · 2 copies', price: '$1.05', paid: true, status: 'ready', when: 'Ready 10:15 am', pages: [1], color: true },
+      pass: { file: 'Boarding pass.pdf', name: 'Ana', code: '7740', meta: '1 page · Color', price: '$0.65', paid: false, status: 'ready', when: 'Ready 10:42 am', pages: [1], color: true },
+      tax: { file: 'Tax form.pdf', name: 'Chris', code: '2290', meta: '6 pages · B&W · 2-sided', price: '$0.85', paid: true, status: 'done', when: 'Collected 4:10 pm', pages: [1, 2, 3], color: false }
+    };
+    const payStyle = (j) => j.paid ? 'background: #E3F4EA; color: #1F5C3A' : ('background: ' + t.soft + '; color: ' + t.ink);
+    const payText = (j) => j.paid ? 'Paid online' : 'Pay at pickup';
+    const go = (view) => () => this.setState({ view, job: null, err: false });
+    const v = s.view;
+    const tabList = [['printing', 'Printing', ['resume']], ['queued', 'Queued', ['flyer', 'thesis']], ['ready', 'Ready', ['tix', 'pass']], ['done', 'Done', ['tax']]];
+    const curTab = tabList.find((x) => x[0] === s.tab) || tabList[0];
+    const press = (d) => () => {
+      if (s.view !== 'pickup') return;
+      if (d === 'del') return this.setState({ code: s.code.slice(0, -1), err: false });
+      if (s.code.length >= 4) return;
+      const code = s.code + d;
+      if (code.length < 4) return this.setState({ code, err: false });
+      const hit = Object.keys(J).find((k) => J[k].code === code && J[k].status === 'ready') || (code === '4821' ? 'resume' : null);
+      if (hit) this.setState({ code, matched: hit, view: 'match' }); else this.setState({ code, err: true });
+    };
+    const m = s.matched ? J[s.matched] : J.resume;
+    const jd = s.job ? J[s.job] : J.tix;
+    const navItems = [
+      ['today', 'Today', 'M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+      ['queue', 'Queue', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'],
+      ['pickup', 'Pickup', 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10'],
+      ['earnings', 'Earnings', 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
+      ['station', 'Station', 'M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z']
+    ];
+    const activeNav = v === 'match' || v === 'done' ? 'pickup' : v === 'alert' ? 'today' : v;
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
+    const capList = [['color', 'Color printing', 'Customers can choose color'], ['duplex', 'Double-sided', 'Automatic duplex unit'], ['legal', 'Legal size paper', 'Needs tray 2 loaded'], ['auto', 'Auto-accept orders', 'Print as soon as an order comes in']];
+    return {
+      t,
+      isToday: v === 'today', isQueue: v === 'queue', isPickup: v === 'pickup', isMatch: v === 'match', isDone: v === 'done', isAlert: v === 'alert', isEarnings: v === 'earnings', isStation: v === 'station',
+      openPill: s.open ? 'background: #E3F4EA; color: #1F5C3A' : ('background: ' + t.soft + '; color: ' + t.muted),
+      openDot: s.open ? '#3E9B63' : t.muted,
+      openLabel: s.open ? 'Open · accepting' : 'Paused',
+      toggleOpen: () => this.setState({ open: !s.open }),
+      goAlert: go('alert'), goToday: go('today'), goPickup: () => this.setState({ view: 'pickup', code: '', err: false, matched: null }),
+      goQueueReady: () => this.setState({ view: 'queue', tab: 'ready' }),
+      supplies: [['Paper', 62, '≈150 sheets', false], ['Black ink', 40, '40%', false], ['Color ink', 18, '18% · low', true]].map(([label, pct, value, low]) => ({ label, value, pct: pct + '%', color: low ? '#C9752E' : t.btn, track: t.line, textColor: low ? '#A35A1C' : t.muted })),
+      readyRows: ['tix', 'pass'].map((k) => ({ code: J[k].code, name: J[k].name, file: J[k].file, meta: payText(J[k]) + ' · ' + J[k].when, price: J[k].price, line: t.line, soft: t.soft, muted: t.muted })),
+      tabs: tabList.map(([id, label, ids]) => ({ label: label + ' ' + ids.length, style: s.tab === id ? ('background: ' + t.surface + '; color: ' + t.ink + '; box-shadow: 0 1px 3px rgba(0,0,0,0.14)') : ('background: transparent; color: ' + t.muted), pick: () => this.setState({ tab: id }) })),
+      jobs: curTab[2].map((k) => ({ file: J[k].file, name: J[k].name, code: J[k].code, meta: J[k].meta, price: J[k].price, pay: payText(J[k]), payStyle: payStyle(J[k]), when: J[k].when, line: t.line, bg: t.surface, muted: t.muted, open: () => this.setState({ job: k }) })),
+      jobOpen: !!s.job,
+      closeJob: () => this.setState({ job: null }),
+      jd: { file: jd.file, name: jd.name, code: jd.code, when: jd.when, meta: jd.meta, price: jd.price, pay: payText(jd), payStyle: payStyle(jd),
+        pages: jd.pages.map((n) => ({ n, color: jd.color })),
+        primary: jd.status === 'ready' ? 'Customer is here · verify code' : jd.status === 'printing' ? 'Pause this job' : jd.status === 'queued' ? 'Print now' : 'View receipt',
+        primaryFn: () => this.setState(jd.status === 'ready' ? { view: 'pickup', job: null, code: '' } : { job: null }) },
+      codeBoxes: [0, 1, 2, 3].map((i) => ({ v: s.code[i] || '', bg: t.surface, border: s.err ? 'border: 1.5px solid #B5483B' : (i === s.code.length ? ('border: 2px solid ' + t.ink) : ('border: 1px solid ' + t.line)) })),
+      codeShake: s.err ? 'animation: oShake .4s ease-in-out' : '',
+      codeError: s.err ? 'No ready order with that code' : '',
+      keys: keys.map((k) => ({ label: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Delete digit' : (k ? 'Digit ' + k : 'Empty'), press: k ? press(k) : () => {}, ink: t.ink, bg: k ? t.surface : 'transparent' })),
+      m: { code: m.code, name: m.name, file: m.file, meta: m.meta, price: m.price, due: !m.paid, paid: m.paid },
+      cashStyle: s.payBy === 'cash' ? ('background: ' + t.onBtn + '; color: ' + t.btn) : ('background: transparent; color: ' + t.onBtn),
+      cardStyle: s.payBy === 'card' ? ('background: ' + t.onBtn + '; color: ' + t.btn) : ('background: transparent; color: ' + t.onBtn),
+      payCash: () => this.setState({ payBy: 'cash' }), payCard: () => this.setState({ payBy: 'card' }),
+      collectLabel: m.paid ? 'Mark as collected' : ('Got ' + m.price + ' · mark as collected'),
+      markCollected: () => this.setState({ view: 'done' }),
+      doneSub: m.paid ? (m.name + ' · already paid online') : (m.price + ' ' + s.payBy + ' recorded · ' + m.name),
+      fixSteps: ['Open the front cover and pull out tray 2.', 'Gently remove the stuck sheet, pulling straight out.', 'Close the cover. The printer restarts page 5 by itself.'].map((text, i) => ({ n: i + 1, text, line: t.line, soft: t.soft })),
+      bars: [['M', 22], ['T', 31], ['W', 26], ['T', 44], ['F', 52], ['S', 24], ['S', 15]].map(([d, val], i) => ({ d, h: Math.round(val / 52 * 72) + 'px', color: i === 4 ? t.onBtn : 'rgba(255,255,255,0.32)', delay: (i * 0.05).toFixed(2) + 's' })),
+      txns: [['Maya · Resume_2026.pdf', 'Cash at station · 11:58 am', '+$6.65'], ['Sam · Event tickets.pdf', 'Paid online · 10:15 am', '+$1.05'], ['Chris · Tax form.pdf', 'Paid online · Dec 2', '+$0.85']].map(([name, meta, amt]) => ({ name, meta, amt, line: t.line, muted: t.muted })),
+      caps: capList.map(([id, label, sub]) => ({ label, sub, on: s.caps[id], line: t.line, muted: t.muted, sw: 'background: ' + (s.caps[id] ? t.btn : t.line) + '; justify-content: ' + (s.caps[id] ? 'flex-end' : 'flex-start'), flip: () => this.setState({ caps: Object.assign({}, s.caps, { [id]: !s.caps[id] }) }) })),
+      nav: navItems.map(([id, text, icon]) => {
+        const on = activeNav === id;
+        const center = id === 'pickup';
+        return { text, label: text, icon,
+          go: id === 'pickup' ? () => this.setState({ view: 'pickup', code: '', err: false, matched: null, job: null }) : () => this.setState({ view: id, job: null }),
+          box: center ? '48px' : '28px',
+          boxStyle: center ? ('background: ' + t.btn + '; color: ' + t.onBtn) : '',
+          style: on ? ('color: ' + t.ink + '; font-weight: 600') : ('color: ' + t.muted) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

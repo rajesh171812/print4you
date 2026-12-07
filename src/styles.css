@@ -1,9 +1,18 @@
-html, body, #root { margin: 0; padding: 0; }
-body { font-family: Geist, Inter, system-ui, -apple-system, sans-serif; background: #F6F4EF; -webkit-font-smoothing: antialiased; }
+html, body, #root { margin: 0; padding: 0; height: 100%; }
+html { background: #EDEAE3; }
+body { font-family: Geist, Inter, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
 * { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
-.stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #F6F4EF; }
-.device { flex-shrink: 0; transform-origin: center center; position: relative; overflow: hidden; }
-.device-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; }
-.all-link { position: fixed; top: 20px; left: 24px; z-index: 10; font-size: 14px; font-weight: 600; color: #151515; text-decoration: none; padding: 10px 14px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
-.scenarios { min-height: 100vh; background: #EDEAE3; }
+
+/* The prototype fills the real screen: full width and the visible height on a phone,
+   a centered phone-width column on a computer. */
+.stage { position: fixed; inset: 0; display: flex; justify-content: center; background: #EDEAE3; }
+.device { position: relative; width: 100%; max-width: 440px; height: 100vh; height: 100dvh; overflow: hidden; background: #F6F4EF;
+  padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; }
+@media (min-width: 700px) { .device { box-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 30px 80px rgba(0,0,0,0.12); } }
+
+.all-link { display: none; }
+@media (min-width: 900px) {
+  .all-link { display: block; position: fixed; top: 20px; left: 24px; z-index: 10; font-size: 14px; font-weight: 600; color: #151515; text-decoration: none; padding: 10px 14px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+}
+.scenarios { min-height: 100%; background: #EDEAE3; }
