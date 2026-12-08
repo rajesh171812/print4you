@@ -67,7 +67,7 @@ class Component extends DCLogic {
     const station = this.props.station ?? 'Home Station';
     return {
       ready, printing: !ready,
-      w: (this.props.cardWidth ?? 300) + 'px',
+      w: this.props.cardWidth === 'full' ? '100%' : (this.props.cardWidth ?? 300) + 'px',
       focus: () => { if (typeof window !== 'undefined' && window.P4Y && this.props.oid) window.P4Y.focus(this.props.oid); },
       href: this.props.href || (ready ? 'LuxOrderReady.dc.html' : 'LuxOrderPrinting.dc.html'),
       file: this.props.file ?? 'Resume_2026.pdf',

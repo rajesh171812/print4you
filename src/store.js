@@ -95,6 +95,7 @@ const P4Y = {
     if (i) times[i] = now();
     const extra = stage === 'collected' ? { paid: true, when: 'Collected today' } : stage === 'cancelled' ? { when: 'Cancelled today' } : {};
     if (stage === 'ready') extra.hold = 'Held for 48 hours';
+    if (stage === 'printing') extra.eta = '~2 min';
     orders = Object.assign({}, orders, { [id]: Object.assign({}, o, { stage, times }, extra) });
     const st = P4Y.station(o), price = P4Y.money(P4Y.price(o));
     if (stage === 'printing') note('customer', { kind: 'info', icon: 'printer', title: 'Printing started', body: o.file + ' at ' + st + ' · about 2 minutes.', href: 'LuxOrderPrinting.dc.html', oid: id });

@@ -62,7 +62,7 @@ a{color:inherit}a:hover{opacity:.8}
           <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px">
             <sc-for list="{{ readyList }}" as="o" hint-placeholder-count="2">
               <div style="position: relative; height: 150px">
-                <dc-import name="LuxOrderCard" theme="{{ o.theme }}" stage="{{ o.stage }}" file="{{ o.file }}" station="{{ o.station }}" code="{{ o.code }}" price="{{ o.price }}" eta="{{ o.eta }}" card-width="{{ 342 }}" hint-size="342px,150px"></dc-import>
+                <dc-import name="LuxOrderCard" theme="{{ o.theme }}" stage="{{ o.stage }}" file="{{ o.file }}" station="{{ o.station }}" code="{{ o.code }}" price="{{ o.price }}" eta="{{ o.eta }}" card-width="full" hint-size="342px,150px"></dc-import>
                 <button aria-label="{{ o.aria }}" onClick="{{ o.open }}" style="position: absolute; inset: 0; border: 0; padding: 0; border-radius: 20px; background: transparent; cursor: pointer"></button>
               </div>
             </sc-for>
@@ -74,7 +74,7 @@ a{color:inherit}a:hover{opacity:.8}
           <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px">
             <sc-for list="{{ printList }}" as="o" hint-placeholder-count="2">
               <div style="position: relative; height: 150px">
-                <dc-import name="LuxOrderCard" theme="{{ o.theme }}" stage="{{ o.stage }}" file="{{ o.file }}" station="{{ o.station }}" code="{{ o.code }}" price="{{ o.price }}" eta="{{ o.eta }}" card-width="{{ 342 }}" hint-size="342px,150px"></dc-import>
+                <dc-import name="LuxOrderCard" theme="{{ o.theme }}" stage="{{ o.stage }}" file="{{ o.file }}" station="{{ o.station }}" code="{{ o.code }}" price="{{ o.price }}" eta="{{ o.eta }}" card-width="full" hint-size="342px,150px"></dc-import>
                 <button aria-label="{{ o.aria }}" onClick="{{ o.open }}" style="position: absolute; inset: 0; border: 0; padding: 0; border-radius: 20px; background: transparent; cursor: pointer"></button>
               </div>
             </sc-for>
@@ -86,7 +86,7 @@ a{color:inherit}a:hover{opacity:.8}
           <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px">
             <sc-for list="{{ queueList }}" as="o" hint-placeholder-count="1">
               <div style="position: relative; height: 150px">
-                <dc-import name="LuxOrderCard" theme="{{ o.theme }}" stage="{{ o.stage }}" file="{{ o.file }}" station="{{ o.station }}" code="{{ o.code }}" price="{{ o.price }}" eta="{{ o.eta }}" card-width="{{ 342 }}" hint-size="342px,150px"></dc-import>
+                <dc-import name="LuxOrderCard" theme="{{ o.theme }}" stage="{{ o.stage }}" file="{{ o.file }}" station="{{ o.station }}" code="{{ o.code }}" price="{{ o.price }}" eta="{{ o.eta }}" card-width="full" hint-size="342px,150px"></dc-import>
                 <button aria-label="{{ o.aria }}" onClick="{{ o.open }}" style="position: absolute; inset: 0; border: 0; padding: 0; border-radius: 20px; background: transparent; cursor: pointer"></button>
               </div>
             </sc-for>
