@@ -102,14 +102,14 @@ a{color:inherit}a:hover{opacity:.8}
   </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"$preview":{"width":390,"height":1460}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"navy","section":"Look"},"$preview":{"width":390,"height":1460}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { theme: props.theme || 'onyx', started: true, ready: true, news: false, autoDelete: true };
+    this.state = { theme: props.theme || 'navy', started: true, ready: true, news: false, autoDelete: true };
   }
   componentDidUpdate(prev) {
-    if (prev.theme !== this.props.theme) this.setState({ theme: this.props.theme || 'onyx' });
+    if (prev.theme !== this.props.theme) this.setState({ theme: this.props.theme || 'navy' });
   }
   renderVals() {
     const THEMES = {
@@ -119,7 +119,7 @@ class Component extends DCLogic {
       navy: { name: 'Navy', bg: '#F4F5F7', surface: '#FFFFFF', ink: '#111A2C', muted: '#5C6474', line: '#E0E3E9', btn: '#14213D', onBtn: '#F4F5F7', detail: '#14213D' }
     };
     const s = this.state;
-    const t = THEMES[s.theme] || THEMES.onyx;
+    const t = THEMES[s.theme] || THEMES.navy;
     const sw = (on) => 'background: ' + (on ? t.btn : t.line) + '; justify-content: ' + (on ? 'flex-end' : 'flex-start');
     const rows = [
       { key: 'started', label: 'Printing started', sub: 'When the station starts your job' },

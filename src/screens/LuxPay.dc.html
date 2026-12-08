@@ -148,7 +148,7 @@ a{color:inherit}a:hover{opacity:.8}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"step":{"editor":"enum","options":["methods","add","processing","success","failed"],"default":"methods","section":"State"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"navy","section":"Look"},"step":{"editor":"enum","options":["methods","add","processing","success","failed"],"default":"methods","section":"State"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -168,7 +168,7 @@ class Component extends DCLogic {
       sage: { surface: '#FFFFFF', soft: '#E9ECE5', ink: '#1A2420', muted: '#5D6862', line: '#DEE2DA', btn: '#2E4A3D', onBtn: '#F2F3EE', detail: '#2E4A3D', chip: '#C9DBBE' },
       navy: { surface: '#FFFFFF', soft: '#EAEDF2', ink: '#111A2C', muted: '#5C6474', line: '#E0E3E9', btn: '#14213D', onBtn: '#F4F5F7', detail: '#14213D', chip: '#F2A988' }
     };
-    const t = THEMES[this.props.theme] || THEMES.onyx;
+    const t = THEMES[this.props.theme] || THEMES.navy;
     const s = this.state;
     const radio = (on) => on ? ('background: ' + t.btn + '; border: 0') : ('border: 1.5px solid ' + t.line);
     const LIST = [

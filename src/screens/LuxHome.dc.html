@@ -113,7 +113,7 @@ a{color:inherit}a:hover{opacity:.8}
   </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"navy","section":"Look"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { cur: 0 }; }
   renderVals() {
@@ -123,7 +123,7 @@ class Component extends DCLogic {
       sage: { bg: '#F2F3EE', ink: '#1A2420', muted: '#5D6862', line: '#DEE2DA', btn: '#2E4A3D', onBtn: '#F2F3EE', detail: '#2E4A3D' },
       navy: { bg: '#F4F5F7', ink: '#111A2C', muted: '#5C6474', line: '#E0E3E9', btn: '#14213D', onBtn: '#F4F5F7', detail: '#14213D' }
     };
-    const t = THEMES[this.props.theme] || THEMES.onyx;
+    const t = THEMES[this.props.theme] || THEMES.navy;
     const cur = this.state.cur;
     const P = typeof window !== 'undefined' && window.P4Y;
     const first = !!this.props.fresh || !!(P && P.isFresh());
@@ -151,13 +151,13 @@ class Component extends DCLogic {
     if (nPrint) summary.push(nPrint + ' printing');
     if (nQueue) summary.push(nQueue + ' in queue');
     return {
-      t, themeKey: this.props.theme || 'onyx',
+      t, themeKey: this.props.theme || 'navy',
       act: ({
         onyx: { bg: '#D8B97F', ink: '#1C1509', sub: '#4A3B1F', btn: '#151515', btnInk: '#F6F4EF', shadow: 'rgba(150,110,40,0.22)' },
         midnight: { bg: '#F2EFE8', ink: '#14130F', sub: '#55534E', btn: '#D9C08B', btnInk: '#14130F', shadow: 'rgba(0,0,0,0.35)' },
         sage: { bg: '#C9DBBE', ink: '#16211B', sub: '#3F5146', btn: '#2E4A3D', btnInk: '#F2F3EE', shadow: 'rgba(46,74,61,0.18)' },
         navy: { bg: '#F2A988', ink: '#1A1210', sub: '#5A3427', btn: '#14213D', btnInk: '#F4F5F7', shadow: 'rgba(200,100,60,0.22)' }
-      })[this.props.theme || 'onyx'],
+      })[this.props.theme || 'navy'],
       showRecent: !first,
       bellDot: !first || !!(P && P.unread('customer') > 0),
       isFirst: first && active.length === 0, notFirst: !(first && active.length === 0),

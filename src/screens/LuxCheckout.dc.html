@@ -288,7 +288,7 @@ a{color:inherit}a:hover{opacity:.8}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"hasDoc":{"editor":"boolean","default":false,"section":"State"},"uploading":{"editor":"boolean","default":false,"section":"State"},"pages":{"editor":"enum","options":["range","all","custom"],"default":"range","section":"State"},"sheet":{"editor":"enum","options":["none","source","station","settings","payment"],"default":"none","section":"State"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"navy","section":"Look"},"hasDoc":{"editor":"boolean","default":false,"section":"State"},"uploading":{"editor":"boolean","default":false,"section":"State"},"pages":{"editor":"enum","options":["range","all","custom"],"default":"range","section":"State"},"sheet":{"editor":"enum","options":["none","source","station","settings","payment"],"default":"none","section":"State"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -329,7 +329,7 @@ class Component extends DCLogic {
       sage: { bg: '#F2F3EE', surface: '#FFFFFF', ink: '#1A2420', muted: '#5D6862', line: '#DEE2DA', btn: '#2E4A3D', onBtn: '#F2F3EE', detail: '#2E4A3D', soft: '#E6EAE2' },
       navy: { bg: '#F4F5F7', surface: '#FFFFFF', ink: '#111A2C', muted: '#5C6474', line: '#E0E3E9', btn: '#14213D', onBtn: '#F4F5F7', detail: '#14213D', soft: '#E7EAF0' }
     };
-    const t = THEMES[this.props.theme] || THEMES.onyx;
+    const t = THEMES[this.props.theme] || THEMES.navy;
     const s = this.state;
     const total = 12;
     const count = s.sel.filter(Boolean).length;

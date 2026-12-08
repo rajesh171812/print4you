@@ -21,11 +21,12 @@ export const SCREEN_NAMES = Object.keys(SOURCES);
 // ---- navigation -----------------------------------------------------------
 let inAppSteps = 0;
 let navigate = (name) => { inAppSteps += 1; window.location.hash = '#/s/' + name; };
-// The customer's chosen theme applies across the customer app (the station app keeps its own look).
+// The customer's chosen theme applies across the customer app; the station app stays on Navy.
 export function appTheme() {
   if (typeof window === 'undefined') return null;
   const m = (window.location.hash || '').match(/^#\/s\/([A-Za-z0-9_]+)/);
-  if (!m || /^Owner/.test(m[1])) return null;
+  if (!m) return null;
+  if (/^Owner/.test(m[1])) return 'navy';
   return P4Y.theme();
 }
 export function setNavigator(fn) { navigate = (name) => { inAppSteps += 1; fn(name); }; }

@@ -34,13 +34,13 @@ body{margin:0}
   </sc-if>
 </span>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["wordmark","mark","tile"],"default":"wordmark"},"size":{"editor":"number","default":28},"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx"},"ink":{"editor":"color","default":"#0F1222"},"$preview":{"width":220,"height":60}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["wordmark","mark","tile"],"default":"wordmark"},"size":{"editor":"number","default":28},"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"navy"},"ink":{"editor":"color","default":"#0F1222"},"$preview":{"width":220,"height":60}}'>
 class Component extends DCLogic {
   renderVals() {
     // One logo for the whole app: three ink dots (cyan, magenta, yellow) and the name in Fraunces.
     const v = this.props.variant || 'wordmark';
     const size = Number(this.props.size) || 28;          // height of the dots
-    const dark = (this.props.theme || 'onyx') === 'midnight';
+    const dark = (this.props.theme || 'navy') === 'midnight';
     const markH = Math.round(size);
     const markW = Math.round(size * 60 / 57);
     return {

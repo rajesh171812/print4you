@@ -17,7 +17,7 @@ body{margin:0}
 <dc-import name="LuxHome" fresh="{{ true }}" theme="{{ theme }}" hint-size="390px,844px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"navy","section":"Look"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   // Opening this scenario starts a first-time account: no orders, drafts or notifications.
   componentDidMount() {
@@ -25,7 +25,7 @@ class Component extends DCLogic {
     const P = typeof window !== 'undefined' && window.P4Y;
     if (P && !P.isFresh()) P.fresh();
   }
-  renderVals() { return { theme: this.props.theme ?? 'onyx' }; }
+  renderVals() { return { theme: this.props.theme ?? 'navy' }; }
 }
 </script>
 </body>

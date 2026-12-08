@@ -51,7 +51,7 @@ body{margin:0}
   </sc-if>
 </a>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx"},"stage":{"editor":"enum","options":["ready","printing","placed"],"default":"printing"},"file":{"editor":"text","default":"Resume_2026.pdf"},"station":{"editor":"text","default":"Home Station"},"code":{"editor":"text","default":"4821"},"price":{"editor":"text","default":"$6.65"},"eta":{"editor":"text","default":"~2 min"},"cardWidth":{"editor":"int","default":300},"href":{"editor":null,"default":""},"cardLabel":{"editor":null,"default":""},"$preview":{"width":300,"height":150}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"navy"},"stage":{"editor":"enum","options":["ready","printing","placed"],"default":"printing"},"file":{"editor":"text","default":"Resume_2026.pdf"},"station":{"editor":"text","default":"Home Station"},"code":{"editor":"text","default":"4821"},"price":{"editor":"text","default":"$6.65"},"eta":{"editor":"text","default":"~2 min"},"cardWidth":{"editor":"int","default":300},"href":{"editor":null,"default":""},"cardLabel":{"editor":null,"default":""},"$preview":{"width":300,"height":150}}'>
 class Component extends DCLogic {
   renderVals() {
     const THEMES = {
@@ -60,7 +60,7 @@ class Component extends DCLogic {
       sage: { surface: '#FFFFFF', soft: '#E9ECE5', ink: '#1A2420', muted: '#5D6862', line: '#DEE2DA', btn: '#2E4A3D', onBtn: '#F2F3EE', onBtnMuted: '#B4C4BA', detail: '#2E4A3D' },
       navy: { surface: '#FFFFFF', soft: '#EAEDF2', ink: '#111A2C', muted: '#5C6474', line: '#E0E3E9', btn: '#14213D', onBtn: '#F4F5F7', onBtnMuted: '#A9B2C6', detail: '#14213D' }
     };
-    const t = THEMES[this.props.theme] || THEMES.onyx;
+    const t = THEMES[this.props.theme] || THEMES.navy;
     const stage = this.props.stage || 'printing';
     const ready = stage === 'ready';
     const cur = stage === 'placed' ? 0 : 1;

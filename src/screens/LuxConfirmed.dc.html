@@ -274,7 +274,7 @@ a{color:inherit}a:hover{opacity:.8}
   <a href="LuxHome.dc.html" style="text-decoration: none; height: 56px; border-radius: 16px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center">Done</a>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx","section":"Look"},"stage":{"editor":"enum","options":["queued","printing","ready","collected","auto"],"default":"printing","section":"State"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"navy","section":"Look"},"stage":{"editor":"enum","options":["queued","printing","ready","collected","auto"],"default":"printing","section":"State"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -303,8 +303,8 @@ class Component extends DCLogic {
       sage: { ink: '#1A2420', blob: '#FFFFFF', tint: '#FFFFFF', accent: '#5E8B6F', leaf2: '#1A2420', shirt: '#FFFFFF', pants: '#5E8B6F', shoe: '#1A2420', skin: '#FFFFFF', hair: '#1A2420', machine: '#FFFFFF', lid: '#5E8B6F', card: '#5E8B6F', cardLight: '#FFFFFF' },
       navy: { ink: '#111A2C', blob: '#FFFFFF', tint: '#FFFFFF', accent: '#E0763F', leaf2: '#111A2C', shirt: '#FFFFFF', pants: '#E0763F', shoe: '#111A2C', skin: '#FFFFFF', hair: '#111A2C', machine: '#FFFFFF', lid: '#E0763F', card: '#E0763F', cardLight: '#FFFFFF' }
     };
-    const t = THEMES[this.props.theme] || THEMES.onyx;
-    const il = ILLUS[this.props.theme] || ILLUS.onyx;
+    const t = THEMES[this.props.theme] || THEMES.navy;
+    const il = ILLUS[this.props.theme] || ILLUS.navy;
     const P = typeof window !== 'undefined' && window.P4Y;
     const o = P && !this.props.stage ? P.last() : null;
     const live = o ? o.stage : null;
