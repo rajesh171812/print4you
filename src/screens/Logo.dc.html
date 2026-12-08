@@ -8,12 +8,12 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
 <style>
 body{margin:0}
 </style>
 </helmet>
-<span style="display: inline-flex; align-items: center; gap: {{ gap }}; line-height: 1; vertical-align: middle">
+<span style="display: inline-flex; align-items: center; gap: {{ gap }}; line-height: 1; vertical-align: middle; height: {{ markH }}">
   <sc-if value="{{ isTile }}" hint-placeholder-val="{{ false }}">
     <svg width="{{ tileSize }}" height="{{ tileSize }}" viewBox="0 0 100 100" role="img" aria-label="Print4you" style="isolation: isolate; flex-shrink: 0; display: block">
       <rect x="0.5" y="0.5" width="99" height="99" rx="23" fill="#FFFFFF" stroke="#E6E7EE"></rect>
@@ -32,9 +32,12 @@ body{margin:0}
   <sc-if value="{{ showName }}" hint-placeholder-val="{{ true }}">
     <span aria-hidden="true" style="font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: {{ fontSize }}; letter-spacing: -0.02em; line-height: 1; color: {{ ink }}; white-space: nowrap">Print<span style="color: {{ four }}">4</span>you</span>
   </sc-if>
+  <sc-if value="{{ showBeta }}" hint-placeholder-val="{{ true }}">
+    <span style="align-self: flex-start; margin-left: {{ betaPull }}; margin-top: {{ betaTop }}; padding: {{ betaPad }}; border-radius: 999px; background: #FFD400; color: #0F1222; font-family: Inter, Geist, sans-serif; font-size: {{ betaSize }}; line-height: 1.25; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap">Beta</span>
+  </sc-if>
 </span>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["wordmark","mark","tile"],"default":"wordmark"},"size":{"editor":"number","default":28},"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"navy"},"ink":{"editor":"color","default":"#0F1222"},"$preview":{"width":220,"height":60}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["wordmark","mark","tile"],"default":"wordmark"},"size":{"editor":"number","default":28},"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"navy"},"ink":{"editor":"color","default":"#0F1222"},"beta":{"editor":"boolean","default":true},"$preview":{"width":260,"height":60}}'>
 class Component extends DCLogic {
   renderVals() {
     // One logo for the whole app: three ink dots (cyan, magenta, yellow) and the name in Fraunces.
@@ -43,14 +46,23 @@ class Component extends DCLogic {
     const dark = (this.props.theme || 'navy') === 'midnight';
     const markH = Math.round(size);
     const markW = Math.round(size * 60 / 57);
+    const nameSize = Math.round(size * 0.86);
+    const gapPx = Math.round(size * 0.32);
+    // Beta pill from the final logo set, sized up a little at app sizes so it stays readable.
+    const betaSize = Math.max(9, Math.round(nameSize * 0.24));
+    const showBeta = v === 'wordmark' && this.props.beta !== false && this.props.beta !== 'false';
     return {
       isTile: v === 'tile', tileSize: size + 'px',
       showMark: v !== 'tile', showName: v === 'wordmark',
       markLabel: v === 'wordmark' ? 'Print4you' : 'Print4you logo',
       markW: markW + 'px', markH: markH + 'px',
       blend: dark ? 'screen' : 'multiply',
-      gap: Math.round(size * 0.32) + 'px',
-      fontSize: Math.round(size * 0.86) + 'px',
+      gap: gapPx + 'px',
+      fontSize: nameSize + 'px',
+      showBeta, betaSize: betaSize + 'px',
+      betaPad: Math.max(2, Math.round(betaSize * 0.28)) + 'px ' + Math.max(5, Math.round(betaSize * 0.7)) + 'px',
+      betaPull: (Math.max(3, Math.round(nameSize * 0.12)) - gapPx) + 'px',
+      betaTop: Math.round(-size * 0.06) + 'px',
       ink: this.props.ink || (dark ? '#FFFFFF' : '#0F1222'),
       four: dark ? '#FF5FAE' : '#D6127A'
     };
