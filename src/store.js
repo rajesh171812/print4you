@@ -7,6 +7,7 @@ import { banner } from './toast.js';
 const KEY = 'p4y-orders-v2';
 const EKEY = 'p4y-events-v1';
 const MKEY = 'p4y-mode-v1';
+const TKEY = 'p4y-theme-v1';
 
 const SEED = {
   tix: { file: 'Event tickets.pdf', stage: 'ready', st: 'river', code: '3157', num: '#P4Y-2077', total: 1, from: 1, to: 1, color: true, duplex: false, copies: 2, times: ['10:12 am', '10:13 am', '10:15 am', ''], hold: 'Held until Dec 9', name: 'Sam', paid: true, seq: 1 },
@@ -30,6 +31,7 @@ function load() {
 let orders = load();
 function loadEvents() { try { const raw = localStorage.getItem(EKEY); if (raw) return JSON.parse(raw); } catch (e) {} return []; }
 let events = loadEvents();
+let theme = (function () { try { return localStorage.getItem(TKEY) || 'onyx'; } catch (e) { return 'onyx'; } })();
 let mode = (function () { try { return localStorage.getItem(MKEY) || 'demo'; } catch (e) { return 'demo'; } })();
 let focusId = null;
 let lastId = null;
@@ -58,6 +60,7 @@ if (typeof window !== 'undefined') {
       emit();
       return;
     }
+    if (e.key === TKEY) { theme = e.newValue || 'onyx'; emit(); return; }
     if (e.key === MKEY) { mode = e.newValue || 'demo'; emit(); return; }
     if (e.key !== KEY) return;
     orders = load();
@@ -119,6 +122,9 @@ const P4Y = {
   markRead(id) { events = events.map((e) => e.id === id ? Object.assign({}, e, { unread: false }) : e); save(); },
   markAll(side) { events = events.map((e) => e.side === side ? Object.assign({}, e, { unread: false }) : e); save(); },
   reset() { orders = clone(SEED); events = []; focusId = null; lastId = null; mode = 'demo'; save(); },
+  // Customer colour theme, chosen in Settings and used on every customer screen.
+  theme: () => theme,
+  setTheme(k) { theme = k; try { localStorage.setItem(TKEY, k); } catch (e) {} emit(); },
   // First-time accounts: no orders, drafts or notifications on either side.
   isFresh: () => mode === 'fresh',
   fresh() { orders = {}; events = []; focusId = null; lastId = null; mode = 'fresh'; save(); }

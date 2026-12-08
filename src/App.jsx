@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { getScreen, setNavigator } from './dc.jsx';
+import { getScreen, setNavigator, appTheme } from './dc.jsx';
+import P4Y from './store.js';
 import { toast } from './toast.js';
 if (typeof window !== 'undefined') window.__p4yToast = toast;
 
@@ -8,14 +9,19 @@ function readRoute() {
   return m && getScreen(m[1]) ? m[1] : null;
 }
 
+const BG = { onyx: '#F6F4EF', midnight: '#0E1115', sage: '#F2F3EE', navy: '#F4F5F7' };
+
 function ScreenView({ name }) {
   const Screen = getScreen(name);
+  const [, bump] = useState(0);
+  useEffect(() => P4Y.subscribe(() => bump((n) => n + 1)), []);
+  const theme = appTheme();
   useEffect(() => { document.title = 'Print4you prototype'; }, [name]);
   return (
     <div className="stage">
       <a className="all-link" href="#/">← All scenarios</a>
-      <div className="device" key={name}>
-        <Screen __fill />
+      <div className="device" key={name} style={theme ? { background: BG[theme] } : undefined}>
+        <Screen __fill {...(theme ? { theme } : {})} />
       </div>
     </div>
   );

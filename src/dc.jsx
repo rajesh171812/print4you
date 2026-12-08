@@ -21,6 +21,13 @@ export const SCREEN_NAMES = Object.keys(SOURCES);
 // ---- navigation -----------------------------------------------------------
 let inAppSteps = 0;
 let navigate = (name) => { inAppSteps += 1; window.location.hash = '#/s/' + name; };
+// The customer's chosen theme applies across the customer app (the station app keeps its own look).
+export function appTheme() {
+  if (typeof window === 'undefined') return null;
+  const m = (window.location.hash || '').match(/^#\/s\/([A-Za-z0-9_]+)/);
+  if (!m || /^Owner/.test(m[1])) return null;
+  return P4Y.theme();
+}
 export function setNavigator(fn) { navigate = (name) => { inAppSteps += 1; fn(name); }; }
 // Sheets opened straight from another screen close back to it; with nowhere to go back to,
 // show the screen underneath instead.
@@ -236,6 +243,8 @@ function renderNode(node, scopes, key, fill) {
       if (attr.name === 'name' || attr.name.startsWith('hint-')) continue;
       props[camel(attr.name)] = attrValue(attr.value, scopes);
     }
+    const th = appTheme();
+    if (th) props.theme = th;
     const C = getScreen(name);
     return C ? React.createElement(C, props) : null;
   }

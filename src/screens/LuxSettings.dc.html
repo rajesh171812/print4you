@@ -133,7 +133,7 @@ class Component extends DCLogic {
       themes: Object.keys(THEMES).map((k) => ({ name: THEMES[k].name, bg: THEMES[k].bg, btn: THEMES[k].btn, on: s.theme === k,
         ring: s.theme === k ? ('border: 2px solid ' + t.ink) : ('border: 1px solid ' + t.line),
         text: s.theme === k ? ('color: ' + t.ink + '; font-weight: 600') : ('color: ' + t.muted),
-        pick: () => this.setState({ theme: k }) })),
+        pick: () => { this.setState({ theme: k }); if (typeof window !== 'undefined' && window.P4Y) window.P4Y.setTheme(k); } })),
       autoDelete: s.autoDelete, deleteSw: sw(s.autoDelete),
       flipDelete: () => this.setState({ autoDelete: !s.autoDelete })
     };
