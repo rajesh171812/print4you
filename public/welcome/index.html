@@ -35,6 +35,7 @@ h2{font-size:clamp(32px,4.4vw,52px)}p{margin:0}a{color:inherit}
 nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
 nav.sc{border-color:var(--line)}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 24px Fraunces,Georgia,serif}.logo b{color:var(--pink);font-weight:600}
+.logo .beta{align-self:flex-start;margin:-2px 0 0 -6px;padding:2px 7px;border-radius:999px;background:#FFD400;color:#0F1222;font:600 10px/1.25 Inter,system-ui,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase}
 .logo svg circle{mix-blend-mode:multiply}:root[data-theme=dark] .logo svg circle{mix-blend-mode:screen}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo svg circle{mix-blend-mode:screen}}
 .links{display:flex;gap:24px;font-size:15px;font-weight:500}.links a{text-decoration:none;padding:12px 0;background:linear-gradient(var(--pink),var(--pink)) 0 100%/0 2px no-repeat;transition:background-size .3s}.links a:hover{background-size:100% 2px}
@@ -42,7 +43,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 @media(max-width:760px){.links{display:none}}
 </style>
 <nav id="nav">
-<a class="logo" href="#top" aria-label="Print4you home"><svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><circle cx="40" cy="42" r="20" fill="#00B8F0"/><circle cx="60" cy="42" r="20" fill="#FF2E93"/><circle cx="50" cy="59" r="20" fill="#FFD400"/></svg><span>Print<b>4</b>you</span></a>
+<a class="logo" href="#top" aria-label="Print4you home"><svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><circle cx="40" cy="42" r="20" fill="#00B8F0"/><circle cx="60" cy="42" r="20" fill="#FF2E93"/><circle cx="50" cy="59" r="20" fill="#FFD400"/></svg><span>Print<b>4</b>you</span><i class="beta">Beta</i></a>
 <div class="links"><a href="#how">How it works</a><a href="#station">The station</a><a href="#tester">Be a tester</a><a href="#faq">FAQ</a></div>
 <a class="btn pri" href="https://print4you-three.vercel.app/#/s/LuxHome">Open the app</a>
 </nav>
