@@ -2,7 +2,7 @@
 // read and change the same orders; it is kept in localStorage so a customer
 // tab and a station tab stay in step. Screens reach it as window.P4Y and fall
 // back to their own sample data when it is missing (as on the design canvas).
-import { toast } from './toast.js';
+import { banner } from './toast.js';
 
 const KEY = 'p4y-orders-v2';
 const EKEY = 'p4y-events-v1';
@@ -44,17 +44,23 @@ function now() { return new Date().toLocaleTimeString('en-US', { hour: 'numeric'
 
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
-    if (e.key === EKEY) { events = loadEvents(); emit(); return; }
+    if (e.key === EKEY) {
+      const known = new Set(events.map((x) => x.id));
+      events = loadEvents();
+      // Show what the other app just did, as a notification banner for this side.
+      const m = (window.location.hash || '').match(/#\/s\/([A-Za-z0-9_]+)/);
+      const side = !m ? null : /^Owner/.test(m[1]) || /side=station/.test(m[1]) ? 'station' : 'customer';
+      const fresh = events.filter((x) => !known.has(x.id) && x.side === side);
+      if (fresh.length) {
+        const n = fresh[0];
+        banner(n, () => { if (n.oid) P4Y.focus(n.oid); P4Y.markRead(n.id); window.location.hash = '#/s/' + String(n.href).replace('.dc.html', ''); });
+      }
+      emit();
+      return;
+    }
     if (e.key === MKEY) { mode = e.newValue || 'demo'; emit(); return; }
     if (e.key !== KEY) return;
-    const before = orders;
     orders = load();
-    // Tell this tab what the other app just did.
-    Object.keys(orders).forEach((id) => {
-      const a = before[id], b = orders[id];
-      if (!a) toast('New order · ' + b.file);
-      else if (a.stage !== b.stage) toast(b.file + ' · ' + LABEL[b.stage]);
-    });
     emit();
   });
 }

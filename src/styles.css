@@ -26,3 +26,13 @@ button { cursor: pointer; }
 #p4y-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 .reset-demo{position:fixed;right:16px;bottom:16px;z-index:50;height:40px;padding:0 16px;border-radius:20px;border:1px solid #E0DBD0;background:#FFFFFF;color:#151515;font:500 13px Geist,Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.10);cursor:pointer}
+
+#p4y-banner { position: absolute; left: 10px; right: 10px; top: calc(10px + env(safe-area-inset-top)); z-index: 60; text-decoration: none; display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 20px; color: #FFFFFF; box-shadow: 0 16px 40px rgba(0,0,0,0.28); font-family: Geist, Inter, system-ui, sans-serif; animation: p4yBannerIn .5s cubic-bezier(.2,.9,.3,1.1) both; cursor: pointer; }
+#p4y-banner.out { animation: p4yBannerOut .3s ease-in both; }
+#p4y-banner .b-icon { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+#p4y-banner .b-text { flex: 1; min-width: 0; }
+#p4y-banner .b-title { display: block; font-size: 14px; font-weight: 600; }
+#p4y-banner .b-body { display: block; font-size: 13px; opacity: .85; margin-top: 2px; line-height: 1.35; }
+#p4y-banner .b-cta { font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 12px; background: #FFFFFF; flex-shrink: 0; }
+@keyframes p4yBannerIn { 0% { transform: translateY(-140%); } 100% { transform: none; } }
+@keyframes p4yBannerOut { to { transform: translateY(-140%); opacity: 0; } }
