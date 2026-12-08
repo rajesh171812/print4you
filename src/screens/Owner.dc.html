@@ -21,6 +21,7 @@ a{color:inherit}a:hover{opacity:.8}
       @keyframes oPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
       @keyframes oPing{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.6);opacity:0}}
       @keyframes oFill{0%{transform:scaleX(.2)}100%{transform:scaleX(.85)}}
+      @keyframes oGrow{0%{width:15%}100%{width:85%}}
       @keyframes oSheet{from{transform:translateY(100%)}to{transform:none}}
       @keyframes oShake{0%,100%{transform:none}25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
     </style>
@@ -45,6 +46,14 @@ a{color:inherit}a:hover{opacity:.8}
 
     <sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; flex-direction: column; gap: 14px; animation: oIn .3s ease-out both">
+        <sc-if value="{{ showInk }}" hint-placeholder-val="{{ true }}">
+          <div style="border-radius: 16px; background: #FBE9E6; padding: 12px 12px 12px 14px; display: flex; gap: 10px; align-items: center; animation: oIn .3s ease-out both">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B5483B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17.5h.01"></path></svg>
+            <button onClick="{{ goStation }}" style="flex: 1; min-width: 0; text-align: left; font: inherit; background: none; border: 0; padding: 0; color: #8E2F24"><span style="display: block; font-size: 14px; font-weight: 600">Color ink is low (18%)</span><span style="display: block; font-size: 12px; margin-top: 2px">About 40 color pages left · Order supplies</span></button>
+            <button onClick="{{ dismissInk }}" style="flex-shrink: 0; font: inherit; font-size: 13px; font-weight: 500; background: none; border: 0; padding: 8px 4px; color: #8E2F24; text-decoration: underline; text-underline-offset: 3px">Dismiss</button>
+          </div>
+        </sc-if>
+
         <div>
           <div style="font-size: 13px; color: {{ t.muted }}">{{ greet }}</div>
           <div style="font-size: 26px; font-weight: 600; letter-spacing: -0.035em; margin-top: 2px">{{ taskTitle }}</div>
@@ -59,19 +68,23 @@ a{color:inherit}a:hover{opacity:.8}
           </sc-for>
         </div>
 
-        <button onClick="{{ goAlert }}" style="text-align: left; font: inherit; color: inherit; border: 0; border-radius: 16px; background: #FBE9E6; padding: 14px 16px; display: flex; gap: 12px; align-items: center">
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B5483B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17.5h.01"></path></svg>
-          <span style="flex: 1"><span style="display: block; font-size: 14px; font-weight: 600; color: #8E2F24">Color ink is low (18%)</span><span style="display: block; font-size: 12px; color: #8E2F24; margin-top: 2px">About 40 color pages left · Order supplies</span></span>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E2F24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
-        </button>
+
 
         <div style="border-radius: 18px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 14px 16px">
-          <div style="display: flex; justify-content: space-between; align-items: center"><div style="font-size: 15px; font-weight: 600">Now printing</div><span style="font-size: 12px; color: {{ t.muted }}">{{ np.sub }}</span></div>
-          <div style="font-size: 14px; margin-top: 8px">{{ np.file }} <span style="color: {{ t.muted }}">{{ np.who }}</span></div>
+          <div style="display: flex; justify-content: space-between; align-items: center"><div style="font-size: 15px; font-weight: 600">{{ np.head }}</div><sc-if value="{{ np.on }}" hint-placeholder-val="{{ true }}"><button onClick="{{ np.view }}" style="font: inherit; font-size: 13px; background: none; border: 0; padding: 6px 0; color: {{ t.detail }}">View order</button></sc-if></div>
+          <div style="font-size: 14px; margin-top: 6px">{{ np.file }} <span style="color: {{ t.muted }}">{{ np.who }}</span></div>
           <sc-if value="{{ np.on }}" hint-placeholder-val="{{ true }}">
-            <div style="margin-top: 10px; height: 6px; border-radius: 3px; background: {{ t.line }}; overflow: hidden"><div style="height: 6px; width: 100%; background: {{ t.btn }}; transform-origin: 0 50%; animation: oFill 2s ease-in-out infinite alternate"></div></div>
+            <div style="font-size: 12px; color: {{ t.muted }}; margin-top: 2px">{{ np.sub }}</div>
+            <div style="margin-top: 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+              <sc-for list="{{ np.steps }}" as="p" hint-placeholder-count="4">
+                <div>
+                  <div style="height: 4px; border-radius: 2px; background: {{ p.track }}; overflow: hidden"><div style="height: 4px; border-radius: 2px; background: {{ p.fill }}; width: {{ p.w }}; {{ p.anim }}"></div></div>
+                  <div style="font-size: 11px; margin-top: 6px; {{ p.text }}">{{ p.label }}</div>
+                </div>
+              </sc-for>
+            </div>
           </sc-if>
-          <sc-if value="{{ np.hasAction }}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{ np.hasAction }}" hint-placeholder-val="{{ false }}">
             <button onClick="{{ np.act }}" style="margin-top: 12px; width: 100%; height: 44px; border-radius: 13px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 14px; font-weight: 500">{{ np.actLabel }}</button>
           </sc-if>
         </div>
@@ -433,9 +446,12 @@ class Component extends DCLogic {
       goAlert: go('alert'), goToday: go('today'), goPickup: () => this.setState({ view: 'pickup', code: '', err: false, matched: null }),
       goQueueReady: () => this.setState({ view: 'queue', tab: 'ready' }),
       supplies: [['Paper', 62, '≈150 sheets', false], ['Black ink', 40, '40%', false], ['Color ink', 18, '18% · low', true]].map(([label, pct, value, low]) => ({ label, value, pct: pct + '%', color: low ? '#C9752E' : t.btn, track: t.line, textColor: low ? '#A35A1C' : t.muted })),
-      np: nowId ? { on: true, file: J[nowId].file, who: '· ' + J[nowId].name + ' · #' + J[nowId].code, sub: J[nowId].meta, hasAction: true, actLabel: 'Mark ready for pickup', act: () => move(nowId, 'ready', 'ready') }
-        : nextId ? { on: false, file: 'Printer is free', who: '· ' + by('queued').length + ' waiting', sub: '', hasAction: true, actLabel: 'Start next · ' + J[nextId].file, act: () => move(nextId, 'printing', 'printing') }
-        : { on: false, file: 'Nothing to print', who: '', sub: '', hasAction: false, actLabel: '', act: () => {} },
+      np: nowId ? { on: true, head: 'Now printing', file: J[nowId].file, who: '· ' + J[nowId].name + ' · #' + J[nowId].code, sub: J[nowId].meta, steps: [['Placed', 1], ['Printing', 2], ['Ready', 3], ['Collected', 4]].map(([label, i]) => ({ label, track: t.line, fill: t.btn, w: i === 1 ? '100%' : i === 2 ? '50%' : '0%', anim: i === 2 ? 'animation: oGrow 2.4s ease-in-out infinite alternate' : '', text: i === 2 ? ('color: ' + t.ink + '; font-weight: 600') : i === 1 ? ('color: ' + t.ink) : ('color: ' + t.muted) })), hasAction: false, actLabel: '', act: () => {}, view: () => this.setState({ view: 'queue', tab: 'printing', job: nowId }) }
+        : nextId ? { on: false, head: 'Printer is free', file: by('queued').length + ' waiting', who: '', sub: '', steps: [], hasAction: true, actLabel: 'Start next · ' + J[nextId].file, act: () => move(nextId, 'printing', 'printing'), view: () => {} }
+        : { on: false, head: 'Printer is free', file: 'Nothing to print', who: '', sub: '', steps: [], hasAction: false, actLabel: '', act: () => {}, view: () => {} },
+      showInk: !s.inkDismissed,
+      dismissInk: () => this.setState({ inkDismissed: true }),
+      goStation: () => this.setState({ view: 'station', job: null }),
       codeHint: P ? (by('ready').length ? ('Ready codes: ' + by('ready').map((k) => J[k].code).join(', ')) : 'No orders are ready yet') : 'Try 4821 (pay at station) or 3157 (paid online)',
       greet: (function () { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; })(),
       taskTitle: (function () { const n = by('queued').length + by('printing').length + by('ready').length; return n === 0 ? 'Nothing to do right now' : n === 1 ? '1 order to handle' : n + ' orders to handle'; })(),
