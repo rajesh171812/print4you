@@ -409,7 +409,7 @@ class Component extends DCLogic {
     const payText = (j) => j.paid ? 'Paid online' : 'Pay at pickup';
     const go = (view) => () => this.setState({ view, job: null, err: false });
     const v = s.view;
-    const tabList = [['queued', 'Queued', by('queued')], ['printing', 'Printing', by('printing')], ['ready', 'Ready for pickup', by('ready')], ['done', 'Delivered', by('done')]];
+    const tabList = [['queued', 'Queued', by('queued')], ['printing', 'Printing', by('printing')], ['ready', 'Pickup', by('ready')], ['done', 'Delivered', by('done')]];
     const move = (id, stage, tab) => { if (P) P.setStage(id, stage); this.setState({ job: null, view: 'queue', tab }); };
     const nowId = by('printing')[0];
     const nextId = by('queued')[0];
