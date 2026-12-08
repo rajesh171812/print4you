@@ -492,7 +492,7 @@ class Component extends DCLogic {
       queuedTasks: by('queued').slice(0, 3).map((k) => ({ file: J[k].file, name: J[k].name, meta: J[k].meta, price: J[k].price, pay: payText(J[k]), payStyle: payStyle(J[k]),
         aria: 'Open ' + J[k].file, bg: t.surface, line: t.line, muted: t.muted, ink: t.ink,
         open: () => this.setState({ view: 'queue', tab: 'queued', job: k }),
-        act: () => { if (P) { P.setStage(k, 'printing'); if (window.__p4yToast) window.__p4yToast('Printing · ' + J[k].file); } } })),
+        act: () => { if (P) { P.setStage(k, 'printing'); if (window.__p4yNotice) window.__p4yNotice({ kind: 'info', icon: 'printer', title: 'Printing started', body: J[k].file + ' · ' + J[k].name + ' · #' + J[k].code }); } } })),
       readyRows: by('ready').map((k) => ({ code: J[k].code, name: J[k].name, file: J[k].file, meta: payText(J[k]) + ' · ' + J[k].when, price: J[k].price, line: t.line, soft: t.soft, muted: t.muted })),
       tabs: tabList.map(([id, label, ids]) => ({ label: label + ' ' + ids.length, name: label, count: ids.length, style: s.tab === id ? ('background: ' + t.surface + '; color: ' + t.ink + '; box-shadow: 0 1px 3px rgba(0,0,0,0.14)') : ('background: transparent; color: ' + t.muted), pick: () => this.setState({ tab: id }) })),
       jobsEmpty: curTab[2].length === 0,

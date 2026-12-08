@@ -346,7 +346,7 @@ class Component extends DCLogic {
           if (id) P.setStage(id, 'cancelled', 'customer');
         }
         this.setState({ askCancel: false, cancelled: true });
-        if (typeof window !== 'undefined' && window.__p4yToast) window.__p4yToast('Order cancelled · you won’t be charged');
+        if (typeof window !== 'undefined' && window.__p4yNotice) window.__p4yNotice({ kind: 'info', icon: 'receipt', title: 'Order cancelled', body: (o ? o.file : 'Your order') + ' won’t be printed. You weren’t charged.' }, 'LuxOrders');
         if (typeof window !== 'undefined' && window.P4Y) window.location.hash = '#/s/LuxHome';
       },
       num: o ? o.num : '#P4Y-2081', code: o ? o.code : '4821', stName, stSub: o ? (o.stSub || '0.2 mi · Open until 10 pm') : '0.2 mi · Open until 10 pm',

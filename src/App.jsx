@@ -1,8 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { getScreen, setNavigator, appTheme } from './dc.jsx';
 import P4Y from './store.js';
-import { toast } from './toast.js';
-if (typeof window !== 'undefined') window.__p4yToast = toast;
+import { toast, banner } from './toast.js';
+if (typeof window !== 'undefined') {
+  window.__p4yToast = toast;
+  // Confirmation of the person's own action, in the Notifications banner style.
+  // Shown a moment later so it lands on the screen the action leads to.
+  window.__p4yNotice = (n, href) => setTimeout(() => banner(n, href ? () => { window.location.hash = '#/s/' + href; } : null), 80);
+}
 
 function readRoute() {
   const m = window.location.hash.match(/^#\/s\/([A-Za-z0-9_]+)/);
