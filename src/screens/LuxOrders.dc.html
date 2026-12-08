@@ -15,6 +15,7 @@ a{color:inherit}a:hover{opacity:.8}
 .p4y-strip{scrollbar-width:none}.p4y-strip::-webkit-scrollbar{display:none}
 @keyframes p4ySheet{from{transform:translateY(100%)}to{transform:none}}
 @keyframes p4yFade{from{opacity:0}to{opacity:1}}
+@keyframes p4yPop{0%{transform:scale(.92);opacity:0}100%{transform:none;opacity:1}}
 @keyframes p4yRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes p4yPing2{0%{transform:scale(1);opacity:.5}100%{transform:scale(2.4);opacity:0}}
 @keyframes p4yDotPop{0%{transform:scale(.3)}100%{transform:scale(1)}}
@@ -248,9 +249,28 @@ a{color:inherit}a:hover{opacity:.8}
         </div>
       </div>
 
-      <div style="padding: 12px 24px 28px; border-top: 1px solid {{ t.line }}; display: flex; gap: 10px; flex-shrink: 0">
+      <sc-if value="{{ d.hasLockNote }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 12px 24px 0; border-top: 1px solid {{ t.line }}; display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: {{ t.muted }}; line-height: 1.45; flex-shrink: 0">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+          <span>{{ d.lockNote }}</span>
+        </div>
+      </sc-if>
+      <div style="padding: 12px 24px 28px; border-top: {{ d.footLine }}; display: flex; gap: 10px; flex-shrink: 0">
         <button onClick="{{ d.secondaryFn }}" style="height: 52px; padding: 0 18px; border-radius: 15px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: {{ d.secondaryInk }}">{{ d.secondary }}</button>
         <a href="{{ d.primaryHref }}" style="flex: 1; text-decoration: none; height: 52px; border-radius: 15px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center">{{ d.primary }}</a>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ askCancel }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 40; background: rgba(0,0,0,0.42); display: flex; align-items: center; justify-content: center; padding: 0 28px; animation: p4yFade .2s ease-out both">
+      <div role="alertdialog" aria-label="Cancel this order?" style="width: 100%; box-sizing: border-box; background: {{ t.surface }}; color: {{ t.ink }}; border-radius: 22px; padding: 24px 22px 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: p4yPop .3s ease-out both">
+        <div style="width: 48px; height: 48px; border-radius: 16px; background: #FBE9E6; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B5483B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17.5h.01"></path></svg>
+        </div>
+        <div style="font-size: 21px; font-weight: 600; letter-spacing: -0.03em; margin-top: 14px">Cancel this order?</div>
+        <div style="font-size: 14px; color: {{ t.muted }}; margin-top: 8px; line-height: 1.5">{{ cancelBody }}</div>
+        <button onClick="{{ confirmCancel }}" style="margin-top: 20px; width: 100%; height: 52px; border: 0; border-radius: 15px; background: #B5483B; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 500">Cancel order</button>
+        <button onClick="{{ keepOrder }}" style="margin-top: 6px; width: 100%; height: 46px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: {{ t.ink }}">Keep order</button>
       </div>
     </div>
   </sc-if>
@@ -296,6 +316,7 @@ class Component extends DCLogic {
       garage: { file: 'Garage sale sign.png', stage: 'collected', st: 'river', code: '1835', num: '#P4Y-2051', total: 1, from: 1, to: 1, color: true, duplex: false, copies: 5, times: ['Nov 28, 9:20 am', '9:21 am', '9:24 am', '11:02 am'], when: 'Collected Nov 28' },
       notes: { file: 'Notes ch3.pdf', stage: 'cancelled', st: 'home', code: '1502', num: '#P4Y-2040', total: 15, from: 4, to: 15, color: false, duplex: false, copies: 1, times: ['Nov 20, 8:05 pm', '', '', ''], when: 'Cancelled Nov 20' }
     };
+    if (!P && s.localCancelled) Object.keys(s.localCancelled).forEach((k) => { if (O[k]) O[k] = Object.assign({}, O[k], { stage: 'cancelled', when: 'Cancelled today' }); });
     const stOf = (o) => ST[o.st] || { name: o.stName || 'Home Station', sub: o.stSub || '' };
     const ids = (stages) => Object.keys(O).filter((k) => stages.indexOf(O[k].stage) >= 0).sort((a, b) => (O[b].seq || 0) - (O[a].seq || 0));
     const money = (n) => '$' + n.toFixed(2);
@@ -365,7 +386,10 @@ class Component extends DCLogic {
         printLine: (o.count != null && o.count !== o.to - o.from + 1) ? (o.count + ' of ' + o.total + ' pages · ' + (o.color ? 'Color' : 'B&W')) : (o.from === 1 && o.to === o.total ? (o.total === 1 ? '1 page' : 'All ' + o.total + ' pages') : ('Pages ' + o.from + '–' + o.to + ' of ' + o.total)) + ' · ' + (o.color ? 'Color' : 'B&W'),
         printSub: (o.duplex ? 'Double-sided' : 'Single-sided') + ' · ' + o.copies + (o.copies === 1 ? ' copy' : ' copies') + ' · Letter',
         payLine: cancelled ? 'Not charged' : o.paid ? (o.stage === 'collected' ? 'Paid' : 'Paid online') : 'Pay at station',
-        secondaryFn: o.stage === 'placed' && P ? (() => { P.setStage(s.detail, 'cancelled', 'customer'); this.setState({ detail: null }); }) : undefined,
+        secondaryFn: o.stage === 'placed' ? (() => this.setState({ askCancel: true })) : undefined,
+        hasLockNote: o.stage === 'printing' || o.stage === 'ready',
+        lockNote: o.stage === 'printing' ? 'Printing has started, so this order can’t be cancelled. Contact the station if something’s wrong.' : 'Your prints are ready, so this order can’t be cancelled.',
+        footLine: (o.stage === 'printing' || o.stage === 'ready') ? '0' : ('1px solid ' + t.line),
         priceSub: c.sides + ' sides × ' + money(c.rate) + ' + $0.25 fee',
         price: money(c.total),
         secondary: actions[0], primary: actions[1], primaryHref: actions[2],
@@ -384,6 +408,16 @@ class Component extends DCLogic {
       t, d, open,
       rootBg: open ? '#000000' : t.bg,
       mainStyle: open ? 'transform: scale(0.92) translateY(14px); border-radius: 14px; overflow: hidden' : '',
+      askCancel: !!s.askCancel && !!o && o.stage === 'placed',
+      cancelBody: o ? (o.file + ' hasn’t started printing yet, so you won’t be charged.') : '',
+      keepOrder: () => this.setState({ askCancel: false }),
+      confirmCancel: () => {
+        const id = s.detail;
+        if (P) P.setStage(id, 'cancelled', 'customer');
+        else this.setState({ localCancelled: Object.assign({}, s.localCancelled || {}, { [id]: true }) });
+        this.setState({ askCancel: false, detail: null });
+        if (typeof window !== 'undefined' && window.__p4yToast) window.__p4yToast('Order cancelled · you won’t be charged');
+      },
       readyList: ids(['ready']).map(card),
       printList: ids(['printing']).map(card),
       queueList: ids(['placed']).map(card),

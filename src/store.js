@@ -77,7 +77,7 @@ const P4Y = {
     let code;
     do { code = String(1000 + Math.floor(Math.random() * 9000)); } while (Object.values(orders).some((x) => x.code === code));
     const n = (mode === 'fresh' ? 1001 : 2084) + Object.keys(orders).filter((k) => k[0] === 'n').length;
-    orders = Object.assign({}, orders, { [id]: Object.assign({ stage: 'placed', name: 'You', paid: false, copies: 1, times: [now(), '', '', ''], num: '#P4Y-' + n, code, seq: Math.max(0, ...seqs) + 1 }, o) });
+    orders = Object.assign({}, orders, { [id]: Object.assign({ stage: 'placed', name: 'Customer', paid: false, copies: 1, times: [now(), '', '', ''], num: '#P4Y-' + n, code, seq: Math.max(0, ...seqs) + 1 }, o) });
     lastId = id;
     const o2 = orders[id];
     const pc = P4Y.count(o2);
