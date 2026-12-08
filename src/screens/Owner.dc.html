@@ -45,17 +45,83 @@ a{color:inherit}a:hover{opacity:.8}
 
     <sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; flex-direction: column; gap: 14px; animation: oIn .3s ease-out both">
+        <div>
+          <div style="font-size: 13px; color: {{ t.muted }}">{{ greet }}</div>
+          <div style="font-size: 26px; font-weight: 600; letter-spacing: -0.035em; margin-top: 2px">{{ taskTitle }}</div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ taskTiles }}" as="k" hint-placeholder-count="3">
+            <button onClick="{{ k.go }}" aria-label="{{ k.aria }}" style="text-align: left; font: inherit; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 6px; {{ k.style }}">
+              <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; opacity: .85"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{ k.dot }}"></span>{{ k.label }}</span>
+              <span style="font-size: 28px; font-weight: 600; letter-spacing: -0.03em; line-height: 1">{{ k.count }}</span>
+            </button>
+          </sc-for>
+        </div>
+
         <button onClick="{{ goAlert }}" style="text-align: left; font: inherit; color: inherit; border: 0; border-radius: 16px; background: #FBE9E6; padding: 14px 16px; display: flex; gap: 12px; align-items: center">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B5483B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17.5h.01"></path></svg>
           <span style="flex: 1"><span style="display: block; font-size: 14px; font-weight: 600; color: #8E2F24">Color ink is low (18%)</span><span style="display: block; font-size: 12px; color: #8E2F24; margin-top: 2px">About 40 color pages left · Order supplies</span></span>
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E2F24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
         </button>
 
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
-          <div style="border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 12px"><div style="font-size: 12px; color: {{ t.muted }}">Orders</div><div style="font-size: 24px; font-weight: 600; letter-spacing: -0.03em; margin-top: 4px">14</div></div>
-          <div style="border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 12px"><div style="font-size: 12px; color: {{ t.muted }}">Pages</div><div style="font-size: 24px; font-weight: 600; letter-spacing: -0.03em; margin-top: 4px">212</div></div>
-          <div style="border-radius: 16px; background: {{ t.btn }}; color: {{ t.onBtn }}; padding: 12px"><div style="font-size: 12px; opacity: .75">Earned</div><div style="font-size: 24px; font-weight: 600; letter-spacing: -0.03em; margin-top: 4px">$38.40</div></div>
+        <div style="border-radius: 18px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 14px 16px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><div style="font-size: 15px; font-weight: 600">Now printing</div><span style="font-size: 12px; color: {{ t.muted }}">{{ np.sub }}</span></div>
+          <div style="font-size: 14px; margin-top: 8px">{{ np.file }} <span style="color: {{ t.muted }}">{{ np.who }}</span></div>
+          <sc-if value="{{ np.on }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top: 10px; height: 6px; border-radius: 3px; background: {{ t.line }}; overflow: hidden"><div style="height: 6px; width: 100%; background: {{ t.btn }}; transform-origin: 0 50%; animation: oFill 2s ease-in-out infinite alternate"></div></div>
+          </sc-if>
+          <sc-if value="{{ np.hasAction }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ np.act }}" style="margin-top: 12px; width: 100%; height: 44px; border-radius: 13px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 14px; font-weight: 500">{{ np.actLabel }}</button>
+          </sc-if>
         </div>
+
+        <sc-if value="{{ hasReady }}" hint-placeholder-val="{{ true }}">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-size: 15px; font-weight: 600">Hand over · {{ readyCount }}</div><button onClick="{{ goQueueReady }}" style="font: inherit; font-size: 13px; background: none; border: 0; padding: 8px 0; color: {{ t.detail }}">See all</button></div>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px">
+              <sc-for list="{{ readyTasks }}" as="r" hint-placeholder-count="2">
+                <div style="display: flex; align-items: center; gap: 10px; border-radius: 16px; background: {{ r.bg }}; border: 1px solid {{ r.line }}; padding: 10px 10px 10px 12px">
+                  <button onClick="{{ r.open }}" aria-label="{{ r.aria }}" style="flex: 1; min-width: 0; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 0; display: flex; align-items: center; gap: 10px">
+                    <span style="width: 50px; height: 36px; border-radius: 10px; background: {{ r.soft }}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; flex-shrink: 0">{{ r.code }}</span>
+                    <span style="min-width: 0"><span style="display: block; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.name }} · {{ r.file }}</span><span style="display: block; font-size: 12px; color: {{ r.muted }}; margin-top: 2px">{{ r.meta }}</span></span>
+                  </button>
+                  <button onClick="{{ r.act }}" style="flex-shrink: 0; height: 36px; padding: 0 12px; border-radius: 11px; border: 0; background: {{ r.btn }}; color: {{ r.onBtn }}; font: inherit; font-size: 13px; font-weight: 500">Hand over</button>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ hasQueued }}" hint-placeholder-val="{{ true }}">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-size: 15px; font-weight: 600">Up next · {{ queuedCount }}</div><button onClick="{{ goQueueQueued }}" style="font: inherit; font-size: 13px; background: none; border: 0; padding: 8px 0; color: {{ t.detail }}">See all</button></div>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px">
+              <sc-for list="{{ queuedTasks }}" as="q" hint-placeholder-count="2">
+                <div style="display: flex; align-items: center; gap: 10px; border-radius: 16px; background: {{ q.bg }}; border: 1px solid {{ q.line }}; padding: 10px 10px 10px 12px">
+                  <button onClick="{{ q.open }}" aria-label="{{ q.aria }}" style="flex: 1; min-width: 0; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 0">
+                    <span style="display: block; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ q.file }}</span>
+                    <span style="display: block; font-size: 12px; color: {{ q.muted }}; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ q.name }} · {{ q.meta }}</span>
+                    <span style="display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 8px; {{ q.payStyle }}">{{ q.pay }} · {{ q.price }}</span>
+                  </button>
+                  <button onClick="{{ q.act }}" style="flex-shrink: 0; height: 36px; padding: 0 12px; border-radius: 11px; border: 1px solid {{ q.line }}; background: transparent; color: {{ q.ink }}; font: inherit; font-size: 13px; font-weight: 500">Start</button>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ allDone }}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius: 18px; border: 1px dashed {{ t.line }}; padding: 22px; text-align: center"><div style="font-size: 16px; font-weight: 600">All caught up</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 4px">New orders will show up here.</div></div>
+        </sc-if>
+
+        <button onClick="{{ goEarnings }}" style="text-align: left; font: inherit; color: inherit; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 12px 14px; display: flex; align-items: center; gap: 14px">
+          <span style="flex: 1; font-size: 12px; color: {{ t.muted }}">Today</span>
+          <span style="font-size: 14px"><b style="font-weight: 600">{{ stat.orders }}</b> orders</span>
+          <span style="font-size: 14px"><b style="font-weight: 600">{{ stat.pages }}</b> pages</span>
+          <span style="font-size: 14px; font-weight: 600">{{ stat.earned }}</span>
+          <span style="color: {{ t.muted }}; display: flex"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </button>
 
         <div style="border-radius: 18px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 14px 16px">
           <div style="display: flex; justify-content: space-between; align-items: center">
@@ -70,28 +136,6 @@ a{color:inherit}a:hover{opacity:.8}
               </div>
             </sc-for>
           </div>
-        </div>
-
-        <div style="border-radius: 18px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 14px 16px">
-          <div style="display: flex; justify-content: space-between; align-items: center"><div style="font-size: 15px; font-weight: 600">Now printing</div><span style="font-size: 12px; color: {{ t.muted }}">{{ np.sub }}</span></div>
-          <div style="font-size: 14px; margin-top: 8px">{{ np.file }} <span style="color: {{ t.muted }}">{{ np.who }}</span></div>
-          <sc-if value="{{ np.on }}" hint-placeholder-val="{{ true }}">
-            <div style="margin-top: 10px; height: 6px; border-radius: 3px; background: {{ t.line }}; overflow: hidden"><div style="height: 6px; width: 100%; background: {{ t.btn }}; transform-origin: 0 50%; animation: oFill 2s ease-in-out infinite alternate"></div></div>
-          </sc-if>
-          <sc-if value="{{ np.hasAction }}" hint-placeholder-val="{{ true }}">
-            <button onClick="{{ np.act }}" style="margin-top: 12px; width: 100%; height: 44px; border-radius: 13px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 14px; font-weight: 500">{{ np.actLabel }}</button>
-          </sc-if>
-        </div>
-
-        <div>
-          <div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-size: 15px; font-weight: 600">Waiting for pickup</div><button onClick="{{ goQueueReady }}" style="font: inherit; font-size: 13px; background: none; border: 0; padding: 8px 0; color: {{ t.detail }}">See all</button></div>
-          <sc-for list="{{ readyRows }}" as="r" hint-placeholder-count="2">
-            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid {{ r.line }}">
-              <div style="width: 52px; height: 36px; border-radius: 10px; background: {{ r.soft }}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; letter-spacing: 0.06em">{{ r.code }}</div>
-              <div style="flex: 1"><div style="font-size: 14px; font-weight: 500">{{ r.name }} · {{ r.file }}</div><div style="font-size: 12px; color: {{ r.muted }}; margin-top: 2px">{{ r.meta }}</div></div>
-              <div style="font-size: 14px; font-weight: 600">{{ r.price }}</div>
-            </div>
-          </sc-for>
         </div>
       </div>
     </sc-if>
@@ -393,6 +437,33 @@ class Component extends DCLogic {
         : nextId ? { on: false, file: 'Printer is free', who: '· ' + by('queued').length + ' waiting', sub: '', hasAction: true, actLabel: 'Start next · ' + J[nextId].file, act: () => move(nextId, 'printing', 'printing') }
         : { on: false, file: 'Nothing to print', who: '', sub: '', hasAction: false, actLabel: '', act: () => {} },
       codeHint: P ? (by('ready').length ? ('Ready codes: ' + by('ready').map((k) => J[k].code).join(', ')) : 'No orders are ready yet') : 'Try 4821 (pay at station) or 3157 (paid online)',
+      greet: (function () { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; })(),
+      taskTitle: (function () { const n = by('queued').length + by('printing').length + by('ready').length; return n === 0 ? 'Nothing to do right now' : n === 1 ? '1 order to handle' : n + ' orders to handle'; })(),
+      taskTiles: [['queued', 'To start', '#C9A35B'], ['printing', 'Printing', t.detail], ['ready', 'Hand over', '#3E9B63']].map(([id, label, dot]) => {
+        const n = by(id).length;
+        const hot = id === 'ready' && n > 0;
+        return { label, count: n, dot: hot ? '#5BC487' : dot, aria: label + ', ' + n + ' orders, open in queue',
+          style: hot ? ('background: ' + t.btn + '; color: ' + t.onBtn + '; border: 0') : ('background: ' + t.surface + '; color: ' + t.ink + '; border: 1px solid ' + t.line),
+          go: () => this.setState({ view: 'queue', tab: id, job: null }) };
+      }),
+      hasReady: by('ready').length > 0, readyCount: by('ready').length,
+      hasQueued: by('queued').length > 0, queuedCount: by('queued').length,
+      allDone: by('queued').length + by('printing').length + by('ready').length === 0,
+      goQueueQueued: () => this.setState({ view: 'queue', tab: 'queued', job: null }),
+      goEarnings: () => this.setState({ view: 'earnings', job: null }),
+      stat: (function () {
+        const done = by('done');
+        const earned = done.reduce((sum, k) => sum + parseFloat(String(J[k].price).replace('$', '')), 0);
+        return P ? { orders: 12 + done.length, pages: 196 + done.length * 8, earned: '$' + (35.30 + earned).toFixed(2) } : { orders: 14, pages: 212, earned: '$38.40' };
+      })(),
+      readyTasks: by('ready').slice(0, 3).map((k) => ({ code: J[k].code, name: J[k].name, file: J[k].file, meta: payText(J[k]) + ' · ' + J[k].price + ' · ' + J[k].when,
+        aria: 'Open ' + J[k].file, bg: t.surface, line: t.line, soft: t.soft, muted: t.muted, btn: t.btn, onBtn: t.onBtn,
+        open: () => this.setState({ view: 'queue', tab: 'ready', job: k }),
+        act: () => this.setState({ view: 'match', code: J[k].code, matched: k, err: false, job: null, paidAtDesk: undefined }) })),
+      queuedTasks: by('queued').slice(0, 3).map((k) => ({ file: J[k].file, name: J[k].name, meta: J[k].meta, price: J[k].price, pay: payText(J[k]), payStyle: payStyle(J[k]),
+        aria: 'Open ' + J[k].file, bg: t.surface, line: t.line, muted: t.muted, ink: t.ink,
+        open: () => this.setState({ view: 'queue', tab: 'queued', job: k }),
+        act: () => { if (P) { P.setStage(k, 'printing'); if (window.__p4yToast) window.__p4yToast('Printing · ' + J[k].file); } } })),
       readyRows: by('ready').map((k) => ({ code: J[k].code, name: J[k].name, file: J[k].file, meta: payText(J[k]) + ' · ' + J[k].when, price: J[k].price, line: t.line, soft: t.soft, muted: t.muted })),
       tabs: tabList.map(([id, label, ids]) => ({ label: label + ' ' + ids.length, style: s.tab === id ? ('background: ' + t.surface + '; color: ' + t.ink + '; box-shadow: 0 1px 3px rgba(0,0,0,0.14)') : ('background: transparent; color: ' + t.muted), pick: () => this.setState({ tab: id }) })),
       jobs: curTab[2].map((k) => ({ file: J[k].file, name: J[k].name, code: J[k].code, meta: J[k].meta, price: J[k].price, pay: payText(J[k]), payStyle: payStyle(J[k]), when: J[k].when, line: t.line, bg: t.surface, muted: t.muted, open: () => this.setState({ job: k }) })),
