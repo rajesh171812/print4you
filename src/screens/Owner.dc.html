@@ -28,16 +28,19 @@ a{color:inherit}a:hover{opacity:.8}
   </svg>
 
   <div style="padding: 16px 20px 10px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0">
-    <div>
-      <div style="font-size: 12px; color: {{ t.muted }}">Station</div>
-      <div style="font-size: 18px; font-weight: 600; letter-spacing: -0.02em">Home Station</div>
+    <div style="display: flex; align-items: center; gap: 10px">
+      <dc-import name="Logo" variant="tile" size="32" hint-size="32px,32px"></dc-import>
+      <div style="min-width: 0">
+        <div style="font-size: 12px; color: {{ t.muted }}">Station</div>
+        <div style="font-size: 17px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap">Home Station</div>
+      </div>
     </div>
     <div style="display: flex; gap: 8px; align-items: center">
       <a href="OwnerNotifyInbox.dc.html" aria-label="Notifications, 3 new" style="position: relative; width: 40px; height: 40px; border-radius: 20px; border: 1px solid {{ t.line }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
         <sc-if value="{{ bellDot }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: 7px; right: 8px; width: 9px; height: 9px; border-radius: 5px; background: #B5483B; border: 2px solid {{ t.bg }}"></span></sc-if>
       </a>
-      <button onClick="{{ toggleOpen }}" style="display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 17px; border: 0; font: inherit; font-size: 13px; font-weight: 600; {{ openPill }}">
+      <button onClick="{{ toggleOpen }}" style="display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 11px; white-space: nowrap; border-radius: 17px; border: 0; font: inherit; font-size: 13px; font-weight: 600; {{ openPill }}">
       <span style="position: relative; width: 8px; height: 8px"><span style="position: absolute; inset: 0; border-radius: 4px; background: {{ openDot }}; animation: oPing 1.8s ease-out infinite"></span><span style="position: absolute; inset: 0; border-radius: 4px; background: {{ openDot }}"></span></span>{{ openLabel }}</button>
     </div>
   </div>
@@ -446,7 +449,7 @@ class Component extends DCLogic {
       isToday: v === 'today', isQueue: v === 'queue', isPickup: v === 'pickup', isMatch: v === 'match', isDone: v === 'done', isAlert: v === 'alert', isEarnings: v === 'earnings', isStation: v === 'station',
       openPill: s.open ? 'background: #E3F4EA; color: #1F5C3A' : ('background: ' + t.soft + '; color: ' + t.muted),
       openDot: s.open ? '#3E9B63' : t.muted,
-      openLabel: s.open ? 'Open · accepting' : 'Paused',
+      openLabel: s.open ? 'Open' : 'Paused',
       toggleOpen: () => this.setState({ open: !s.open }),
       goAlert: go('alert'), goToday: go('today'), goPickup: () => this.setState({ view: 'pickup', code: '', err: false, matched: null }),
       goQueueReady: () => this.setState({ view: 'queue', tab: 'ready' }),

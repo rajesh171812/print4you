@@ -35,7 +35,7 @@ a{color:inherit}a:hover{opacity:.85}
       <div style="position: absolute; left: 12px; right: 12px; top: 300px; display: flex; flex-direction: column; gap: 8px">
         <sc-for list="{{ lockItems }}" as="n" hint-placeholder-count="3">
           <a href="{{ n.href }}" onClick="{{ n.open }}" style="text-decoration: none; display: flex; gap: 12px; padding: 13px 14px; border-radius: 22px; background: rgba(245,245,247,0.86); color: #111111; animation: nIn .45s ease-out both; animation-delay: {{ n.delay }}">
-            <span style="width: 38px; height: 38px; border-radius: 10px; background: #151515; color: #F6F4EF; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; flex-shrink: 0">P</span>
+            <span style="flex-shrink: 0; display: flex"><dc-import name="Logo" variant="tile" size="38" hint-size="38px,38px"></dc-import></span>
             <span style="flex: 1; min-width: 0">
               <span style="display: flex; justify-content: space-between; font-size: 13px"><span style="font-weight: 600">{{ n.title }}</span><span style="color: #6B6B70; flex-shrink: 0; padding-left: 8px">{{ n.time }}</span></span>
               <span style="display: block; font-size: 13px; line-height: 1.35; margin-top: 2px; color: #2A2A2E">{{ n.body }}</span>

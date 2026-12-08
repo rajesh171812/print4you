@@ -33,7 +33,7 @@ a{color:inherit}a:hover{opacity:.8}
       </button>
     </sc-if>
     <sc-if value="{{ noBack }}" hint-placeholder-val="{{ true }}">
-      <div style="font-size: 18px; font-weight: 600; letter-spacing: -0.03em">Print4you</div>
+      <dc-import name="Logo" variant="wordmark" size="24" theme="{{ themeKey }}" ink="{{ t.ink }}" hint-size="140px,24px"></dc-import>
     </sc-if>
     <sc-if value="{{ isEmail }}" hint-placeholder-val="{{ true }}">
       <a href="LuxHome.dc.html" style="font-size: 14px; text-decoration: none; color: {{ t.muted }}; padding: 12px 0">Skip for now</a>
@@ -226,6 +226,7 @@ class Component extends DCLogic {
       navy: { bg: '#F4F5F7', surface: '#FFFFFF', soft: '#E7EAF0', ink: '#111A2C', muted: '#5C6474', line: '#D9DDE5', btn: '#14213D', onBtn: '#F4F5F7', detail: '#14213D' }
     };
     const t = THEMES[this.props.theme] || THEMES.onyx;
+    const themeKey = this.props.theme || 'onyx';
     const st = this.state.step;
     const go = (step) => () => this.setState({ step });
     const rule = (label, ok) => ({ label, ink: ok ? t.ink : t.muted, dot: ok ? 'background: #3E9B63' : ('border: 1.5px solid ' + t.line), check: ok ? '#FFFFFF' : 'transparent' });
@@ -234,6 +235,7 @@ class Component extends DCLogic {
     const complete = !isVerify;
     const back = { password: 'signin', 'signin-error': 'signin', signup: 'password', forgot: 'signin', verify: 'signup', 'reset-code': 'forgot', 'login-code': 'password', 'new-password': 'reset-code' }[st];
     return {
+      themeKey,
       t,
       hasBack: !!back, noBack: !back && st !== 'faceid-offer',
       back: back ? go(back) : () => {},

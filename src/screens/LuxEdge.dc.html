@@ -103,7 +103,7 @@ a{color:inherit}a:hover{opacity:.8}
       </div>
       <div style="margin-top: 10px; border-radius: 20px; background: {{ t.surface }}; padding: 22px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.06); animation: eIn .4s ease-out both">
         <div style="display: flex; justify-content: space-between; align-items: flex-start">
-          <div><div style="font-size: 18px; font-weight: 600; letter-spacing: -0.02em">Print4you</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 3px">Receipt · #P4Y-2064</div></div>
+          <div><dc-import name="Logo" variant="wordmark" size="22" theme="{{ themeKey }}" ink="{{ t.ink }}" hint-size="130px,22px"></dc-import><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 6px">Receipt · #P4Y-2064</div></div>
           <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 10px; background: #E3F4EA; color: #1F5C3A">Paid</span>
         </div>
         <div style="font-size: 40px; font-weight: 600; letter-spacing: -0.04em; margin-top: 22px">$0.85</div>
@@ -132,6 +132,7 @@ class Component extends DCLogic {
       navy: { bg: '#F4F5F7', surface: '#FFFFFF', soft: '#E7EAF0', ink: '#111A2C', muted: '#5C6474', line: '#D9DDE5', btn: '#14213D', onBtn: '#F4F5F7', detail: '#14213D', accent: '#F2A988' }
     };
     const t = THEMES[this.props.theme] || THEMES.onyx;
+    const themeKey = this.props.theme || 'onyx';
     const I = {
       pin: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z M12 7a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',
       bell: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0',
@@ -178,6 +179,7 @@ class Component extends DCLogic {
     });
     const radio = (on) => on ? ('background: ' + t.btn + '; border: 0') : ('border: 1.5px solid ' + t.line);
     return {
+      themeKey,
       t, c,
       rootBg: c0.bg ? '#000000' : t.bg,
       hasBg: !!c0.bg, bgSrc: BG[c0.bg] || '',

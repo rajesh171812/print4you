@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Print4you logo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<span style="display: inline-flex; align-items: center; gap: {{ gap }}; line-height: 1; vertical-align: middle">
+  <sc-if value="{{ isTile }}" hint-placeholder-val="{{ false }}">
+    <svg width="{{ tileSize }}" height="{{ tileSize }}" viewBox="0 0 100 100" role="img" aria-label="Print4you" style="isolation: isolate; flex-shrink: 0; display: block">
+      <rect x="0.5" y="0.5" width="99" height="99" rx="23" fill="#FFFFFF" stroke="#E6E7EE"></rect>
+      <circle cx="40" cy="42" r="19" fill="#00B8F0" style="mix-blend-mode: multiply"></circle>
+      <circle cx="60" cy="42" r="19" fill="#FF2E93" style="mix-blend-mode: multiply"></circle>
+      <circle cx="50" cy="59" r="19" fill="#FFD400" style="mix-blend-mode: multiply"></circle>
+    </svg>
+  </sc-if>
+  <sc-if value="{{ showMark }}" hint-placeholder-val="{{ true }}">
+    <svg width="{{ markW }}" height="{{ markH }}" viewBox="20 22 60 57" role="img" aria-label="{{ markLabel }}" style="isolation: isolate; flex-shrink: 0; display: block">
+      <circle cx="40" cy="42" r="19.5" fill="#00B8F0" style="mix-blend-mode: {{ blend }}"></circle>
+      <circle cx="60" cy="42" r="19.5" fill="#FF2E93" style="mix-blend-mode: {{ blend }}"></circle>
+      <circle cx="50" cy="59" r="19.5" fill="#FFD400" style="mix-blend-mode: {{ blend }}"></circle>
+    </svg>
+  </sc-if>
+  <sc-if value="{{ showName }}" hint-placeholder-val="{{ true }}">
+    <span aria-hidden="true" style="font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: {{ fontSize }}; letter-spacing: -0.02em; line-height: 1; color: {{ ink }}; white-space: nowrap">Print<span style="color: {{ four }}">4</span>you</span>
+  </sc-if>
+</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["wordmark","mark","tile"],"default":"wordmark"},"size":{"editor":"number","default":28},"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"onyx"},"ink":{"editor":"color","default":"#0F1222"},"$preview":{"width":220,"height":60}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // One logo for the whole app: three ink dots (cyan, magenta, yellow) and the name in Fraunces.
+    const v = this.props.variant || 'wordmark';
+    const size = Number(this.props.size) || 28;          // height of the dots
+    const dark = (this.props.theme || 'onyx') === 'midnight';
+    const markH = Math.round(size);
+    const markW = Math.round(size * 60 / 57);
+    return {
+      isTile: v === 'tile', tileSize: size + 'px',
+      showMark: v !== 'tile', showName: v === 'wordmark',
+      markLabel: v === 'wordmark' ? 'Print4you' : 'Print4you logo',
+      markW: markW + 'px', markH: markH + 'px',
+      blend: dark ? 'screen' : 'multiply',
+      gap: Math.round(size * 0.32) + 'px',
+      fontSize: Math.round(size * 0.86) + 'px',
+      ink: this.props.ink || (dark ? '#FFFFFF' : '#0F1222'),
+      four: dark ? '#FF5FAE' : '#D6127A'
+    };
+  }
+}
+</script>
+</body>
+</html>
