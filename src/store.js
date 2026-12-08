@@ -89,7 +89,7 @@ const P4Y = {
     if (stage === 'ready') note('customer', { kind: 'ok', icon: 'check', title: 'Ready for pickup · code ' + o.code, body: o.file + ' is waiting at ' + st + ' for 48 hours.', cta: 'Show code', href: 'LuxOrderReady.dc.html', oid: id });
     if (stage === 'collected') {
       note('customer', { kind: 'info', icon: 'receipt', title: 'Receipt · ' + price, body: o.file + ', collected at ' + st + '.', href: 'LuxOrderDone.dc.html', oid: id });
-      note('station', { kind: 'info', icon: 'check', title: 'Collected · ' + price + (o.paid ? ' paid online' : ' at pickup'), body: o.name + ' picked up ' + o.file + '.', href: 'OwnerQueue.dc.html', oid: id });
+      note('station', { kind: 'info', icon: 'check', title: 'Delivered · ' + price + (o.paid ? ' paid online' : ' at pickup'), body: o.name + ' picked up ' + o.file + '.', href: 'OwnerQueue.dc.html', oid: id });
     }
     if (stage === 'cancelled') {
       if (by === 'customer') note('station', { kind: 'amber', icon: 'clock', title: 'Order cancelled by customer', body: o.name + ' cancelled ' + o.file + ' · code ' + o.code + '.', href: 'OwnerQueue.dc.html', oid: id });
