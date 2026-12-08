@@ -34,10 +34,20 @@ a{color:inherit}a:hover{opacity:.8}
 
       <div style="margin-top: 18px; display: flex; gap: 26px; border-bottom: 1px solid {{ t.line }}">
         <button onClick="{{ showOrders }}" style="font: inherit; font-size: 15px; background: none; border: 0; padding: 10px 0 12px; margin-bottom: -1px; {{ ordersTab }}">Orders</button>
-        <button onClick="{{ showDrafts }}" style="font: inherit; font-size: 15px; background: none; border: 0; padding: 10px 0 12px; margin-bottom: -1px; {{ draftsTab }}">Drafts · 2</button>
+        <button onClick="{{ showDrafts }}" style="font: inherit; font-size: 15px; background: none; border: 0; padding: 10px 0 12px; margin-bottom: -1px; {{ draftsTab }}">{{ draftsLabel }}</button>
       </div>
 
-      <sc-if value="{{ onOrders }}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{ ordersEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 40px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 20px; animation: p4yRise .4s ease-out both">
+            <div style="width: 84px; height: 84px; border-radius: 26px; background: {{ t.soft }}; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}">
+              <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h4"></path></svg>
+            </div>
+            <div style="font-size: 21px; font-weight: 600; letter-spacing: -0.025em; margin-top: 18px">No orders yet</div>
+            <div style="font-size: 14px; color: {{ t.muted }}; margin-top: 6px; line-height: 1.5">When you place a print, you’ll follow it here from queue to pickup.</div>
+            <a href="LuxCheckout.dc.html" style="margin-top: 18px; height: 50px; padding: 0 26px; border-radius: 15px; background: {{ t.btn }}; color: {{ t.onBtn }}; text-decoration: none; font-size: 15px; font-weight: 500; display: inline-flex; align-items: center">Print a document</a>
+          </div>
+      </sc-if>
+      <sc-if value="{{ ordersFull }}" hint-placeholder-val="{{ true }}">
         <div style="display: flex; flex-direction: column">
           <div style="margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap">
             <span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 13px; font-weight: 500"><span style="width: 7px; height: 7px; border-radius: 4px; background: #5BC487"></span>{{ nReady }} ready</span>
@@ -94,7 +104,17 @@ a{color:inherit}a:hover{opacity:.8}
         </div>
       </sc-if>
 
-      <sc-if value="{{ onDrafts }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ draftsEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 40px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 20px; animation: p4yRise .4s ease-out both">
+            <div style="width: 84px; height: 84px; border-radius: 26px; background: {{ t.soft }}; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}">
+              <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h4"></path></svg>
+            </div>
+            <div style="font-size: 21px; font-weight: 600; letter-spacing: -0.025em; margin-top: 18px">No drafts</div>
+            <div style="font-size: 14px; color: {{ t.muted }}; margin-top: 6px; line-height: 1.5">Tap Save draft while setting up a print to finish it later.</div>
+            <a href="LuxCheckout.dc.html" style="margin-top: 18px; height: 50px; padding: 0 26px; border-radius: 15px; background: {{ t.btn }}; color: {{ t.onBtn }}; text-decoration: none; font-size: 15px; font-weight: 500; display: inline-flex; align-items: center">Start a print</a>
+          </div>
+      </sc-if>
+      <sc-if value="{{ draftsFull }}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column">
           <div style="font-size: 13px; color: {{ t.muted }}; margin-top: 18px; line-height: 1.5">Your file and settings are kept. Nothing prints until you place the order.</div>
           <div style="padding: 16px 0; border-bottom: 1px solid {{ t.line }}; display: flex; gap: 12px; align-items: center; margin-top: 8px">
@@ -265,7 +285,8 @@ class Component extends DCLogic {
       river: { name: 'Riverside Studio', sub: '1.9 mi · Open until 9 pm' }
     };
     const P = typeof window !== 'undefined' && window.P4Y;
-    const O = P ? P.orders() : {
+    const first = !!this.props.fresh || !!(P && P.isFresh());
+    const O = P ? P.orders() : first ? {} : {
       tix: { file: 'Event tickets.pdf', stage: 'ready', st: 'river', code: '3157', num: '#P4Y-2077', total: 1, from: 1, to: 1, color: true, duplex: false, copies: 2, times: ['10:12 am', '10:13 am', '10:15 am', ''], hold: 'Held until Dec 7' },
       pass: { file: 'Boarding pass.pdf', stage: 'ready', st: 'home', code: '7740', num: '#P4Y-2079', total: 1, from: 1, to: 1, color: true, duplex: false, copies: 1, times: ['10:40 am', '10:41 am', '10:42 am', ''], hold: 'Held until Dec 7' },
       resume: { file: 'Resume_2026.pdf', stage: 'printing', st: 'home', code: '4821', num: '#P4Y-2081', total: 12, from: 1, to: 8, color: true, duplex: true, copies: 2, times: ['11:42 am', '11:43 am', '~2 min', ''], eta: '~2 min' },
@@ -370,6 +391,9 @@ class Component extends DCLogic {
       nReady: ids(['ready']).length, nPrint: ids(['printing']).length, nQueue: ids(['placed']).length,
       hasReady: ids(['ready']).length > 0, hasPrint: ids(['printing']).length > 0, hasQueue: ids(['placed']).length > 0,
       onOrders, onDrafts: !onOrders,
+      ordersEmpty: onOrders && Object.keys(O).length === 0, ordersFull: onOrders && Object.keys(O).length > 0,
+      draftsEmpty: !onOrders && first, draftsFull: !onOrders && !first,
+      draftsLabel: first ? 'Drafts' : 'Drafts · 2',
       ordersTab: onOrders ? on : off, draftsTab: onOrders ? off : on,
       showOrders: () => this.setState({ tab: 'orders' }),
       showDrafts: () => this.setState({ tab: 'drafts' }),

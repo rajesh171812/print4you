@@ -6,6 +6,7 @@ import { toast } from './toast.js';
 
 const KEY = 'p4y-orders-v2';
 const EKEY = 'p4y-events-v1';
+const MKEY = 'p4y-mode-v1';
 
 const SEED = {
   tix: { file: 'Event tickets.pdf', stage: 'ready', st: 'river', code: '3157', num: '#P4Y-2077', total: 1, from: 1, to: 1, color: true, duplex: false, copies: 2, times: ['10:12 am', '10:13 am', '10:15 am', ''], hold: 'Held until Dec 9', name: 'Sam', paid: true, seq: 1 },
@@ -29,12 +30,13 @@ function load() {
 let orders = load();
 function loadEvents() { try { const raw = localStorage.getItem(EKEY); if (raw) return JSON.parse(raw); } catch (e) {} return []; }
 let events = loadEvents();
+let mode = (function () { try { return localStorage.getItem(MKEY) || 'demo'; } catch (e) { return 'demo'; } })();
 let focusId = null;
 let lastId = null;
 const listeners = new Set();
 
 function emit() { listeners.forEach((fn) => { try { fn(); } catch (e) {} }); }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(orders)); localStorage.setItem(EKEY, JSON.stringify(events)); } catch (e) {} emit(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(orders)); localStorage.setItem(EKEY, JSON.stringify(events)); localStorage.setItem(MKEY, mode); } catch (e) {} emit(); }
 function note(side, n) {
   events = [Object.assign({ id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), side, time: now(), unread: true }, n)].concat(events).slice(0, 40);
 }
@@ -43,6 +45,7 @@ function now() { return new Date().toLocaleTimeString('en-US', { hour: 'numeric'
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
     if (e.key === EKEY) { events = loadEvents(); emit(); return; }
+    if (e.key === MKEY) { mode = e.newValue || 'demo'; emit(); return; }
     if (e.key !== KEY) return;
     const before = orders;
     orders = load();
@@ -64,7 +67,7 @@ const P4Y = {
     const id = 'n' + Date.now().toString(36);
     let code;
     do { code = String(1000 + Math.floor(Math.random() * 9000)); } while (Object.values(orders).some((x) => x.code === code));
-    const n = 2084 + Object.keys(orders).filter((k) => k[0] === 'n').length;
+    const n = (mode === 'fresh' ? 1001 : 2084) + Object.keys(orders).filter((k) => k[0] === 'n').length;
     orders = Object.assign({}, orders, { [id]: Object.assign({ stage: 'placed', name: 'You', paid: false, copies: 1, times: [now(), '', '', ''], num: '#P4Y-' + n, code, seq: Math.max(0, ...seqs) + 1 }, o) });
     lastId = id;
     const o2 = orders[id];
@@ -109,7 +112,10 @@ const P4Y = {
   unread: (side) => events.filter((e) => e.side === side && e.unread).length,
   markRead(id) { events = events.map((e) => e.id === id ? Object.assign({}, e, { unread: false }) : e); save(); },
   markAll(side) { events = events.map((e) => e.side === side ? Object.assign({}, e, { unread: false }) : e); save(); },
-  reset() { orders = clone(SEED); events = []; focusId = null; lastId = null; save(); }
+  reset() { orders = clone(SEED); events = []; focusId = null; lastId = null; mode = 'demo'; save(); },
+  // First-time accounts: no orders, drafts or notifications on either side.
+  isFresh: () => mode === 'fresh',
+  fresh() { orders = {}; events = []; focusId = null; lastId = null; mode = 'fresh'; save(); }
 };
 
 if (typeof window !== 'undefined') window.P4Y = P4Y;

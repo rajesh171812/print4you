@@ -35,7 +35,7 @@ a{color:inherit}a:hover{opacity:.8}
     <div style="display: flex; gap: 8px; align-items: center">
       <a href="OwnerNotifyInbox.dc.html" aria-label="Notifications, 3 new" style="position: relative; width: 40px; height: 40px; border-radius: 20px; border: 1px solid {{ t.line }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
-        <span style="position: absolute; top: 7px; right: 8px; width: 9px; height: 9px; border-radius: 5px; background: #B5483B; border: 2px solid {{ t.bg }}"></span>
+        <sc-if value="{{ bellDot }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: 7px; right: 8px; width: 9px; height: 9px; border-radius: 5px; background: #B5483B; border: 2px solid {{ t.bg }}"></span></sc-if>
       </a>
       <button onClick="{{ toggleOpen }}" style="display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 17px; border: 0; font: inherit; font-size: 13px; font-weight: 600; {{ openPill }}">
       <span style="position: relative; width: 8px; height: 8px"><span style="position: absolute; inset: 0; border-radius: 4px; background: {{ openDot }}; animation: oPing 1.8s ease-out infinite"></span><span style="position: absolute; inset: 0; border-radius: 4px; background: {{ openDot }}"></span></span>{{ openLabel }}</button>
@@ -125,7 +125,7 @@ a{color:inherit}a:hover{opacity:.8}
         </sc-if>
 
         <sc-if value="{{ allDone }}" hint-placeholder-val="{{ false }}">
-          <div style="border-radius: 18px; border: 1px dashed {{ t.line }}; padding: 22px; text-align: center"><div style="font-size: 16px; font-weight: 600">All caught up</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 4px">New orders will show up here.</div></div>
+          <div style="border-radius: 18px; border: 1px dashed {{ t.line }}; padding: 22px; text-align: center"><div style="font-size: 16px; font-weight: 600">{{ emptyTitle }}</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 4px; line-height: 1.45">{{ emptyBody }}</div></div>
         </sc-if>
 
         <button onClick="{{ goEarnings }}" style="text-align: left; font: inherit; color: inherit; border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 12px 14px; display: flex; align-items: center; gap: 14px">
@@ -139,7 +139,7 @@ a{color:inherit}a:hover{opacity:.8}
         <div style="border-radius: 18px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 14px 16px">
           <div style="display: flex; justify-content: space-between; align-items: center">
             <div style="font-size: 15px; font-weight: 600">Printer</div>
-            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #2F7D4F"><span style="width: 7px; height: 7px; border-radius: 4px; background: #3E9B63"></span>Online · printing</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #2F7D4F"><span style="width: 7px; height: 7px; border-radius: 4px; background: #3E9B63"></span>{{ printerState }}</span>
           </div>
           <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 10px">
             <sc-for list="{{ supplies }}" as="s" hint-placeholder-count="3">
@@ -162,6 +162,9 @@ a{color:inherit}a:hover{opacity:.8}
           </sc-for>
         </div>
         <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 10px">
+          <sc-if value="{{ jobsEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="border-radius: 16px; border: 1px dashed {{ t.line }}; padding: 24px 16px; text-align: center; font-size: 13px; color: {{ t.muted }}; line-height: 1.45">{{ jobsEmptyText }}</div>
+          </sc-if>
           <sc-for list="{{ jobs }}" as="j" hint-placeholder-count="3">
             <button onClick="{{ j.open }}" style="text-align: left; font: inherit; color: inherit; border: 1px solid {{ j.line }}; background: {{ j.bg }}; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
               <span style="display: flex; justify-content: space-between; align-items: center; width: 100%"><span style="font-size: 15px; font-weight: 600">{{ j.file }}</span><span style="font-size: 15px; font-weight: 600">{{ j.price }}</span></span>
@@ -259,8 +262,8 @@ a{color:inherit}a:hover{opacity:.8}
         <div style="font-size: 26px; font-weight: 600; letter-spacing: -0.035em">Earnings</div>
         <div style="margin-top: 14px; border-radius: 20px; background: {{ t.btn }}; color: {{ t.onBtn }}; padding: 18px">
           <div style="font-size: 13px; opacity: .75">This week · Dec 1–7</div>
-          <div style="font-size: 38px; font-weight: 600; letter-spacing: -0.04em; margin-top: 4px">$214.60</div>
-          <div style="font-size: 13px; opacity: .75; margin-top: 2px">96 orders · 1,384 pages</div>
+          <div style="font-size: 38px; font-weight: 600; letter-spacing: -0.04em; margin-top: 4px">{{ earn.total }}</div>
+          <div style="font-size: 13px; opacity: .75; margin-top: 2px">{{ earn.sub }}</div>
           <div style="margin-top: 16px; height: 90px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end">
             <sc-for list="{{ bars }}" as="b" hint-placeholder-count="7">
               <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end">
@@ -271,12 +274,12 @@ a{color:inherit}a:hover{opacity:.8}
           </div>
         </div>
         <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
-          <div style="border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 12px"><div style="font-size: 12px; color: {{ t.muted }}">Paid online</div><div style="font-size: 20px; font-weight: 600; margin-top: 4px">$128.35</div></div>
-          <div style="border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 12px"><div style="font-size: 12px; color: {{ t.muted }}">Cash and card at station</div><div style="font-size: 20px; font-weight: 600; margin-top: 4px">$86.25</div></div>
+          <div style="border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 12px"><div style="font-size: 12px; color: {{ t.muted }}">Paid online</div><div style="font-size: 20px; font-weight: 600; margin-top: 4px">{{ earn.online }}</div></div>
+          <div style="border-radius: 16px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 12px"><div style="font-size: 12px; color: {{ t.muted }}">Cash and card at station</div><div style="font-size: 20px; font-weight: 600; margin-top: 4px">{{ earn.cash }}</div></div>
         </div>
         <div style="margin-top: 14px; border-radius: 16px; background: {{ t.soft }}; padding: 14px; display: flex; justify-content: space-between; align-items: center">
           <div><div style="font-size: 14px; font-weight: 600">Next payout · Mon, Dec 8</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 2px">Online payments, minus processing fees</div></div>
-          <div style="font-size: 18px; font-weight: 600">$124.62</div>
+          <div style="font-size: 18px; font-weight: 600">{{ earn.payout }}</div>
         </div>
         <div style="margin-top: 16px; font-size: 15px; font-weight: 600">Recent</div>
         <sc-for list="{{ txns }}" as="x" hint-placeholder-count="3">
@@ -386,6 +389,8 @@ class Component extends DCLogic {
       tax: { file: 'Tax form.pdf', name: 'Chris', code: '2290', meta: '6 pages · B&W · 2-sided', price: '$0.85', paid: true, status: 'done', when: 'Delivered 4:10 pm', pages: [1, 2, 3], color: false }
     };
     const P = typeof window !== 'undefined' && window.P4Y;
+    const first = !!this.props.fresh || !!(P && P.isFresh());
+    if (first && !P) Object.keys(J).forEach((k) => { delete J[k]; });
     if (P) {
       const O = P.orders();
       const line = Object.keys(O).filter((k) => O[k].stage === 'placed').sort((a, b) => (O[a].seq || 0) - (O[b].seq || 0));
@@ -423,7 +428,7 @@ class Component extends DCLogic {
       const hit = Object.keys(J).find((k) => J[k].code === code && J[k].status === 'ready') || (!P && code === '4821' ? 'resume' : null);
       if (hit) this.setState({ code, matched: hit, view: 'match' }); else this.setState({ code, err: true });
     };
-    const anyJob = J[Object.keys(J)[0]];
+    const anyJob = J[Object.keys(J)[0]] || { file: '', name: '', code: '', meta: '', price: '$0.00', paid: true, status: 'done', when: '', pages: [], color: false };
     const m = (s.matched && J[s.matched]) || J.resume || anyJob;
     const jd = (s.job && J[s.job]) || J.tix || anyJob;
     const navItems = [
@@ -449,12 +454,14 @@ class Component extends DCLogic {
       np: nowId ? { on: true, head: 'Now printing', file: J[nowId].file, who: '· ' + J[nowId].name + ' · #' + J[nowId].code, sub: J[nowId].meta, steps: [['Queued', 1], ['Printing', 2], ['Ready for pickup', 3], ['Delivered', 4]].map(([label, i]) => ({ label, track: t.line, fill: t.btn, w: i === 1 ? '100%' : i === 2 ? '50%' : '0%', anim: i === 2 ? 'animation: oGrow 2.4s ease-in-out infinite alternate' : '', text: i === 2 ? ('color: ' + t.ink + '; font-weight: 600') : i === 1 ? ('color: ' + t.ink) : ('color: ' + t.muted) })), hasAction: false, actLabel: '', act: () => {}, view: () => this.setState({ view: 'queue', tab: 'printing', job: nowId }) }
         : nextId ? { on: false, head: 'Printer is free', file: by('queued').length + ' waiting', who: '', sub: '', steps: [], hasAction: true, actLabel: 'Start next · ' + J[nextId].file, act: () => move(nextId, 'printing', 'printing'), view: () => {} }
         : { on: false, head: 'Printer is free', file: 'Nothing to print', who: '', sub: '', steps: [], hasAction: false, actLabel: '', act: () => {}, view: () => {} },
-      showInk: !s.inkDismissed,
+      showInk: !s.inkDismissed && !first,
+      printerState: nowId ? 'Online · printing' : 'Online · idle',
+      bellDot: !first || (P && P.unread('station') > 0),
       dismissInk: () => this.setState({ inkDismissed: true }),
       goStation: () => this.setState({ view: 'station', job: null }),
       codeHint: P ? (by('ready').length ? ('Ready codes: ' + by('ready').map((k) => J[k].code).join(', ')) : 'No orders are ready yet') : 'Try 4821 (pay at station) or 3157 (paid online)',
       greet: (function () { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; })(),
-      taskTitle: (function () { const n = by('queued').length + by('printing').length + by('ready').length; return n === 0 ? 'Nothing to do right now' : n === 1 ? '1 order to handle' : n + ' orders to handle'; })(),
+      taskTitle: (function () { const n = by('queued').length + by('printing').length + by('ready').length; return n === 0 ? (first ? 'You’re all set up' : 'Nothing to do right now') : n === 1 ? '1 order to handle' : n + ' orders to handle'; })(),
       taskTiles: [['queued', 'Queued', '#C9A35B'], ['printing', 'Printing', t.detail], ['ready', 'Ready for pickup', '#3E9B63']].map(([id, label, dot]) => {
         const n = by(id).length;
         const hot = id === 'ready' && n > 0;
@@ -464,12 +471,15 @@ class Component extends DCLogic {
       }),
       hasReady: by('ready').length > 0, readyCount: by('ready').length,
       hasQueued: by('queued').length > 0, queuedCount: by('queued').length,
+      emptyTitle: first ? 'Waiting for your first order' : 'All caught up',
+      emptyBody: first ? 'Customers nearby can now send prints to Home Station. New orders show up here and on your lock screen.' : 'New orders will show up here.',
       allDone: by('queued').length + by('printing').length + by('ready').length === 0,
       goQueueQueued: () => this.setState({ view: 'queue', tab: 'queued', job: null }),
       goEarnings: () => this.setState({ view: 'earnings', job: null }),
       stat: (function () {
         const done = by('done');
         const earned = done.reduce((sum, k) => sum + parseFloat(String(J[k].price).replace('$', '')), 0);
+        if (first) return { orders: done.length, pages: done.length * 8, earned: '$' + earned.toFixed(2) };
         return P ? { orders: 12 + done.length, pages: 196 + done.length * 8, earned: '$' + (35.30 + earned).toFixed(2) } : { orders: 14, pages: 212, earned: '$38.40' };
       })(),
       readyTasks: by('ready').slice(0, 3).map((k) => ({ code: J[k].code, name: J[k].name, file: J[k].file, meta: payText(J[k]) + ' · ' + J[k].price + ' · ' + J[k].when,
@@ -482,6 +492,9 @@ class Component extends DCLogic {
         act: () => { if (P) { P.setStage(k, 'printing'); if (window.__p4yToast) window.__p4yToast('Printing · ' + J[k].file); } } })),
       readyRows: by('ready').map((k) => ({ code: J[k].code, name: J[k].name, file: J[k].file, meta: payText(J[k]) + ' · ' + J[k].when, price: J[k].price, line: t.line, soft: t.soft, muted: t.muted })),
       tabs: tabList.map(([id, label, ids]) => ({ label: label + ' ' + ids.length, name: label, count: ids.length, style: s.tab === id ? ('background: ' + t.surface + '; color: ' + t.ink + '; box-shadow: 0 1px 3px rgba(0,0,0,0.14)') : ('background: transparent; color: ' + t.muted), pick: () => this.setState({ tab: id }) })),
+      jobsEmpty: curTab[2].length === 0,
+      jobsEmptyText: ({ queued: first ? 'No orders yet. New orders land here first.' : 'Nothing waiting. New orders land here first.', printing: 'Nothing printing right now.', ready: 'No prints waiting for pickup.', done: first ? 'Delivered orders will be listed here.' : 'Nothing delivered yet today.' })[s.tab] || '',
+      earn: first ? { total: '$0.00', sub: 'No orders yet', online: '$0.00', cash: '$0.00', payout: '$0.00' } : { total: '$214.60', sub: '96 orders · 1,384 pages', online: '$128.35', cash: '$86.25', payout: '$124.62' },
       jobs: curTab[2].map((k) => ({ file: J[k].file, name: J[k].name, code: J[k].code, meta: J[k].meta, price: J[k].price, pay: payText(J[k]), payStyle: payStyle(J[k]), when: J[k].when, line: t.line, bg: t.surface, muted: t.muted, open: () => this.setState({ job: k }) })),
       jobOpen: !!s.job,
       closeJob: () => this.setState({ job: null }),
@@ -506,8 +519,8 @@ class Component extends DCLogic {
       markCollected: () => { const due = !m.paid; if (P && s.matched) P.setStage(s.matched, 'collected'); this.setState({ view: 'done', paidAtDesk: due }); },
       doneSub: (s.paidAtDesk === undefined ? m.paid : !s.paidAtDesk) ? (m.name + ' · already paid online') : (m.price + ' ' + s.payBy + ' recorded · ' + m.name),
       fixSteps: ['Open the front cover and pull out tray 2.', 'Gently remove the stuck sheet, pulling straight out.', 'Close the cover. The printer restarts page 5 by itself.'].map((text, i) => ({ n: i + 1, text, line: t.line, soft: t.soft })),
-      bars: [['M', 22], ['T', 31], ['W', 26], ['T', 44], ['F', 52], ['S', 24], ['S', 15]].map(([d, val], i) => ({ d, h: Math.round(val / 52 * 72) + 'px', color: i === 4 ? t.onBtn : 'rgba(255,255,255,0.32)', delay: (i * 0.05).toFixed(2) + 's' })),
-      txns: [['Maya · Resume_2026.pdf', 'Cash at station · 11:58 am', '+$6.65'], ['Sam · Event tickets.pdf', 'Paid online · 10:15 am', '+$1.05'], ['Chris · Tax form.pdf', 'Paid online · Dec 2', '+$0.85']].map(([name, meta, amt]) => ({ name, meta, amt, line: t.line, muted: t.muted })),
+      bars: (first ? [['M', 0], ['T', 0], ['W', 0], ['T', 0], ['F', 0], ['S', 0], ['S', 0]] : [['M', 22], ['T', 31], ['W', 26], ['T', 44], ['F', 52], ['S', 24], ['S', 15]]).map(([d, val], i) => ({ d, h: Math.max(4, Math.round(val / 52 * 72)) + 'px', color: i === 4 ? t.onBtn : 'rgba(255,255,255,0.32)', delay: (i * 0.05).toFixed(2) + 's' })),
+      txns: first ? [] : [['Maya · Resume_2026.pdf', 'Cash at station · 11:58 am', '+$6.65'], ['Sam · Event tickets.pdf', 'Paid online · 10:15 am', '+$1.05'], ['Chris · Tax form.pdf', 'Paid online · Dec 2', '+$0.85']].map(([name, meta, amt]) => ({ name, meta, amt, line: t.line, muted: t.muted })),
       caps: capList.map(([id, label, sub]) => ({ label, sub, on: s.caps[id], line: t.line, muted: t.muted, sw: 'background: ' + (s.caps[id] ? t.btn : t.line) + '; justify-content: ' + (s.caps[id] ? 'flex-end' : 'flex-start'), flip: () => this.setState({ caps: Object.assign({}, s.caps, { [id]: !s.caps[id] }) }) })),
       nav: navItems.map(([id, text, icon]) => {
         const on = activeNav === id;

@@ -163,9 +163,10 @@ class Component extends DCLogic {
         { id: 'payout', kind: 'ok', icon: I.bank, title: 'Payout sent · $176.20', body: 'To your bank account ending 0921.', time: 'Dec 1', cta: '', href: 'OwnerEarnings.dc.html', unread: false }
       ]
     };
-    const data = side === 'station' ? S : C;
-    const read = this.state.read;
     const P = typeof window !== 'undefined' && window.P4Y;
+    const first = !!this.props.fresh || !!(P && P.isFresh());
+    const data = first ? { today: [], earlier: [] } : side === 'station' ? S : C;
+    const read = this.state.read;
     // Live updates from orders placed and moved in this prototype go on top.
     const live = P && view !== 'empty' ? P.events(side).map((e) => ({ id: e.id, live: true, oid: e.oid, kind: e.kind, icon: I[e.icon] || I.check, title: e.title, body: e.body, time: e.time, cta: e.cta || '', href: e.href, unread: e.unread })) : [];
     const today = live.concat(data.today);
@@ -184,9 +185,9 @@ class Component extends DCLogic {
     const all = today.concat(data.earlier);
     const unreadCount = all.filter((n) => n.unread && (n.live || (!read[n.id] && !read.__all))).length;
     const lockSrc = side === 'station'
-      ? live.slice(0, 2).concat([S.today[0], S.today[1], S.today[3], S.earlier[0]]).slice(0, 4)
-      : live.slice(0, 2).concat([C.today[0], C.today[1], C.today[2]]).slice(0, 4);
-    const empty = view === 'empty';
+      ? live.slice(0, 2).concat(first ? [] : [S.today[0], S.today[1], S.today[3], S.earlier[0]]).slice(0, 4)
+      : live.slice(0, 2).concat(first ? [] : [C.today[0], C.today[1], C.today[2]]).slice(0, 4);
+    const empty = view === 'empty' || (view === 'inbox' && all.length === 0);
     return {
       t, themeKey,
       rootBg: view === 'lock' ? '#1B1F27' : t.bg,
@@ -211,7 +212,7 @@ class Component extends DCLogic {
       hasUnread: !empty && unreadCount > 0, unreadCount,
       markAll: () => { if (P) P.markAll(side); this.setState({ read: { __all: true } }); },
       emptyBody: side === 'station' ? 'New orders, printer alerts and payouts will show up here.' : 'Order updates, pickup codes and receipts will show up here.',
-      groups: [['Today', today], ['Earlier', data.earlier]].map(([label, items]) => ({ label, muted: t.muted, items: items.map(mk) }))
+      groups: [['Today', today], ['Earlier', data.earlier]].filter((g) => g[1].length > 0).map(([label, items]) => ({ label, muted: t.muted, items: items.map(mk) }))
     };
   }
 }

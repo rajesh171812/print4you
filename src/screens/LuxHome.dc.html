@@ -13,6 +13,7 @@
 body{margin:0}
 a{color:inherit}a:hover{opacity:.8}
 .p4y-strip{scrollbar-width:none}.p4y-strip::-webkit-scrollbar{display:none}
+@keyframes p4yRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 </style>
 </helmet>
 <div style="width: 390px; height: 844px; box-sizing: border-box; background: {{ t.bg }}; color: {{ t.ink }}; font-family: Geist, Inter, system-ui, sans-serif; display: flex; flex-direction: column">
@@ -22,7 +23,7 @@ a{color:inherit}a:hover{opacity:.8}
 <div style="display: flex; gap: 8px">
       <a href="Notify.dc.html" aria-label="Notifications, 3 new" style="position: relative; width: 44px; height: 44px; border-radius: 22px; border: 1px solid {{ t.line }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}">
         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
-        <span style="position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 5px; background: #B5483B; border: 2px solid {{ t.bg }}"></span>
+        <sc-if value="{{ bellDot }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 5px; background: #B5483B; border: 2px solid {{ t.bg }}"></span></sc-if>
       </a>
             <a href="LuxSettings.dc.html" aria-label="Settings" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid {{ t.line }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}">
         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
@@ -30,7 +31,7 @@ a{color:inherit}a:hover{opacity:.8}
       </div>
     </div>
 
-    <h1 style="margin: 24px 0 0; font-family: Geist, Inter, sans-serif; font-weight: 600; font-size: 34px; line-height: 1.05; letter-spacing: -0.04em">Print anything.<br>Collect nearby.</h1>
+    <h1 style="margin: 24px 0 0; font-family: Geist, Inter, sans-serif; font-weight: 600; font-size: 34px; line-height: 1.05; letter-spacing: -0.04em">{{ heroA }}<br>{{ heroB }}</h1>
 
     <a href="LuxSourceSheet.dc.html" style="margin-top: 20px; text-decoration: none; background: {{ act.bg }}; color: {{ act.ink }}; border-radius: 22px; padding: 16px 16px 16px 18px; display: flex; align-items: center; gap: 14px; box-shadow: 0 10px 24px {{ act.shadow }}">
       <div style="flex: 1">
@@ -44,9 +45,25 @@ a{color:inherit}a:hover{opacity:.8}
 
     <a href="LuxStationSheet.dc.html" style="margin-top: 10px; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid {{ t.line }}; border-radius: 16px">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
-      <div style="flex: 1; font-size: 14px"><span style="color: {{ t.muted }}">Default · </span>Home Station · Color · 2-sided</div>
+      <div style="flex: 1; font-size: 14px"><span style="color: {{ t.muted }}">{{ defLabel }}</span>{{ defText }}</div>
     </a>
 
+    <sc-if value="{{ isFirst }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top: 26px">
+        <div style="font-size: 17px; font-weight: 600; letter-spacing: -0.02em">How it works</div>
+        <div style="font-size: 13px; color: {{ t.muted }}; margin-top: 3px">Your first print takes about a minute.</div>
+        <div style="margin-top: 14px; display: flex; flex-direction: column">
+          <sc-for list="{{ howSteps }}" as="h" hint-placeholder-count="3">
+            <div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid {{ h.line }}; animation: p4yRise .4s ease-out both; animation-delay: {{ h.delay }}">
+              <span style="width: 30px; height: 30px; border-radius: 15px; background: {{ h.soft }}; color: {{ h.ink }}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0">{{ h.n }}</span>
+              <span style="flex: 1"><span style="display: block; font-size: 15px; font-weight: 500">{{ h.title }}</span><span style="display: block; font-size: 13px; color: {{ h.muted }}; margin-top: 2px; line-height: 1.4">{{ h.body }}</span></span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="margin-top: 14px; border-radius: 16px; border: 1px dashed {{ t.line }}; padding: 14px 16px; font-size: 13px; color: {{ t.muted }}; line-height: 1.45">Your orders and pickup codes will show up here once you place one.</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ notFirst }}" hint-placeholder-val="{{ true }}">
     <div style="margin-top: 24px; display: flex; justify-content: space-between; align-items: flex-end">
       <div>
         <div style="font-size: 17px; font-weight: 600; letter-spacing: -0.02em">Active orders</div>
@@ -70,6 +87,7 @@ a{color:inherit}a:hover{opacity:.8}
       </sc-for>
     </div>
 
+    <sc-if value="{{ showRecent }}" hint-placeholder-val="{{ true }}">
     <div style="margin-top: 14px; font-size: 13px; color: {{ t.muted }}">Recent</div>
     <div style="margin-top: 4px">
       <div style="display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid {{ t.line }}">
@@ -81,6 +99,8 @@ a{color:inherit}a:hover{opacity:.8}
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
       </a>
     </div>
+    </sc-if>
+    </sc-if>
   </div>
 
   <nav aria-label="Main" style="height: 78px; border-top: 1px solid {{ t.line }}; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 10px; box-sizing: border-box">
@@ -106,6 +126,7 @@ class Component extends DCLogic {
     const t = THEMES[this.props.theme] || THEMES.onyx;
     const cur = this.state.cur;
     const P = typeof window !== 'undefined' && window.P4Y;
+    const first = !!this.props.fresh || !!(P && P.isFresh());
     const rank = { ready: 0, printing: 1, placed: 2 };
     let active;
     if (P) {
@@ -113,6 +134,8 @@ class Component extends DCLogic {
       active = Object.keys(O).filter((id) => rank[O[id].stage] !== undefined)
         .sort((a, b) => rank[O[a].stage] - rank[O[b].stage] || (O[b].seq || 0) - (O[a].seq || 0))
         .map((id) => { const o = O[id]; return { id, stage: o.stage, file: o.file, station: P.station(o), code: o.code, price: P.money(P.price(o)), eta: o.eta || '' }; });
+    } else if (first) {
+      active = [];
     } else {
       active = [
         { id: 'tix', stage: 'ready', file: 'Event tickets.pdf', station: 'Riverside Studio', code: '3157', price: '$1.05', eta: '' },
@@ -135,6 +158,13 @@ class Component extends DCLogic {
         sage: { bg: '#C9DBBE', ink: '#16211B', sub: '#3F5146', btn: '#2E4A3D', btnInk: '#F2F3EE', shadow: 'rgba(46,74,61,0.18)' },
         navy: { bg: '#F2A988', ink: '#1A1210', sub: '#5A3427', btn: '#14213D', btnInk: '#F4F5F7', shadow: 'rgba(200,100,60,0.22)' }
       })[this.props.theme || 'onyx'],
+      showRecent: !first,
+      bellDot: !first || !!(P && P.unread('customer') > 0),
+      isFirst: first && active.length === 0, notFirst: !(first && active.length === 0),
+      heroA: first && active.length === 0 ? 'Welcome to Print4you.' : 'Print anything.',
+      heroB: first && active.length === 0 ? 'Let’s print your first.' : 'Collect nearby.',
+      defLabel: first ? 'Nearest · ' : 'Default · ', defText: first ? 'Home Station · 0.2 mi' : 'Home Station · Color · 2-sided',
+      howSteps: [['Add a document', 'PDF, Word file or photo. Pick pages, color and copies.'], ['Choose a station', 'We show printers near you and how busy they are.'], ['Collect with your code', 'Show a 4-digit code at the station and pay there.']].map(([title, body], i) => ({ n: i + 1, title, body, line: t.line, muted: t.muted, soft: t.btn, ink: t.onBtn, delay: (0.1 + i * 0.1).toFixed(2) + 's' })),
       active, hasActive: active.length > 0, noActive: active.length === 0,
       summary: summary.length ? summary.join(' · ') : 'Nothing printing right now',
       summaryDot: nReady ? '#3E9B63' : t.muted,

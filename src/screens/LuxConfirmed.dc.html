@@ -34,7 +34,7 @@ a{color:inherit}a:hover{opacity:.8}
     </style>
   </svg>
   <div style="display: flex; justify-content: space-between; align-items: center">
-    <div style="font-size: 13px; color: {{ t.muted }}">Order #P4Y-2081</div>
+    <div style="font-size: 13px; color: {{ t.muted }}">Order {{ num }}</div>
     <a href="LuxHome.dc.html" aria-label="Close" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-right: -12px">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
     </a>
@@ -317,7 +317,7 @@ class Component extends DCLogic {
     const labels = ['Placed', 'Printing', 'Ready', 'Collected'];
     return {
       t, il, ready, queued, collected, printing: !ready && !queued && !collected,
-      code: o ? o.code : '4821', stName, stSub: o ? (o.stSub || '0.2 mi · Open until 10 pm') : '0.2 mi · Open until 10 pm',
+      num: o ? o.num : '#P4Y-2081', code: o ? o.code : '4821', stName, stSub: o ? (o.stSub || '0.2 mi · Open until 10 pm') : '0.2 mi · Open until 10 pm',
       price: o ? P.money(P.price(o)) : '$6.65',
       title: collected ? 'Collected. Enjoy!' : ready ? 'Ready for pickup.' : queued ? 'You’re in the queue.' : 'It’s printing.',
       sub: collected ? ((o ? o.file : 'Resume_2026.pdf') + ' was picked up at ' + stName + '. Your receipt is in Notifications.') : ready ? ('Packed and waiting at ' + stName + '. Show your code to collect.') : queued ? ((o ? o.file : 'Resume_2026.pdf') + ' is in the queue at ' + stName + '. We’ll let you know when it starts printing.') : ((o ? o.file : 'Resume_2026.pdf') + ' is printing at ' + stName + '. About 2 minutes left.'),
