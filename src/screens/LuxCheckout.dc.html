@@ -45,7 +45,7 @@ a{color:inherit}a:hover{opacity:.8}
     <sc-if value="{{ uploading }}" hint-placeholder-val="{{ false }}">
       <div style="margin: 8px 16px 0; height: 392px; border-radius: 24px; background: {{ t.soft }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 0 40px">
         <div style="width: 58px; height: 72px; border-radius: 6px; background: #FFFFFF; box-shadow: 0 6px 18px rgba(0,0,0,0.08); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; box-sizing: border-box; font-size: 11px; font-weight: 600; color: #B42318">PDF</div>
-        <div style="font-size: 17px; font-weight: 600; letter-spacing: -0.02em; margin-top: 8px">Resume_2026.pdf</div>
+        <div style="font-size: 17px; font-weight: 600; letter-spacing: -0.02em; margin-top: 8px">{{ docName }}</div>
         <div style="width: 100%; height: 4px; border-radius: 2px; background: {{ t.line }}; overflow: hidden; margin-top: 6px">
           <div style="height: 4px; border-radius: 2px; background: {{ t.btn }}; width: {{ progressPct }}; transition: width .15s linear"></div>
         </div>
@@ -58,7 +58,7 @@ a{color:inherit}a:hover{opacity:.8}
       <div style="margin-top: 6px; background: {{ t.soft }}; padding: 10px 0 4px">
         <div style="display: flex; align-items: center; gap: 10px; padding: 0 16px 10px 24px">
           <div style="width: 28px; height: 34px; border-radius: 4px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.10); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; box-sizing: border-box; font-size: 7px; font-weight: 600; color: #B42318; flex-shrink: 0">PDF</div>
-          <div style="flex: 1; min-width: 0"><div style="font-size: 14px; font-weight: 500">Resume_2026.pdf</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 1px">12 pages · 1.4 MB</div></div>
+          <div style="flex: 1; min-width: 0"><div style="font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ docName }}</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 1px">{{ docMeta }}</div></div>
           <button onClick="{{ openSource }}" style="font: inherit; font-size: 14px; background: none; border: 0; padding: 12px 8px; color: {{ t.detail }}">Replace</button>
           <button aria-label="Remove document" onClick="{{ removeDoc }}" style="width: 40px; height: 40px; border-radius: 20px; border: 0; background: {{ t.surface }}; display: flex; align-items: center; justify-content: center; color: {{ t.ink }}">
             <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
@@ -106,6 +106,12 @@ a{color:inherit}a:hover{opacity:.8}
 
     </div>
     <div style="flex-shrink: 0; padding: 12px 24px 28px; border-top: 1px solid {{ footLine }}; display: flex; flex-direction: column; gap: 12px">
+      <sc-if value="{{ hasNotice }}" hint-placeholder-val="{{ false }}">
+        <div role="{{ noticeRole }}" style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: {{ noticeBg }}; color: {{ noticeInk }}">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.5"></path></svg>
+          <div style="min-width: 0"><div style="font-size: 14px; font-weight: 600; line-height: 1.3">{{ noticeTitle }}</div><div style="font-size: 13px; line-height: 1.45; margin-top: 2px; opacity: .85">{{ noticeBody }}</div></div>
+        </div>
+      </sc-if>
       <div style="display: flex; justify-content: space-between; align-items: flex-end">
         <div><div style="font-size: 13px; color: {{ t.muted }}">Total</div><div style="font-size: 12px; color: {{ t.muted }}; margin-top: 3px">{{ priceSub }}</div></div>
         <div style="font-size: 30px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums">{{ totalStr }}</div>
@@ -235,6 +241,12 @@ a{color:inherit}a:hover{opacity:.8}
           <button role="switch" aria-checked="{{ rememberSettings }}" aria-label="Use these settings next time" onClick="{{ toggleSettings }}" style="width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; display: flex; box-sizing: border-box; flex-shrink: 0; {{ settingsSwitch }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
         </div>
       </div>
+      <sc-if value="{{ hasSheetNotice }}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="margin: 0 24px 12px; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #FBEDEA; color: #8E3427">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.5"></path></svg>
+          <div style="min-width: 0"><div style="font-size: 14px; font-weight: 600; line-height: 1.3">{{ noticeTitle }}</div><div style="font-size: 13px; line-height: 1.45; margin-top: 2px; opacity: .85">{{ noticeBody }}</div></div>
+        </div>
+      </sc-if>
       <div style="padding: 12px 24px 28px; border-top: 1px solid {{ t.line }}; display: flex; justify-content: space-between; align-items: center">
         <div style="font-size: 13px; color: {{ t.muted }}">{{ priceSub }}</div>
         <div style="font-size: 26px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums">{{ totalStr }}</div>
@@ -297,7 +309,7 @@ class Component extends DCLogic {
     const sel = [];
     for (let i = 1; i <= 12; i++) sel.push(pm === 'all' ? true : pm === 'custom' ? picked.indexOf(i) >= 0 : i <= 8);
     this.state = { sheet: props.sheet || 'none', hasDoc: !!props.hasDoc, uploading: !!props.uploading, progress: props.uploading ? 64 : 0, station: 0, rememberStation: true, rememberSettings: true,
-      mode: pm, from: 1, to: 8, sel, color: true, duplex: true, copies: 2, cur: 0, curS: 0 };
+      mode: pm, from: 1, to: 8, sel, color: true, duplex: true, copies: 2, cur: 0, curS: 0, total: 12, fileName: '', fileSize: 1.4 * 1024 * 1024 };
     this.entrySheet = props.sheet && props.sheet !== 'none' ? props.sheet : null;
     this.setMainStrip = (el) => { this.mainEl = el; };
     this.setSheetStrip = (el) => { this.sheetEl = el; };
@@ -309,6 +321,8 @@ class Component extends DCLogic {
   }
   componentWillUnmount() { if (super.componentWillUnmount) super.componentWillUnmount(); clearInterval(this.timer); }
   startUpload() {
+    const P = typeof window !== 'undefined' && window.P4Y;
+    if (P && P.remote) { this.pickFile(P); return; }
     clearInterval(this.timer);
     this.setState({ sheet: 'none', uploading: true, hasDoc: false, progress: 0, cur: 0, curS: 0 });
     this.timer = setInterval(() => {
@@ -317,9 +331,37 @@ class Component extends DCLogic {
       else this.setState({ progress: p });
     }, 110);
   }
-  rangeSel(from, to) {
+  // Real app: choose a file from the device, count its pages, keep it until the order is placed.
+  pickFile(P) {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'application/pdf,.pdf,image/png,image/jpeg,image/webp';
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const toast = (m) => window.__p4yToast && window.__p4yToast(m);
+      if (f.size > (P.maxBytes || 20 * 1024 * 1024)) { toast('That file is over 20 MB. Try a smaller copy.'); return; }
+      if (!/^(application\/pdf|image\/(png|jpeg|webp))$/.test(f.type)) { toast('Please choose a PDF or a photo. Save Word files as PDF first.'); return; }
+      clearInterval(this.timer);
+      this.setState({ sheet: 'none', uploading: true, hasDoc: false, progress: 0, cur: 0, curS: 0, fileName: f.name, fileSize: f.size });
+      this.timer = setInterval(() => { if (this.state.progress < 80) this.setState({ progress: this.state.progress + 10 }); }, 90);
+      const count = window.__p4yCountPages ? window.__p4yCountPages(f) : Promise.resolve(1);
+      count.then((n) => n || 1, () => 0).then((n) => {
+        clearInterval(this.timer);
+        if (!n) { this.setState({ uploading: false, progress: 0 }); toast('That PDF could not be opened. Is it password-protected?'); return; }
+        P.setFile(f);
+        const total = Math.min(n, 2000);
+        const maxP = P.limits ? P.limits().pages : total;
+        const upTo = Math.min(total, maxP);
+        this.setState({ progress: 100, uploading: false, hasDoc: true, total, from: 1, to: upTo, mode: upTo === total ? 'all' : 'range', copies: 1, sel: this.rangeSel(1, upTo, total) });
+      });
+    };
+    inp.click();
+  }
+  rangeSel(from, to, total) {
     const sel = [];
-    for (let i = 1; i <= 12; i++) sel.push(i >= from && i <= to);
+    const n = total || this.state.total;
+    for (let i = 1; i <= n; i++) sel.push(i >= from && i <= to);
     return sel;
   }
   renderVals() {
@@ -331,12 +373,12 @@ class Component extends DCLogic {
     };
     const t = THEMES[this.props.theme] || THEMES.navy;
     const s = this.state;
-    const total = 12;
+    const total = s.total;
     const count = s.sel.filter(Boolean).length;
     const idx = []; s.sel.forEach((v, i) => { if (v) idx.push(i + 1); });
     const contiguous = count > 0 && idx[idx.length - 1] - idx[0] + 1 === count;
     let pagesText = 'No pages selected';
-    if (count === total) pagesText = 'All 12 pages';
+    if (count === total) pagesText = total === 1 ? '1 page' : 'All ' + total + ' pages';
     else if (count === 1) pagesText = 'Page ' + idx[0];
     else if (contiguous) pagesText = 'Pages ' + idx[0] + '–' + idx[idx.length - 1];
     else if (count > 0) pagesText = count + ' pages selected';
@@ -352,7 +394,8 @@ class Component extends DCLogic {
       checkInk: on ? t.onBtn : 'transparent',
       toggle: () => { const sel = s.sel.slice(); sel[i] = !sel[i]; this.setState({ sel, mode: 'custom' }); }
     }));
-    const STATIONS = [
+    const P0 = typeof window !== 'undefined' && window.P4Y;
+    const STATIONS = P0 && P0.stations ? P0.stations() : [
       { name: 'Home Station', dist: '0.2 mi', hours: 'Open until 10 pm', meta: 'Color · Double-sided · 1 in queue' },
       { name: 'Oak Avenue', dist: '0.8 mi', hours: 'Open until 8 pm', meta: 'Black & white only · No queue' },
       { name: 'Riverside Studio', dist: '1.9 mi', hours: 'Open until 9 pm', meta: 'Color · Double-sided · No queue' },
@@ -364,17 +407,33 @@ class Component extends DCLogic {
     const open = s.sheet !== 'none';
     const st = STATIONS[s.station];
     const step = (el, d) => { if (el && el.scrollBy) el.scrollBy({ left: d, behavior: 'smooth' }); };
-    const canOrder = s.hasDoc && count > 0;
+    // Beta rules from the real backend (the demo has none): page and copy limits, paused accounts, closed station.
+    const PR = typeof window !== 'undefined' && window.P4Y && window.P4Y.remote ? window.P4Y : null;
+    const lim = PR ? PR.limits() : null;
+    const me = PR && PR.me ? PR.me() : null;
+    const stInfo = PR ? PR.stationInfo() : null;
+    const paused = !!(me && me.status === 'paused');
+    const overPages = !!(lim && s.hasDoc && count > lim.pages);
+    const overCopies = !!(lim && s.copies > lim.copies);
+    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    let notice = null;
+    if (paused) notice = { kind: 'warn', title: 'Your account is paused', body: 'You can’t place new orders right now. Contact the station owner.' };
+    else if (overPages) notice = { kind: 'warn', title: 'Beta limit: ' + plural(lim.pages, 'page') + ' per order', body: 'Since this is a beta, we’re restricting order size. Pick the pages you need, or place separate orders.' };
+    else if (overCopies) notice = { kind: 'warn', title: 'Beta limit: ' + plural(lim.copies, 'copy').replace('copys', 'copies') + ' per order', body: 'Since this is a beta, we’re restricting order size.' };
+    else if (stInfo && !stInfo.open && s.hasDoc) notice = { kind: 'info', title: stInfo.name + ' is closed right now', body: 'Your order will wait in the queue and print once the station opens.' };
+    const canOrder = s.hasDoc && count > 0 && !paused && !overPages && !overCopies;
     return {
       t, pages, open, hasDoc: s.hasDoc, noDoc: !s.hasDoc,
+      docName: s.fileName || 'Resume_2026.pdf',
+      docMeta: total + (total === 1 ? ' page · ' : ' pages · ') + (Math.round(s.fileSize / 1048576 * 10) / 10 || 0.1) + ' MB',
       uploading: s.uploading, showEmpty: !s.hasDoc && !s.uploading,
       progressPct: s.progress + '%',
-      uploadLabel: s.progress < 85 ? ('Uploading · ' + Math.round(1.4 * s.progress / 100 * 10) / 10 + ' of 1.4 MB') : 'Preparing preview…',
+      uploadLabel: s.progress < 85 ? ('Reading · ' + Math.round(s.fileSize / 1048576 * s.progress / 100 * 10) / 10 + ' of ' + (Math.round(s.fileSize / 1048576 * 10) / 10 || 0.1) + ' MB') : 'Counting pages…',
       isSource: s.sheet === 'source', sourceTitle: s.hasDoc ? 'Replace document' : 'Add a document',
       openSource: () => this.setState({ sheet: 'source' }),
       startUpload: () => this.startUpload(),
       cancelUpload: () => { clearInterval(this.timer); this.setState({ uploading: false, progress: 0 }); },
-      removeDoc: () => this.setState({ hasDoc: false, sheet: 'none', cur: 0, curS: 0 }),
+      removeDoc: () => { const P = window.P4Y; if (P && P.setFile) P.setFile(null); this.setState({ hasDoc: false, sheet: 'none', cur: 0, curS: 0 }); },
       rootBg: open ? '#000000' : t.bg,
       mainStyle: open ? 'transform: scale(0.92) translateY(14px); border-radius: 14px; overflow: hidden' : '',
       isStation: s.sheet === 'station', isSettings: s.sheet === 'settings' && s.hasDoc, isPayment: s.sheet === 'payment',
@@ -392,13 +451,19 @@ class Component extends DCLogic {
       priceSub: !s.hasDoc ? 'Add a document to see the price' : (count === 0 ? 'Select at least one page' : (sides + ' sides × ' + money(rate) + ' + ' + money(fee) + ' fee · ' + sheets + ' sheets')),
       totalStr: s.hasDoc && count > 0 ? money(sides * rate + fee) : '—',
       canOrder, cannotOrder: !canOrder,
+      hasNotice: !!notice,
+      hasSheetNotice: !!(notice && notice.kind === 'warn' && notice.title.indexOf('Beta limit') === 0),
+      noticeRole: notice && notice.kind === 'warn' ? 'alert' : 'status',
+      noticeTitle: notice ? notice.title : '', noticeBody: notice ? notice.body : '',
+      noticeBg: notice && notice.kind === 'warn' ? '#FBEDEA' : t.soft,
+      noticeInk: notice && notice.kind === 'warn' ? '#8E3427' : t.ink,
       footLine: s.hasDoc ? t.line : 'transparent',
       placeOrder: () => {
         const P = typeof window !== 'undefined' && window.P4Y;
         if (!P || !canOrder) return;
         const keys = ['home', 'oak', 'river', 'campus'];
-        P.place({ file: 'Resume_2026.pdf', st: keys[s.station], stName: st.name, stSub: st.dist + ' · ' + st.hours,
-          total, from: idx[0], to: idx[idx.length - 1], count, color: s.color, duplex: s.duplex, copies: s.copies, eta: 'In queue' });
+        P.place({ file: s.fileName || 'Resume_2026.pdf', st: keys[s.station], stName: st.name, stSub: st.dist + ' · ' + st.hours,
+          total, pages: idx.join(','), from: idx[0], to: idx[idx.length - 1], count, color: s.color, duplex: s.duplex, copies: s.copies, eta: 'In queue' });
       },
       isRange: s.mode === 'range', isCustom: s.mode === 'custom',
       from: s.from, to: s.to, copies: s.copies,
@@ -431,7 +496,10 @@ class Component extends DCLogic {
       toMinus: () => { const v = Math.max(s.from, s.to - 1); this.setState({ to: v, sel: this.rangeSel(s.from, v) }); },
       toPlus: () => { const v = Math.min(total, s.to + 1); this.setState({ to: v, sel: this.rangeSel(s.from, v) }); },
       minus: () => this.setState({ copies: Math.max(1, s.copies - 1) }),
-      plus: () => this.setState({ copies: Math.min(50, s.copies + 1) })
+      plus: () => {
+        if (lim && s.copies >= lim.copies) { if (window.__p4yToast) window.__p4yToast('Beta limit: ' + lim.copies + ' copies per order'); return; }
+        this.setState({ copies: Math.min(50, s.copies + 1) });
+      }
     };
   }
 }

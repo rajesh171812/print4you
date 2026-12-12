@@ -36,7 +36,7 @@ a{color:inherit}a:hover{opacity:.8}
     <a href="LuxSourceSheet.dc.html" style="margin-top: 20px; text-decoration: none; background: {{ act.bg }}; color: {{ act.ink }}; border-radius: 22px; padding: 16px 16px 16px 18px; display: flex; align-items: center; gap: 14px; box-shadow: 0 10px 24px {{ act.shadow }}">
       <div style="flex: 1">
         <div style="font-size: 18px; font-weight: 600; letter-spacing: -0.02em">Print a document</div>
-        <div style="font-size: 13px; margin-top: 3px; color: {{ act.sub }}">Upload a PDF, Word file or photo</div>
+        <div style="font-size: 13px; margin-top: 3px; color: {{ act.sub }}">Upload a PDF or photo</div>
       </div>
       <span style="width: 52px; height: 52px; border-radius: 26px; background: {{ act.btn }}; color: {{ act.btnInk }}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
@@ -164,7 +164,7 @@ class Component extends DCLogic {
       heroA: first && active.length === 0 ? 'Welcome to Print4you.' : 'Print anything.',
       heroB: first && active.length === 0 ? 'Let’s print your first.' : 'Collect nearby.',
       defLabel: first ? 'Nearest · ' : 'Default · ', defText: first ? 'Home Station · 0.2 mi' : 'Home Station · Color · 2-sided',
-      howSteps: [['Add a document', 'PDF, Word file or photo. Pick pages, color and copies.'], ['Choose a station', 'We show printers near you and how busy they are.'], ['Collect with your code', 'Show a 4-digit code at the station and pay there.']].map(([title, body], i) => ({ n: i + 1, title, body, line: t.line, muted: t.muted, soft: t.btn, ink: t.onBtn, delay: (0.1 + i * 0.1).toFixed(2) + 's' })),
+      howSteps: [['Add a document', 'PDF or photo. Pick pages, color and copies.'], ['Choose a station', 'We show printers near you and how busy they are.'], ['Collect with your code', 'Show a 4-digit code at the station and pay there.']].map(([title, body], i) => ({ n: i + 1, title, body, line: t.line, muted: t.muted, soft: t.btn, ink: t.onBtn, delay: (0.1 + i * 0.1).toFixed(2) + 's' })),
       active, hasActive: active.length > 0, noActive: active.length === 0,
       summary: summary.length ? summary.join(' · ') : 'Nothing printing right now',
       summaryDot: nReady ? '#3E9B63' : t.muted,

@@ -3,6 +3,7 @@
 // tab and a station tab stay in step. Screens reach it as window.P4Y and fall
 // back to their own sample data when it is missing (as on the design canvas).
 import { banner } from './toast.js';
+import { REMOTE, createRemoteStore } from './remote.js';
 
 const KEY = 'p4y-orders-v2';
 const EKEY = 'p4y-events-v1';
@@ -44,7 +45,7 @@ function note(side, n) {
 }
 function now() { return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase(); }
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !REMOTE) {
   window.addEventListener('storage', (e) => {
     if (e.key === EKEY) {
       const known = new Set(events.map((x) => x.id));
@@ -68,7 +69,8 @@ if (typeof window !== 'undefined') {
   });
 }
 
-const P4Y = {
+const DEMO = {
+  remote: false,
   orders: () => orders,
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   place(o) {
@@ -131,5 +133,8 @@ const P4Y = {
   fresh() { orders = {}; events = []; focusId = null; lastId = null; mode = 'fresh'; save(); }
 };
 
+// With VITE_P4Y_API set, the app talks to the real backend;
+// without them it stays the self-contained demo.
+const P4Y = REMOTE ? createRemoteStore(DEMO) : DEMO;
 if (typeof window !== 'undefined') window.P4Y = P4Y;
 export default P4Y;

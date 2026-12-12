@@ -57,6 +57,12 @@ a{color:inherit}a:hover{opacity:.8}
           </div>
         </sc-if>
 
+        <sc-if value="{{ hasPrinterNote }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="border-radius: 16px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; animation: oIn .3s ease-out both; {{ printerNoteStyle }}">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M6 9V3h12v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg>
+            <div style="min-width: 0"><div style="font-size: 14px; font-weight: 600">{{ printerNoteTitle }}</div><div style="font-size: 12px; margin-top: 2px; line-height: 1.45">{{ printerNoteBody }}</div></div>
+          </div>
+        </sc-if>
         <div>
           <div style="font-size: 13px; color: {{ t.muted }}">{{ greet }}</div>
           <div style="font-size: 26px; font-weight: 600; letter-spacing: -0.035em; margin-top: 2px">{{ taskTitle }}</div>
@@ -142,7 +148,7 @@ a{color:inherit}a:hover{opacity:.8}
         <div style="border-radius: 18px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; padding: 14px 16px">
           <div style="display: flex; justify-content: space-between; align-items: center">
             <div style="font-size: 15px; font-weight: 600">Printer</div>
-            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #2F7D4F"><span style="width: 7px; height: 7px; border-radius: 4px; background: #3E9B63"></span>{{ printerState }}</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: {{ printerStateInk }}"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{ printerStateDot }}"></span>{{ printerState }}</span>
           </div>
           <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 10px">
             <sc-for list="{{ supplies }}" as="s" hint-placeholder-count="3">
@@ -338,10 +344,13 @@ a{color:inherit}a:hover{opacity:.8}
       <div style="margin-top: 14px; border-top: 1px solid {{ t.line }}">
         <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid {{ t.line }}; font-size: 14px"><span style="color: {{ t.muted }}">Print</span><span>{{ jd.meta }}</span></div>
         <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid {{ t.line }}; font-size: 14px"><span style="color: {{ t.muted }}">Total</span><span style="font-weight: 600">{{ jd.price }}</span></div>
+        <sc-if value="{{ jd.hasPrintLine }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid {{ t.line }}; font-size: 14px"><span style="color: {{ t.muted }}; flex-shrink: 0">Printer</span><span style="text-align: right; font-weight: 500; {{ jd.printStyle }}">{{ jd.printLine }}</span></div>
+        </sc-if>
       </div>
       <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-        <button style="height: 48px; border-radius: 14px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: {{ t.ink }}">Reprint</button>
-        <button style="height: 48px; border-radius: 14px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: {{ t.ink }}">Message</button>
+        <button onClick="{{ jd.openFile }}" style="height: 48px; border-radius: 14px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: {{ t.ink }}">{{ jd.fileLabel }}</button>
+        <button onClick="{{ jd.midFn }}" style="height: 48px; border-radius: 14px; border: 1px solid {{ t.line }}; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: {{ t.ink }}; opacity: {{ jd.midOp }}">{{ jd.midLabel }}</button>
         <button onClick="{{ jd.cancel }}" style="height: 48px; border-radius: 14px; border: 1px solid #E5B5AE; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: #B5483B">Cancel</button>
       </div>
       <button onClick="{{ jd.primaryFn }}" style="margin-top: 10px; width: 100%; height: 54px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">{{ jd.primary }}</button>
@@ -404,12 +413,14 @@ class Component extends DCLogic {
         const status = { placed: 'queued', printing: 'printing', ready: 'ready', collected: 'done' }[o.stage];
         if (!status) return;
         const n = P.count(o);
-        const pagesTxt = n === 1 ? '1 page' : (n !== o.to - o.from + 1 || (o.from === 1 && o.to === o.total)) ? (n + ' pages') : ('Pages ' + o.from + '–' + o.to);
+        const list = o.pages ? String(o.pages).split(',').map(Number) : null;
+        const pagesTxt = list ? (list.length === 1 ? 'Page ' + list[0] : 'Pages ' + list.join(', ')) : n === 1 ? '1 page' : (n !== o.to - o.from + 1 || (o.from === 1 && o.to === o.total)) ? (n + ' pages') : ('Pages ' + o.from + '–' + o.to);
         J[k] = { file: o.file, name: o.name || 'Customer', code: o.code, seq: o.seq || 0,
           meta: pagesTxt + ' · ' + (o.color ? 'Color' : 'B&W') + (o.duplex ? ' · 2-sided' : '') + (o.copies > 1 ? ' · ' + o.copies + ' copies' : ''),
           price: P.money(P.price(o)), paid: !!o.paid, status,
           when: status === 'queued' ? nth(line.indexOf(k)) : status === 'printing' ? ('Started ' + (o.times[1] || 'just now')) : status === 'ready' ? ('Ready ' + (o.times[2] || '')) : ('Delivered ' + (o.times[3] || '').replace(/^.*, /, '')),
-          pages: [0, 1, 2].slice(0, Math.min(3, n)).map((i) => o.from + i), color: o.color };
+          pages: list ? list.slice(0, 3) : [0, 1, 2].slice(0, Math.min(3, n)).map((i) => o.from + i), color: o.color, fileUrl: o.fileUrl || '',
+          printJob: o.printJob || '', printNote: o.printNote || '' };
       });
     }
     const by = (st) => Object.keys(J).filter((k) => J[k].status === st).sort((a, b) => st === 'queued' ? (J[a].seq || 0) - (J[b].seq || 0) : (J[b].seq || 0) - (J[a].seq || 0));
@@ -418,7 +429,23 @@ class Component extends DCLogic {
     const go = (view) => () => this.setState({ view, job: null, err: false });
     const v = s.view;
     const tabList = [['queued', 'Queued', by('queued')], ['printing', 'Printing', by('printing')], ['ready', 'Pickup', by('ready')], ['done', 'Delivered', by('done')]];
+    // Real app: open the customer's file in a new tab so it can be printed from there.
+    const openFile = (id) => { const u = J[id] && J[id].fileUrl; if (u) window.open(u, '_blank', 'noopener'); else if (P && P.remote && window.__p4yToast) window.__p4yToast('The file for this order is no longer stored.'); };
     const move = (id, stage, tab) => { if (P) P.setStage(id, stage); this.setState({ job: null, view: 'queue', tab }); };
+    // Real station: whether it is open, and what the Mac helper says about the printer.
+    const SI = P && P.remote && P.stationInfo ? P.stationInfo() : null;
+    const isOpen = SI ? !!SI.open : s.open;
+    const macOff = !!(SI && SI.closedBy === 'mac');
+    const PS = SI ? (SI.printer || {}) : {};
+    let pNote = null;
+    if (SI && macOff) pNote = { warn: true, title: 'Mac helper offline · station shows Closed', body: 'Turn on the Mac with the printer, or check the helper is running. Orders keep arriving and wait in your queue.' };
+    else if (SI && (PS.state === 'error' || PS.state === 'stopped') && PS.message) pNote = { warn: true, title: 'Printer: ' + PS.message, body: 'Jobs wait until it’s fixed, then continue by themselves.' };
+    else if (SI && !SI.open) pNote = { warn: false, title: 'Station closed', body: 'Friends can still order; orders wait in your queue. Tap Closed at the top to open.' };
+    else if (SI && PS.message) pNote = { warn: false, title: 'Printer: ' + PS.message, body: PS.name || '' };
+    const printLine = (j) => {
+      const map = { waiting: 'Sending to the Mac…', sending: 'Sending to the printer…', queued: j.printNote || 'Sent to printer', printed: 'Printed ✓ · check the pages', failed: 'Problem: ' + (j.printNote || 'not printed'), stopped: 'Stopped' };
+      return map[j.printJob] || '';
+    };
     const nowId = by('printing')[0];
     const nextId = by('queued')[0];
     const curTab = tabList.find((x) => x[0] === s.tab) || tabList[0];
@@ -447,18 +474,30 @@ class Component extends DCLogic {
     return {
       t,
       isToday: v === 'today', isQueue: v === 'queue', isPickup: v === 'pickup', isMatch: v === 'match', isDone: v === 'done', isAlert: v === 'alert', isEarnings: v === 'earnings', isStation: v === 'station',
-      openPill: s.open ? 'background: #E3F4EA; color: #1F5C3A' : ('background: ' + t.soft + '; color: ' + t.muted),
-      openDot: s.open ? '#3E9B63' : t.muted,
-      openLabel: s.open ? 'Open' : 'Paused',
-      toggleOpen: () => this.setState({ open: !s.open }),
+      openPill: isOpen ? 'background: #E3F4EA; color: #1F5C3A' : macOff ? 'background: #FBE9E6; color: #8E2F24' : ('background: ' + t.soft + '; color: ' + t.muted),
+      openDot: isOpen ? '#3E9B63' : macOff ? '#B5483B' : t.muted,
+      openLabel: SI ? (isOpen ? 'Open' : macOff ? 'Mac offline' : 'Closed') : (s.open ? 'Open' : 'Paused'),
+      toggleOpen: () => {
+        if (!SI) return this.setState({ open: !s.open });
+        if (macOff && SI.closedBy === 'mac' && window.__p4yToast) return window.__p4yToast('Start the Mac helper to open the station');
+        P.setOpen(!isOpen);
+        if (window.__p4yToast) window.__p4yToast(isOpen ? 'Station closed · orders will wait in the queue' : 'Station open');
+      },
+      hasPrinterNote: !!pNote,
+      printerNoteTitle: pNote ? pNote.title : '', printerNoteBody: pNote ? pNote.body : '',
+      printerNoteStyle: pNote && pNote.warn ? 'background: #FBE9E6; color: #8E2F24' : ('background: ' + t.soft + '; color: ' + t.ink),
       goAlert: go('alert'), goToday: go('today'), goPickup: () => this.setState({ view: 'pickup', code: '', err: false, matched: null }),
       goQueueReady: () => this.setState({ view: 'queue', tab: 'ready' }),
-      supplies: [['Paper', 62, '≈150 sheets', false], ['Black ink', 40, '40%', false], ['Color ink', 18, '18% · low', true]].map(([label, pct, value, low]) => ({ label, value, pct: pct + '%', color: low ? '#C9752E' : t.btn, track: t.line, textColor: low ? '#A35A1C' : t.muted })),
+      // Real station: the Mac reports the printer's name and any problem, not ink or paper levels.
+      supplies: SI ? [{ label: PS.name ? PS.name.replace(/_/g, ' ') : 'Printer', value: macOff ? 'Mac helper not running' : (PS.message || 'No problems reported'), pct: '0%', color: 'transparent', track: 'transparent', textColor: macOff || PS.state === 'error' || PS.state === 'stopped' ? '#B5483B' : t.muted }] :
+        [['Paper', 62, '≈150 sheets', false], ['Black ink', 40, '40%', false], ['Color ink', 18, '18% · low', true]].map(([label, pct, value, low]) => ({ label, value, pct: pct + '%', color: low ? '#C9752E' : t.btn, track: t.line, textColor: low ? '#A35A1C' : t.muted })),
       np: nowId ? { on: true, head: 'Now printing', file: J[nowId].file, who: '· ' + J[nowId].name + ' · #' + J[nowId].code, sub: J[nowId].meta, steps: [['Queued', 1], ['Printing', 2], ['Ready for pickup', 3], ['Delivered', 4]].map(([label, i]) => ({ label, track: t.line, fill: t.btn, w: i === 1 ? '100%' : i === 2 ? '50%' : '0%', anim: i === 2 ? 'animation: oGrow 2.4s ease-in-out infinite alternate' : '', text: i === 2 ? ('color: ' + t.ink + '; font-weight: 600') : i === 1 ? ('color: ' + t.ink) : ('color: ' + t.muted) })), hasAction: false, actLabel: '', act: () => {}, view: () => this.setState({ view: 'queue', tab: 'printing', job: nowId }) }
         : nextId ? { on: false, head: 'Printer is free', file: by('queued').length + ' waiting', who: '', sub: '', steps: [], hasAction: true, actLabel: 'Start next · ' + J[nextId].file, act: () => move(nextId, 'printing', 'printing'), view: () => {} }
         : { on: false, head: 'Printer is free', file: 'Nothing to print', who: '', sub: '', steps: [], hasAction: false, actLabel: '', act: () => {}, view: () => {} },
-      showInk: !s.inkDismissed && !first,
-      printerState: nowId ? 'Online · printing' : 'Online · idle',
+      showInk: !s.inkDismissed && !first && !SI,
+      printerState: SI ? (macOff ? 'Mac offline' : PS.state === 'error' || PS.state === 'stopped' ? 'Needs attention' : PS.state === 'printing' ? 'Online · printing' : 'Online · idle') : (nowId ? 'Online · printing' : 'Online · idle'),
+      printerStateInk: SI && (macOff || PS.state === 'error' || PS.state === 'stopped') ? '#8E2F24' : '#2F7D4F',
+      printerStateDot: SI && (macOff || PS.state === 'error' || PS.state === 'stopped') ? '#B5483B' : '#3E9B63',
       bellDot: !first || (P && P.unread('station') > 0),
       dismissInk: () => this.setState({ inkDismissed: true }),
       goStation: () => this.setState({ view: 'station', job: null }),
@@ -482,7 +521,7 @@ class Component extends DCLogic {
       stat: (function () {
         const done = by('done');
         const earned = done.reduce((sum, k) => sum + parseFloat(String(J[k].price).replace('$', '')), 0);
-        if (first) return { orders: done.length, pages: done.length * 8, earned: '$' + earned.toFixed(2) };
+        if (first) return { orders: done.length, pages: P && P.remote ? done.reduce((x, k) => { const o = P.orders()[k]; return x + P.count(o) * (o.copies || 1); }, 0) : done.length * 8, earned: '$' + earned.toFixed(2) };
         return P ? { orders: 12 + done.length, pages: 196 + done.length * 8, earned: '$' + (35.30 + earned).toFixed(2) } : { orders: 14, pages: 212, earned: '$38.40' };
       })(),
       readyTasks: by('ready').slice(0, 3).map((k) => ({ code: J[k].code, name: J[k].name, file: J[k].file, meta: payText(J[k]) + ' · ' + J[k].price + ' · ' + J[k].when,
@@ -497,7 +536,15 @@ class Component extends DCLogic {
       tabs: tabList.map(([id, label, ids]) => ({ label: label + ' ' + ids.length, name: label, count: ids.length, style: s.tab === id ? ('background: ' + t.surface + '; color: ' + t.ink + '; box-shadow: 0 1px 3px rgba(0,0,0,0.14)') : ('background: transparent; color: ' + t.muted), pick: () => this.setState({ tab: id }) })),
       jobsEmpty: curTab[2].length === 0,
       jobsEmptyText: ({ queued: first ? 'No orders yet. New orders land here first.' : 'Nothing waiting. New orders land here first.', printing: 'Nothing printing right now.', ready: 'No prints waiting for pickup.', done: first ? 'Delivered orders will be listed here.' : 'Nothing delivered yet today.' })[s.tab] || '',
-      earn: first ? { total: '$0.00', sub: 'No orders yet', online: '$0.00', cash: '$0.00', payout: '$0.00' } : { total: '$214.60', sub: '96 orders · 1,384 pages', online: '$128.35', cash: '$86.25', payout: '$124.62' },
+      earn: P && P.remote ? (function () {
+        // Real app: everything collected so far was paid in cash at the station.
+        const O = P.orders();
+        const done = Object.keys(O).filter((k) => O[k].stage === 'collected');
+        const sum = done.reduce((x, k) => x + P.price(O[k]), 0);
+        const pages = done.reduce((x, k) => x + P.count(O[k]) * (O[k].copies || 1), 0);
+        const m = '$' + sum.toFixed(2);
+        return { total: m, sub: done.length ? done.length + (done.length === 1 ? ' order · ' : ' orders · ') + pages + (pages === 1 ? ' page' : ' pages') : 'No orders yet', online: '$0.00', cash: m, payout: '$0.00' };
+      })() : first ? { total: '$0.00', sub: 'No orders yet', online: '$0.00', cash: '$0.00', payout: '$0.00' } : { total: '$214.60', sub: '96 orders · 1,384 pages', online: '$128.35', cash: '$86.25', payout: '$124.62' },
       jobs: curTab[2].map((k) => ({ file: J[k].file, name: J[k].name, code: J[k].code, meta: J[k].meta, price: J[k].price, pay: payText(J[k]), payStyle: payStyle(J[k]), when: J[k].when, line: t.line, bg: t.surface, muted: t.muted, open: () => this.setState({ job: k }) })),
       jobOpen: !!s.job,
       closeJob: () => this.setState({ job: null }),
@@ -509,7 +556,21 @@ class Component extends DCLogic {
           if (jd.status === 'printing') return move(s.job, 'ready', 'ready');
           this.setState(jd.status === 'ready' ? { view: 'pickup', job: null, code: '' } : { job: null });
         },
-        cancel: () => { if (P && s.job && jd.status !== 'done') { P.setStage(s.job, 'cancelled'); this.setState({ job: null }); } } },
+        cancel: () => { if (P && s.job && jd.status !== 'done') { P.setStage(s.job, 'cancelled'); this.setState({ job: null }); } },
+        fileLabel: P && P.remote ? 'Open file' : 'Reprint',
+        openFile: () => { if (P && P.remote) openFile(s.job); else if (window.__p4yToast) window.__p4yToast('Not part of this prototype yet'); },
+        // Real station: what the Mac helper is doing with this order, and "Print again".
+        hasPrintLine: !!(SI && jd.status === 'printing' && printLine(jd)),
+        printLine: SI ? printLine(jd) : '',
+        printStyle: jd.printJob === 'failed' ? 'color: #B5483B' : jd.printJob === 'printed' ? 'color: #1F5C3A' : '',
+        midLabel: SI ? 'Print again' : 'Message',
+        midOp: SI && !(jd.status === 'printing' && /printed|failed|stopped|queued/.test(jd.printJob)) ? 0.35 : 1,
+        midFn: () => {
+          if (!SI) return;
+          if (jd.status !== 'printing' || !/printed|failed|stopped|queued/.test(jd.printJob)) { if (window.__p4yToast) window.__p4yToast(jd.status === 'queued' ? 'Tap Start printing first' : 'Only for orders that are printing'); return; }
+          P.retryPrint(s.job);
+          if (window.__p4yToast) window.__p4yToast('Sending to the printer again · ' + jd.file);
+        } },
       codeBoxes: [0, 1, 2, 3].map((i) => ({ v: s.code[i] || '', bg: t.surface, border: s.err ? 'border: 1.5px solid #B5483B' : (i === s.code.length ? ('border: 2px solid ' + t.ink) : ('border: 1px solid ' + t.line)) })),
       codeShake: s.err ? 'animation: oShake .4s ease-in-out' : '',
       codeError: s.err ? 'No ready order with that code' : '',
