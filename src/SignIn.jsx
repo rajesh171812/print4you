@@ -90,7 +90,10 @@ export default function SignIn() {
               style={{ marginTop: 14, height: 56, borderRadius: 16, border: 0, background: t.btn, color: t.onBtn, font: 'inherit', fontSize: 16, fontWeight: 500, opacity: busy ? 0.6 : 1 }}>
               {busy ? 'Signing in…' : state === 'offline' ? 'Try again' : 'Sign in'}
             </button>
-            <div style={{ marginTop: 14, fontSize: 14, color: t.muted, lineHeight: 1.5, textAlign: 'center' }}>Forgot your password? Ask the station owner to reset it.</div>
+            <div style={{ marginTop: 14, fontSize: 14, color: t.muted, lineHeight: 1.5, textAlign: 'center' }}>
+              Want access? Email <a href="mailto:print4you.beta@gmail.com?subject=Print4you%20beta%20access" style={{ color: t.ink, fontWeight: 500 }}>print4you.beta@gmail.com</a>
+              <br />Forgot your password? Ask the station owner to reset it.
+            </div>
             <div style={{ flex: 1.2 }} />
             <div style={{ textAlign: 'center', fontSize: 12, color: t.muted, lineHeight: 1.5 }}>Private beta · invited friends only · pay at the station</div>
           </div>

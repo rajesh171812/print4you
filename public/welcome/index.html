@@ -54,6 +54,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 .hero h1 .ink{color:var(--pink)}
 .hero .lede{font-size:clamp(18px,1.6vw,21px);color:var(--soft);max-width:34em;margin:24px 0 32px}
 .cta{display:flex;flex-wrap:wrap;gap:14px}
+.access{margin:16px 0 0;font-size:15px;color:var(--soft)}.access a{color:var(--ink);font-weight:600;text-underline-offset:3px}.end .access{text-align:center}
 .pilot{display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;padding:8px 16px 8px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600}
 .pilot i{width:10px;height:10px;border-radius:50%;background:#1FAE62;box-shadow:0 0 0 0 #1FAE6266;animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 10px #1FAE6200}100%{box-shadow:0 0 0 0 #1FAE6200}}
@@ -74,6 +75,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 <h1 class="rv">Print nearby.<br>Pick up in <span class="ink">minutes.</span></h1>
 <p class="lede rv">Send a PDF or photo from your phone, pick a nearby station, and collect your printout with a 4-digit code. No queue, no hunting for an open xerox shop, and no sending your ID to a shopkeeper’s WhatsApp.</p>
 <div class="cta rv"><a class="btn pri" href="https://print4you-three.vercel.app/#/s/LuxHome">Open Print4you →</a><a class="btn sec" href="#how">▶ Watch the demo</a></div>
+<p class="access rv">Want access? Email <a href="mailto:print4you.beta@gmail.com?subject=Print4you%20beta%20access">print4you.beta@gmail.com</a></p>
 </div>
 <div class="stage" aria-hidden="true">
 <div class="dot" data-s="-0.25" style="width:240px;height:240px;background:var(--c);left:2%;top:8%"></div>
@@ -81,7 +83,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 <div class="dot" data-s="-0.12" style="width:260px;height:260px;background:var(--y);left:20%;bottom:0"></div>
 <div class="sheet" data-s="0.35" data-r="-8" style="width:170px;height:220px;left:0;top:44%"><span></span><span></span><span></span><span></span><span></span></div>
 <div class="sheet" data-s="-0.3" data-r="7" style="width:150px;height:196px;right:4%;top:18%"><span></span><span></span><span></span><span></span></div>
-<div class="phone" data-s="0.06"><img src="img/luxhome.webp" alt="Print4you home screen with a Print a document button and active orders"></div>
+<div class="phone" data-s="0.06"><img src="/welcome/img/luxhome.webp" alt="Print4you home screen with a Print a document button and active orders"></div>
 <div class="code" data-s="-0.2"><small>Pickup code</small><b>4821</b></div>
 </div>
 </header>
@@ -141,7 +143,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 <div class="wrap">
 <div class="intro rv"><h2>How to use it</h2><p>Watch the whole thing in 38 seconds. Before you start, sign in with the login I sent you. There’s nothing to sign up for.</p></div>
 <div class="vid rv">
-<video id="demo" src="video/print4you-demo.mp4" poster="video/print4you-demo-poster.jpg" muted loop playsinline preload="metadata" aria-label="Print4you demo: upload a file, choose options, pick a station and collect with a pickup code"></video>
+<video id="demo" src="/welcome/video/print4you-demo.mp4" poster="/welcome/video/print4you-demo-poster.jpg" muted loop playsinline preload="metadata" aria-label="Print4you demo: upload a file, choose options, pick a station and collect with a pickup code"></video>
 <button class="snd" type="button" id="snd" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="wave" d="M16 9l5 6M21 9l-5 6"/></svg><span>Tap for sound</span></button>
 </div>
 <div class="ss">
@@ -265,6 +267,7 @@ footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);display:flex;
 <h2 class="rv">Your next printout is a tap away</h2>
 <p class="rv">Open the app on your phone and add it to your home screen, so it’s there the next time a shop is shut.</p>
 <div class="cta rv"><a class="btn pri" href="https://print4you-three.vercel.app/#/s/LuxHome">Open Print4you →</a></div>
+<p class="access rv">Want access? Email <a href="mailto:print4you.beta@gmail.com?subject=Print4you%20beta%20access">print4you.beta@gmail.com</a></p>
 <div class="url rv"><span>print4you-three.vercel.app</span><button type="button" id="copy">Copy link</button></div>
 </div>
 </section>
