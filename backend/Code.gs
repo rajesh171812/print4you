@@ -366,8 +366,7 @@ function place_(me, o, file) {
   } finally {
     lock.releaseLock();
   }
-  mailStation_('New Print4you order ' + order.num + ' from ' + me.name,
-    me.name + ' sent ' + order.file + ' (' + summary_(order) + ').\nPrice: ' + money_(price_(order)) + ', paid at pickup.\n\nOpen the station app to approve it.');
+  mailStation_(emailNewOrder_(order, { price: money_(price_(order)), open: st.open }));
   return Object.assign({ placed: order.id }, snapshot_(me));
 }
 
@@ -431,11 +430,10 @@ function setStage_(me, id, stage) {
   }
   const email = (findUser_(o.username) || {}).email;
   if (stage === 'ready' && email) {
-    mail_(email, 'Your print is ready · code ' + o.code,
-      'Hi ' + o.name + ',\n\n' + o.file + ' is ready at ' + (o.stName || stationState_().name) + '.\nShow code ' + o.code + ' when you pick it up and pay ' + money_(price_(o)) + '.\nIt is held for 48 hours.\n\nPrint4you');
+    mail_(email, emailReady_(o, { station: o.stName || stationState_().name, price: money_(price_(o)), heldUntil: Date.parse(extra.readyAt) + 48 * 3600000 }));
   }
   if (stage === 'cancelled' && extra.cancelledBy === 'station' && email) {
-    mail_(email, 'Your Print4you order was cancelled', 'Hi ' + o.name + ',\n\nThe station cancelled ' + o.file + '. You were not charged.\n\nPrint4you');
+    mail_(email, emailCancelled_(o, { station: o.stName || stationState_().name }));
   }
   return snapshot_(me);
 }
@@ -514,13 +512,154 @@ function markRead_(me, id, side) {
   return snapshot_(me);
 }
 
-function mail_(to, subject, body) {
-  try { MailApp.sendEmail(to, subject, body); } catch (e) { console.warn('Email not sent: ' + e); }
+// Sends one email as "Print4you": a branded HTML version plus a plain-text copy for clients that block HTML.
+function mail_(to, email) {
+  try {
+    MailApp.sendEmail({ to, subject: email.subject, body: emailText_(email), htmlBody: emailHtml_(email), name: 'Print4you' });
+  } catch (e) { console.warn('Email not sent: ' + e); }
 }
 
-function mailStation_(subject, body) {
-  rows_('Users').filter((u) => u.role === 'station' && String(u.email || '').indexOf('@') > 0).forEach((u) => mail_(String(u.email).trim(), subject, body));
+function mailStation_(email) {
+  rows_('Users').filter((u) => u.role === 'station' && String(u.email || '').indexOf('@') > 0).forEach((u) => mail_(String(u.email).trim(), email));
 }
+
+// ---------------------------------------------------------------------------
+// Email templates. Plain JavaScript (no Google services), so tools can render previews of them.
+// EMAIL TEMPLATES START
+// ---------------------------------------------------------------------------
+const MAIL_ = {
+  ink: '#111A2C', muted: '#5C6474', line: '#E0E3E9', bg: '#F4F5F7', navy: '#14213D', pink: '#D6127A', peach: '#F2A988',
+  serif: "Georgia,'Times New Roman',serif",
+  sans: "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+};
+
+// Where the app lives. Set the APP_URL script property if the site moves.
+function appUrl_(screen) {
+  const base = String((typeof prop_ === 'function' && prop_('APP_URL')) || 'https://print4you-three.vercel.app/').replace(/\/*$/, '/');
+  return base + (screen ? '#/s/' + screen : '');
+}
+
+function esc_(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// "Tue 15 Dec, 9:30 am" in the script's time zone.
+function when_(d) {
+  d = new Date(d);
+  if (typeof Utilities !== 'undefined' && typeof Session !== 'undefined') {
+    return Utilities.formatDate(d, Session.getScriptTimeZone(), 'EEE d MMM, h:mm a').replace('AM', 'am').replace('PM', 'pm');
+  }
+  return d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+}
+
+function printLine_(o) {
+  const n = Number(o.count), c = Number(o.copies);
+  const list = String(o.pages).split(',');
+  const run = list.length > 1 && list.every((p, i) => Number(p) === Number(list[0]) + i);
+  const parts = [(n === 1 ? 'Page ' : 'Pages ') + (run ? list[0] + '–' + list[list.length - 1] : list.join(', ')),
+    /^true$/i.test(String(o.color)) ? 'Colour' : 'Black & white'];
+  if (/^true$/i.test(String(o.duplex))) parts.push('2-sided');
+  parts.push(c + (c === 1 ? ' copy' : ' copies'));
+  return parts.map((p) => p.replace(/ /g, ' ')).join(' · ');
+}
+
+// The three emails. Each returns { subject, preheader, eyebrow, title, intro, code?, rows, cta, note, audience }.
+function emailNewOrder_(o, d) {
+  return {
+    audience: 'station',
+    subject: 'New order ' + o.num + ' from ' + o.name + ' · waiting for your OK',
+    preheader: o.name + ' sent ' + o.file + '. Nothing prints until you approve it.',
+    eyebrow: 'New order · ' + o.num,
+    title: o.name + ' sent a print',
+    intro: 'It’s waiting in your queue. Nothing prints until you approve it in the station app.',
+    rows: [['Customer', o.name + ' (' + o.username + ')'], ['File', o.file], ['Print', printLine_(o)],
+      ['Collect at pickup', d.price], ['Pickup code', o.code], ['Placed', when_(o.placedAt)]],
+    cta: { label: 'Review in the station app', href: appUrl_('OwnerQueue') },
+    note: d.open ? '' : 'Your station shows Closed right now, so the order will wait in the queue until you open it.'
+  };
+}
+
+function emailReady_(o, d) {
+  return {
+    audience: 'customer',
+    subject: 'Your print is ready · pickup code ' + o.code,
+    preheader: o.file + ' is waiting at ' + d.station + '. Show code ' + o.code + ' when you collect it.',
+    eyebrow: 'Ready for pickup · ' + o.num,
+    title: 'Your print is ready, ' + String(o.name).split(' ')[0],
+    intro: o.file + ' is printed, checked and waiting for you at ' + d.station + '.',
+    code: o.code,
+    rows: [['File', o.file], ['Print', printLine_(o)], ['Pick up at', d.station], ['Pay at pickup', d.price], ['Held until', when_(d.heldUntil)]],
+    cta: { label: 'Open my order', href: appUrl_('LuxOrders') },
+    note: 'Show the pickup code at the station and pay there. No payment is taken online.'
+  };
+}
+
+function emailCancelled_(o, d) {
+  return {
+    audience: 'customer',
+    subject: 'Order ' + o.num + ' was cancelled · you won’t be charged',
+    preheader: d.station + ' cancelled your order for ' + o.file + '. Nothing was charged.',
+    eyebrow: 'Order cancelled · ' + o.num,
+    title: 'Your order was cancelled',
+    intro: d.station + ' cancelled your order for ' + o.file + '. It won’t be printed and you won’t be charged.',
+    rows: [['Order', o.num], ['File', o.file], ['Print', printLine_(o)]],
+    cta: { label: 'Place a new order', href: appUrl_('LuxHome') },
+    note: 'Not sure why? Reply to this email and we’ll sort it out.'
+  };
+}
+
+function emailHtml_(m) {
+  const k = MAIL_;
+  const rows = (m.rows || []).map((r, i) =>
+    '<tr><td style="padding:12px 0;border-top:1px solid ' + k.line + ';font:14px/20px ' + k.sans + ';color:' + k.muted + ';vertical-align:top;width:40%">' + esc_(r[0]) + '</td>' +
+    '<td style="padding:12px 0;border-top:1px solid ' + k.line + ';font:600 14px/20px ' + k.sans + ';color:' + k.ink + ';text-align:right;vertical-align:top">' + esc_(r[1]) + '</td></tr>').join('');
+  const code = m.code ? (
+    '<tr><td style="padding:24px 0 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + k.peach + ';border-radius:14px"><tr><td align="center" style="padding:20px 16px">' +
+    '<div style="font:600 12px/16px ' + k.sans + ';letter-spacing:.12em;text-transform:uppercase;color:' + k.navy + '">Pickup code</div>' +
+    '<div style="font:700 44px/52px ' + k.sans + ';letter-spacing:.24em;color:' + k.ink + ';padding-left:.24em">' + esc_(m.code) + '</div>' +
+    '<div style="font:14px/20px ' + k.sans + ';color:' + k.navy + '">Show this at the station</div></td></tr></table></td></tr>') : '';
+  const cta = m.cta ? (
+    '<tr><td style="padding:24px 0 4px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:' + k.navy + ';border-radius:12px">' +
+    '<a href="' + esc_(m.cta.href) + '" style="display:inline-block;padding:14px 24px;font:600 15px/20px ' + k.sans + ';color:#FFFFFF;text-decoration:none;border-radius:12px">' + esc_(m.cta.label) + ' &rarr;</a>' +
+    '</td></tr></table></td></tr>') : '';
+  const note = m.note ? '<tr><td style="padding:16px 0 0;font:14px/21px ' + k.sans + ';color:' + k.muted + '">' + esc_(m.note) + '</td></tr>' : '';
+  const why = m.audience === 'station'
+    ? 'You’re getting this because you run a Print4you station.'
+    : 'You’re getting this because you’re part of the Print4you beta. Questions? Just reply to this email.';
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>' + esc_(m.subject) + '</title></head>' +
+    '<body style="margin:0;padding:0;background:' + k.bg + '">' +
+    '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">' + esc_(m.preheader) + '&#8199;&#847;'.repeat(40) + '</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + k.bg + '"><tr><td align="center" style="padding:32px 12px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FFFFFF;border:1px solid ' + k.line + ';border-radius:20px">' +
+    '<tr><td style="padding:28px 32px 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr>' +
+    '<td style="padding-right:10px;vertical-align:middle"><img src="' + esc_(appUrl_('') + 'email/mark.png') + '" width="29" height="28" alt="" style="display:block;border:0"></td>' +
+    '<td style="vertical-align:middle;font:600 22px/28px ' + k.serif + ';color:' + k.ink + ';letter-spacing:-.02em">Print<span style="color:' + k.pink + '">4</span>you</td>' +
+    '<td style="vertical-align:top;padding-left:6px"><span style="display:inline-block;padding:2px 7px;border-radius:999px;background:#FFD400;color:#0F1222;font:700 10px/14px ' + k.sans + ';letter-spacing:.08em;text-transform:uppercase">Beta</span></td>' +
+    '</tr></table></td></tr>' +
+    '<tr><td style="padding:28px 32px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+    '<tr><td style="font:600 12px/16px ' + k.sans + ';letter-spacing:.1em;text-transform:uppercase;color:' + k.muted + ';padding-bottom:8px">' + esc_(m.eyebrow) + '</td></tr>' +
+    '<tr><td style="font:600 28px/34px ' + k.serif + ';color:' + k.ink + ';letter-spacing:-.01em;padding-bottom:10px">' + esc_(m.title) + '</td></tr>' +
+    '<tr><td style="font:16px/24px ' + k.sans + ';color:' + k.ink + '">' + esc_(m.intro) + '</td></tr>' +
+    code +
+    '<tr><td style="padding-top:20px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rows + '</table></td></tr>' +
+    cta + note +
+    '</table></td></tr></table>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px"><tr><td style="padding:20px 32px;font:12px/18px ' + k.sans + ';color:' + k.muted + ';text-align:center">' +
+    '<strong style="color:' + k.ink + '">Print4you</strong> · Print anything. Collect nearby.<br>' + esc_(why) + '</td></tr></table>' +
+    '</td></tr></table></body></html>';
+}
+
+function emailText_(m) {
+  const lines = [m.title, '', m.intro, ''];
+  if (m.code) lines.push('PICKUP CODE: ' + m.code, 'Show this at the station.', '');
+  (m.rows || []).forEach((r) => lines.push(r[0] + ': ' + r[1]));
+  if (m.cta) lines.push('', m.cta.label + ': ' + m.cta.href);
+  if (m.note) lines.push('', m.note);
+  lines.push('', '—', 'Print4you · Print anything. Collect nearby.');
+  return lines.join('\n');
+}
+// EMAIL TEMPLATES END
 
 // ---------------------------------------------------------------------------
 // Daily clean-up: finished orders' files go to the Drive bin; old sessions are dropped
