@@ -54,6 +54,7 @@ One row per friend on the **Users** tab:
 Script editor → **Project Settings** (gear) → **Script properties**:
 - `STATION_NAME`: what friends see (default "Home Station")
 - `MAX_PAGES` and `MAX_COPIES`: the beta limits (default 2 and 2)
+- `APP_URL`: the app's address, used for the buttons and logo in emails (default `https://print4you-three.vercel.app/`)
 
 ---
 
@@ -103,7 +104,7 @@ The helper is a small background program on the Mac connected to your printer. W
 
 ## Good to know
 - **Speed:** each action takes about 1–2 seconds (that's Apps Script). The app checks for news every 8 seconds; the Mac checks in every 10.
-- **Emails:** you get one for each new order. Friends with an email get one when their print is ready or when you cancel.
+- **Emails:** you get one for each new order. Friends with an email get one when their print is ready or when you cancel. They're sent as "Print4you" from your Print4you Gmail, and replies come back to that inbox.
 - **Beta limits:** 2 pages and 2 copies per order. PDFs and photos only, up to 20 MB.
 - **Files:** moved to the Drive bin 2 days after pickup or cancel.
 - **Your data:** everything stays in your sheet and Drive. Don't rename the header rows.
