@@ -15,7 +15,7 @@
 //
 // The same file also runs under Node for automated tests (P4Y_HOME points it at a test folder).
 
-var VERSION = '1.0.0';
+var VERSION = '1.1.0';
 var BEAT_SECONDS = 10;          // how often it checks in
 var STUCK_MINUTES = 10;         // a job still waiting after this long is reported to the owner
 
@@ -187,8 +187,20 @@ function printOptions(name, job) {
   if (c) opts.push(c);
   var d = job.duplex ? pick(/duplex|2.?sided|two.?sided|dspr/i, /notumble|long/i) : pick(/duplex|2.?sided|two.?sided|dspr/i, /^(none|off|one)/i);
   if (d) opts.push(d);
-  if (/^image\//.test(job.mime)) opts.push('fit-to-page');
-  else if (job.pages) opts.push('page-ranges=' + job.pages);
+  // Paper size the customer chose (A4 or Legal), in standard and driver names.
+  if (job.paper === 'A4' || job.paper === 'Legal') {
+    opts.push('media=' + job.paper);
+    var ps = pick(/^(PageSize|PageRegion|media)$/i, job.paper === 'A4' ? /^A4$/i : /^Legal$/i);
+    if (ps && ps.indexOf('media=') !== 0) opts.push(ps);
+  }
+  // Scale: fit to the printable area (default), actual size (100%), or fill the page (photos; edges cropped).
+  if (job.scale === 'actual') opts.push('print-scaling=none');
+  else if (job.scale === 'fill') opts.push('print-scaling=fill');
+  else { opts.push('print-scaling=fit'); opts.push('fit-to-page'); }
+  // Orientation: automatic unless the customer picked one.
+  if (job.orient === 'portrait') opts.push('orientation-requested=3');
+  else if (job.orient === 'landscape') opts.push('orientation-requested=4');
+  if (!/^image\//.test(job.mime) && job.pages) opts.push('page-ranges=' + job.pages);
   opts.push('collate=true');
   return opts;
 }

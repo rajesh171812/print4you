@@ -21,7 +21,11 @@
 const USER_COLS = ['username', 'name', 'email', 'role', 'status', 'password', 'pwhash', 'added'];
 const ORDER_COLS = ['id', 'num', 'code', 'username', 'name', 'file', 'fileId', 'mime', 'size', 'total', 'pages', 'from', 'to', 'count',
   'color', 'duplex', 'copies', 'st', 'stName', 'stage', 'paid', 'printJob', 'printNote', 'printTry', 'placedAt', 'printingAt', 'readyAt',
-  'collectedAt', 'cancelledAt', 'cancelledBy', 'updatedAt'];
+  'collectedAt', 'cancelledAt', 'cancelledBy', 'updatedAt', 'paper', 'scale', 'orient'];
+// Print layout choices. Older orders without them print as A4 (printer default), fit to page, automatic orientation.
+const PAPERS = ['A4', 'Legal'];
+const SCALES = ['fit', 'actual', 'fill'];
+const ORIENTS = ['auto', 'portrait', 'landscape'];
 const EVENT_COLS = ['id', 'side', 'user', 'oid', 'kind', 'icon', 'title', 'body', 'cta', 'href', 'at', 'unread'];
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -141,6 +145,8 @@ function doPost(e) {
 
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
+function pick_(v, list, fallback) { return list.indexOf(String(v)) >= 0 ? String(v) : fallback; }
+
 function fail_(code, message) { const e = new Error(message); e.code = code; throw e; }
 
 function route_(req) {
@@ -156,6 +162,7 @@ function route_(req) {
     case 'retryPrint': if (!station) fail_('forbidden', 'Only the station can do that.'); return retryPrint_(me, String(req.id || ''));
     case 'helperBeat': if (!station) fail_('forbidden', 'Only the station can do that.'); return helperBeat_(req.printer || {}, req.jobs || []);
     case 'helperFile': if (!station) fail_('forbidden', 'Only the station can do that.'); return helperFile_(String(req.id || ''));
+    case 'orderFile': return orderFile_(me, String(req.id || ''));
     case 'logout': return logout_(me, req.session);
     default: fail_('bad_request', 'Unknown action.');
   }
@@ -304,7 +311,7 @@ function rows_(name) {
 
 function appendRow_(name, cols, obj) {
   const sh = sheet_(name);
-  const head = head_(sh).some((h) => cols.indexOf(h) >= 0) ? head_(sh) : cols; // follow the tab's own column order
+  const head = ensureCols_(sh, cols); // follow the tab's own column order
   sh.appendRow(head.map((c) => (obj[c] === undefined || obj[c] === null ? '' : obj[c])));
 }
 
@@ -317,6 +324,18 @@ function head_(sh) {
   return HEAD_[k];
 }
 
+// Adds any of these columns that the tab doesn't have yet, at the end, so new features work on
+// a sheet that was set up before them.
+function ensureCols_(sh, cols) {
+  const head = head_(sh);
+  const missing = cols.filter((c) => head.indexOf(c) < 0);
+  if (!missing.length) return head;
+  const start = head.filter((h) => h !== '').length ? head.length + 1 : 1;
+  sh.getRange(1, start, 1, missing.length).setValues([missing]);
+  HEAD_[sh.getName()] = (start === 1 ? [] : head).concat(missing);
+  return HEAD_[sh.getName()];
+}
+
 function colOf_(sh, name) {
   const i = head_(sh).indexOf(name);
   if (i >= 0) return i + 1;
@@ -325,6 +344,7 @@ function colOf_(sh, name) {
 
 function setCells_(name, cols, row, obj) {
   const sh = sheet_(name);
+  ensureCols_(sh, Object.keys(obj).filter((k) => cols.indexOf(k) >= 0));
   Object.keys(obj).forEach((k) => {
     if (cols.indexOf(k) >= 0) sh.getRange(row, colOf_(sh, k)).setValue(obj[k]);
   });
@@ -375,6 +395,7 @@ function place_(me, o, file) {
       file: name, fileId: driveFile.getId(), mime: String(file.mime), size: bytes.length,
       total, pages: pages.join(','), from: pages[0], to: pages[pages.length - 1], count: pages.length,
       color: !!o.color, duplex: !!o.duplex && pages.length > 1, copies,
+      paper: pick_(o.paper, PAPERS, 'A4'), scale: pick_(o.scale, SCALES, 'fit'), orient: pick_(o.orient, ORIENTS, 'auto'),
       st: 'home', stName: st.name, stage: 'placed', paid: false, printJob: '', printNote: '',
       placedAt: now, printingAt: '', readyAt: '', collectedAt: '', cancelledAt: '', cancelledBy: '', updatedAt: now
     };
@@ -504,11 +525,19 @@ function helperBeat_(printer, updates) {
   const st = stationState_();
   const jobs = rows.filter((o) => o.stage === 'printing' && o.printJob === 'waiting').map((o) => ({
     id: o.id, num: o.num, file: o.file, mime: o.mime, pages: String(o.pages || range_(o.from, o.to).join(',')),
-    copies: Number(o.copies) || 1, color: bool_(o.color), duplex: bool_(o.duplex), attempt: Number(o.printTry) || 1
+    copies: Number(o.copies) || 1, color: bool_(o.color), duplex: bool_(o.duplex), attempt: Number(o.printTry) || 1,
+    paper: pick_(o.paper, PAPERS, ''), scale: pick_(o.scale, SCALES, 'fit'), orient: pick_(o.orient, ORIENTS, 'auto')
   }));
   // Orders cancelled while they were with the printer: the helper removes them from the Mac's queue.
   const stop = rows.filter((o) => o.stage === 'cancelled' && (o.printJob === 'sending' || o.printJob === 'queued')).map((o) => o.id);
   return { open: st.open, closedBy: st.closedBy, jobs, stop, limits: st.limits };
+}
+
+// The order's file, for the preview in the app: the station can see any order, a customer only their own.
+function orderFile_(me, id) {
+  const o = rows_('Orders').filter((x) => x.id === id)[0];
+  if (!o || (me.role !== 'station' && String(o.username).toLowerCase() !== me.username)) fail_('not_found', 'This order could not be found.');
+  return helperFile_(id);
 }
 
 function helperFile_(id) {
@@ -584,6 +613,8 @@ function printLine_(o) {
   const parts = [(n === 1 ? 'Page ' : 'Pages ') + (run ? list[0] + '–' + list[list.length - 1] : list.join(', ')),
     /^true$/i.test(String(o.color)) ? 'Colour' : 'Black & white'];
   if (/^true$/i.test(String(o.duplex))) parts.push('2-sided');
+  if (o.paper) parts.push(String(o.paper));
+  if (o.scale && o.scale !== 'fit') parts.push(o.scale === 'actual' ? 'Actual size' : 'Fill page');
   parts.push(c + (c === 1 ? ' copy' : ' copies'));
   return parts.map((p) => p.replace(/ /g, ' ')).join(' · ');
 }

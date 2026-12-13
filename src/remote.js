@@ -251,7 +251,7 @@ export function createRemoteStore(base) {
       busy += 1;
       readAsBase64(file)
         .then((data) => call('place', {
-          order: { total: o.total, pages: o.pages, from: o.from, to: o.to, count: o.count, color: o.color, duplex: o.duplex, copies: o.copies },
+          order: { total: o.total, pages: o.pages, from: o.from, to: o.to, count: o.count, color: o.color, duplex: o.duplex, copies: o.copies, paper: o.paper, scale: o.scale, orient: o.orient },
           file: { name: file.name, mime: file.type, data }
         }))
         .then((data) => {
@@ -292,6 +292,15 @@ export function createRemoteStore(base) {
     focused() { return focusId && orders[focusId] ? focusId : null; },
     last() { return lastId && orders[lastId] ? orders[lastId] : null; },
     fileUrl: (id) => (orders[id] && orders[id].fileUrl) || '',
+    // The order's file for the preview (station: any order; customer: their own), as a Blob.
+    fetchFile(id) {
+      return call('orderFile', { id }).then((d) => {
+        const bin = atob(d.data);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Blob([bytes], { type: d.mime || '' });
+      });
+    },
 
     // ---- notifications ----
     events: (side) => events.filter((e) => e.side === side),

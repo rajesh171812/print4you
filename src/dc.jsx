@@ -6,6 +6,7 @@ import React from 'react';
 
 const rawFiles = import.meta.glob('./screens/*.dc.html', { query: '?raw', import: 'default', eager: true });
 import BLOBS from './blobs.js';
+import { onPreviewChange } from './preview.js';
 import { toast } from './toast.js';
 import P4Y from './store.js';
 export { toast };
@@ -286,7 +287,12 @@ class DCLogicBase extends React.Component {
     if (!this.state) this.state = {};
   }
   renderVals() { return {}; }
-  componentDidMount() { this.__unsub = P4Y.subscribe(() => this.forceUpdate()); }
+  componentDidMount() {
+    const redraw = () => this.forceUpdate();
+    const a = P4Y.subscribe(redraw);
+    const b = onPreviewChange(redraw); // a page preview finished drawing
+    this.__unsub = () => { a(); b(); };
+  }
   componentWillUnmount() { if (this.__unsub) this.__unsub(); }
   render() {
     const { nodes } = this.constructor.__dc;
