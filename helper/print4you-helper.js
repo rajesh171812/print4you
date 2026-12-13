@@ -27,7 +27,6 @@ var P = IS_JXA ? jxaPlatform() : nodePlatform();
 
 function jxaPlatform() {
   ObjC.import('Foundation');
-  ObjC.import('stdlib');
   var app = Application.currentApplication();
   app.includeStandardAdditions = true;
   return {
@@ -44,7 +43,11 @@ function jxaPlatform() {
       var d = $.NSData.alloc.initWithBase64EncodedStringOptions(b64, 1); // 1 = ignore unknown characters
       return !d.isNil() && d.writeToFileAtomically(path, true);
     },
-    env: function (k) { var v = $.getenv(k); return v ? String(v) : ''; },
+    // Read the environment as a plain object: $.getenv() crashes when a variable is not set.
+    env: function (k) {
+      var all = ObjC.deepUnwrap($.NSProcessInfo.processInfo.environment) || {};
+      return all[k] ? String(all[k]) : '';
+    },
     home: function () { return ObjC.unwrap($.NSHomeDirectory()); },
     sleep: function (s) { delay(s); },
     print: function (msg) { console.log(msg); } // osascript writes console.log to stderr, which launchd saves to the log
