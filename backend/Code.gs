@@ -367,6 +367,8 @@ function place_(me, o, file) {
     lock.releaseLock();
   }
   mailStation_(emailNewOrder_(order, { price: money_(price_(order)), open: st.open }));
+  const myEmail = String((findUser_(me.username) || {}).email || '').trim();
+  if (myEmail.indexOf('@') > 0) mail_(myEmail, emailPlaced_(order, { station: st.name, price: money_(price_(order)), open: st.open }));
   return Object.assign({ placed: order.id }, snapshot_(me));
 }
 
@@ -428,7 +430,10 @@ function setStage_(me, id, stage) {
   } finally {
     lock.releaseLock();
   }
-  const email = (findUser_(o.username) || {}).email;
+  const email = String((findUser_(o.username) || {}).email || '').trim();
+  const mailInfo = { station: o.stName || stationState_().name, price: money_(price_(o)) };
+  if (stage === 'printing' && email) mail_(email, emailPrinting_(o, mailInfo));
+  if (stage === 'collected' && email) mail_(email, emailCollected_(o, Object.assign({ collectedAt: extra.collectedAt }, mailInfo)));
   if (stage === 'ready' && email) {
     mail_(email, emailReady_(o, { station: o.stName || stationState_().name, price: money_(price_(o)), heldUntil: Date.parse(extra.readyAt) + 48 * 3600000 }));
   }
@@ -576,6 +581,50 @@ function emailNewOrder_(o, d) {
       ['Collect at pickup', d.price], ['Pickup code', o.code], ['Placed', when_(o.placedAt)]],
     cta: { label: 'Review in the station app', href: appUrl_('OwnerQueue') },
     note: d.open ? '' : 'Your station shows Closed right now, so the order will wait in the queue until you open it.'
+  };
+}
+
+function emailPlaced_(o, d) {
+  return {
+    audience: 'customer',
+    subject: 'Order received · ' + o.num + ' · pickup code ' + o.code,
+    preheader: 'Thanks, ' + String(o.name).split(' ')[0] + '. ' + d.station + ' will check your order before it prints.',
+    eyebrow: 'Order received · ' + o.num,
+    title: 'Thanks, ' + String(o.name).split(' ')[0] + '. We’ve got your order',
+    intro: o.file + ' is in the queue at ' + d.station + '. The station checks every order before it prints. We’ll email you when it starts printing and again when it’s ready.',
+    code: o.code,
+    rows: [['File', o.file], ['Print', printLine_(o)], ['Pick up at', d.station], ['Pay at pickup', d.price], ['Placed', when_(o.placedAt)]],
+    cta: { label: 'Track my order', href: appUrl_('LuxOrders') },
+    note: d.open ? 'Changed your mind? You can cancel in the app until printing starts.'
+      : d.station + ' is closed right now. Your order is safe in the queue and will print once it opens. You can cancel in the app until printing starts.'
+  };
+}
+
+function emailPrinting_(o, d) {
+  return {
+    audience: 'customer',
+    subject: 'Printing now · ' + o.num,
+    preheader: o.file + ' is on the printer at ' + d.station + '. We’ll email you when it’s ready.',
+    eyebrow: 'Printing · ' + o.num,
+    title: 'Your print is on the printer',
+    intro: d.station + ' approved your order and ' + o.file + ' is printing now. We’ll email you as soon as it’s checked and ready to collect.',
+    rows: [['File', o.file], ['Print', printLine_(o)], ['Pick up at', d.station], ['Pickup code', o.code], ['Pay at pickup', d.price]],
+    cta: { label: 'Track my order', href: appUrl_('LuxOrders') },
+    note: 'Printing has started, so this order can no longer be cancelled.'
+  };
+}
+
+function emailCollected_(o, d) {
+  return {
+    audience: 'customer',
+    subject: 'Receipt · ' + o.num + ' · ' + d.price + ' paid',
+    preheader: 'You collected ' + o.file + ' at ' + d.station + '. Thanks for printing with Print4you.',
+    eyebrow: 'Receipt · ' + o.num,
+    title: 'Collected. Thanks for printing with us',
+    intro: 'You picked up ' + o.file + ' at ' + d.station + '. Here’s your receipt.',
+    rows: [['Order', o.num], ['File', o.file], ['Print', printLine_(o)], ['Collected', when_(d.collectedAt)], ['Paid at station', d.price]],
+    cta: { label: 'Print something else', href: appUrl_('LuxHome') },
+    note: 'Your file is removed from our storage 2 days after pickup. Something not right with your print? Reply to this email.'
   };
 }
 
