@@ -357,13 +357,24 @@ a{color:inherit}a:hover{opacity:.8}
       </div>
       <div style="margin-top: 14px; display: flex; gap: 10px; overflow: hidden">
         <sc-for list="{{ jd.pages }}" as="p" hint-placeholder-count="3">
+          <sc-if value="{{ p.fake }}" hint-placeholder-val="{{ true }}">
           <div style="width: 96px; height: 124px; border-radius: 3px; overflow: hidden; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 6px 14px rgba(0,0,0,0.08)">
             <div style="width: 240px; height: 310px; transform: scale(0.4); transform-origin: 0 0"><dc-import name="LuxPage" page-n="{{ p.n }}" color="{{ p.color }}" hint-size="240px,310px"></dc-import></div>
           </div>
+          </sc-if>
+          <sc-if value="{{ p.real }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ p.zoom }}" aria-label="{{ p.alt }}" style="width: 124px; height: 124px; flex-shrink: 0; border: 0; padding: 0; background: none; display: flex; align-items: center; justify-content: center">
+            <div style="{{ p.t.paperStyle }}; border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 6px 14px rgba(0,0,0,0.10)">
+              <div style="{{ p.t.areaStyle }}"><sc-if value="{{ p.t.ready }}" hint-placeholder-val="{{ false }}"><img alt="" src="{{ p.t.img }}" style="{{ p.t.imgStyle }}; filter: {{ p.filter }}"></sc-if></div>
+              <sc-if value="{{ p.t.loading }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #8A909C">Loading…</div></sc-if>
+              <sc-if value="{{ p.t.failed }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 6px; font-size: 10px; color: #8A909C">No preview</div></sc-if>
+            </div>
+          </button>
+          </sc-if>
         </sc-for>
       </div>
       <div style="margin-top: 14px; border-top: 1px solid {{ t.line }}">
-        <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid {{ t.line }}; font-size: 14px"><span style="color: {{ t.muted }}">Print</span><span>{{ jd.meta }}</span></div>
+        <div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid {{ t.line }}; font-size: 14px"><span style="color: {{ t.muted }}; flex-shrink: 0">Print</span><span style="text-align: right">{{ jd.meta }}</span></div>
         <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid {{ t.line }}; font-size: 14px"><span style="color: {{ t.muted }}">Total</span><span style="font-weight: 600">{{ jd.price }}</span></div>
         <sc-if value="{{ jd.hasPrintLine }}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid {{ t.line }}; font-size: 14px"><span style="color: {{ t.muted }}; flex-shrink: 0">Printer</span><span style="text-align: right; font-weight: 500; {{ jd.printStyle }}">{{ jd.printLine }}</span></div>
@@ -375,6 +386,16 @@ a{color:inherit}a:hover{opacity:.8}
         <button onClick="{{ jd.cancel }}" style="height: 48px; border-radius: 14px; border: 1px solid #E5B5AE; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: #B5483B">Cancel</button>
       </div>
       <button onClick="{{ jd.primaryFn }}" style="margin-top: 10px; width: 100%; height: 54px; border-radius: 16px; border: 0; background: {{ t.btn }}; color: {{ t.onBtn }}; font: inherit; font-size: 16px; font-weight: 500">{{ jd.primary }}</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ zoomOpen }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Page preview" style="position: absolute; inset: 0; background: rgba(10,14,22,0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 5">
+      <div style="{{ zm.paperStyle }}; border-radius: 3px; box-shadow: 0 20px 50px rgba(0,0,0,0.45)">
+        <div style="{{ zm.areaStyle }}"><sc-if value="{{ zm.ready }}" hint-placeholder-val="{{ false }}"><img alt="" src="{{ zm.img }}" style="{{ zm.imgStyle }}; filter: {{ zm.filter }}"></sc-if></div>
+        <sc-if value="{{ zm.loading }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #8A909C">Loading page…</div></sc-if>
+      </div>
+      <div style="color: #FFFFFF; font-size: 14px; text-align: center">{{ zm.caption }}</div>
+      <button onClick="{{ closeZoom }}" style="font: inherit; font-size: 15px; font-weight: 600; height: 44px; padding: 0 26px; border-radius: 22px; border: 0; background: #FFFFFF; color: #111A2C">Close</button>
     </div>
   </sc-if>
 
@@ -437,11 +458,14 @@ class Component extends DCLogic {
         const list = o.pages ? String(o.pages).split(',').map(Number) : null;
         const pagesTxt = list ? (list.length === 1 ? 'Page ' + list[0] : 'Pages ' + list.join(', ')) : n === 1 ? '1 page' : (n !== o.to - o.from + 1 || (o.from === 1 && o.to === o.total)) ? (n + ' pages') : ('Pages ' + o.from + '–' + o.to);
         J[k] = { file: o.file, name: o.name || 'Customer', code: o.code, seq: o.seq || 0,
-          meta: pagesTxt + ' · ' + (o.color ? 'Color' : 'B&W') + (o.duplex ? ' · 2-sided' : '') + (o.copies > 1 ? ' · ' + o.copies + ' copies' : ''),
+          meta: pagesTxt + ' · ' + (o.color ? 'Color' : 'B&W') + (o.duplex ? ' · 2-sided' : '') + (o.copies > 1 ? ' · ' + o.copies + ' copies' : '')
+            + (o.paper ? ' · ' + o.paper : '') + (o.scale === 'actual' ? ' · Actual size' : o.scale === 'fill' ? ' · Fill page' : o.paper ? ' · Fit to page' : '')
+            + (o.orient === 'portrait' ? ' · Portrait' : o.orient === 'landscape' ? ' · Landscape' : ''),
           price: P.money(P.price(o)), paid: !!o.paid, status,
           when: status === 'queued' ? nth(line.indexOf(k)) : status === 'printing' ? ('Started ' + (o.times[1] || 'just now')) : status === 'ready' ? ('Ready ' + (o.times[2] || '')) : ('Delivered ' + (o.times[3] || '').replace(/^.*, /, '')),
           pages: list ? list.slice(0, 3) : [0, 1, 2].slice(0, Math.min(3, n)).map((i) => o.from + i), color: o.color, fileUrl: o.fileUrl || '',
-          printJob: o.printJob || '', printNote: o.printNote || '' };
+          printJob: o.printJob || '', printNote: o.printNote || '',
+          id: k, mime: o.mime || '', paper: o.paper || '', scale: o.scale || 'fit', orient: o.orient || 'auto' };
       });
     }
     const by = (st) => Object.keys(J).filter((k) => J[k].status === st).sort((a, b) => st === 'queued' ? (J[a].seq || 0) - (J[b].seq || 0) : (J[b].seq || 0) - (J[a].seq || 0));
@@ -482,6 +506,12 @@ class Component extends DCLogic {
     const anyJob = J[Object.keys(J)[0]] || { file: '', name: '', code: '', meta: '', price: '$0.00', paid: true, status: 'done', when: '', pages: [], color: false };
     const m = (s.matched && J[s.matched]) || J.resume || anyJob;
     const jd = (s.job && J[s.job]) || J.tix || anyJob;
+    // Real preview of the open order's file (live station only; fetched from the backend once, then cached).
+    const PV = typeof window !== 'undefined' && window.__p4yPreview;
+    const jobSrc = PV && P && P.remote && s.job && jd.id ? PV.orderSource(jd.id, jd.mime, jd.file) : null;
+    const jobLay = { paper: jd.paper || 'A4', scale: jd.scale || 'fit', orient: jd.orient || 'auto' };
+    const jobLayText = (jd.paper || 'A4') + ' · ' + ({ fit: 'Fit to page', actual: 'Actual size', fill: 'Fill page' }[jobLay.scale] || 'Fit to page')
+      + (jobLay.orient === 'auto' ? '' : ' · ' + (jobLay.orient === 'portrait' ? 'Portrait' : 'Landscape'));
     const navItems = [
       ['today', 'Today', 'M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
       ['queue', 'Queue', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'],
@@ -576,9 +606,20 @@ class Component extends DCLogic {
       })() : first ? { total: '$0.00', sub: 'No orders yet', online: '$0.00', cash: '$0.00', payout: '$0.00' } : { total: '$214.60', sub: '96 orders · 1,384 pages', online: '$128.35', cash: '$86.25', payout: '$124.62' },
       jobs: curTab[2].map((k) => ({ file: J[k].file, name: J[k].name, code: J[k].code, meta: J[k].meta, price: J[k].price, pay: payText(J[k]), payStyle: payStyle(J[k]), when: J[k].when, line: t.line, bg: t.surface, muted: t.muted, open: () => this.setState({ job: k }) })),
       jobOpen: !!s.job,
-      closeJob: () => this.setState({ job: null }),
+      zoomOpen: !!(s.job && s.zoom && jobSrc),
+      closeZoom: () => this.setState({ zoom: null }),
+      zm: (() => {
+        if (!(s.job && s.zoom && jobSrc)) return {};
+        const z = PV.tile(jobSrc, /^image\//.test(jd.mime) ? 1 : s.zoom, jobLay, { w: 340, h: 560 });
+        return Object.assign({}, z, { filter: jd.color ? 'none' : 'grayscale(1)', caption: jd.file + ' · Page ' + s.zoom + ' · ' + jobLayText });
+      })(),
+      closeJob: () => this.setState({ job: null, zoom: null }),
       jd: { file: jd.file, name: jd.name, code: jd.code, when: jd.when, meta: jd.meta, price: jd.price, pay: payText(jd), payStyle: payStyle(jd),
-        pages: jd.pages.map((n) => ({ n, color: jd.color })),
+        pages: jd.pages.map((n) => {
+          const t2 = jobSrc ? PV.tile(jobSrc, /^image\//.test(jd.mime) ? 1 : n, jobLay, { w: 124, h: 124 }) : null;
+          return { n, color: jd.color, real: !!jobSrc, fake: !jobSrc, t: t2 || {}, filter: jd.color ? 'none' : 'grayscale(1)',
+            alt: 'Preview of page ' + n + ' · tap to enlarge', zoom: () => this.setState({ zoom: n }) };
+        }),
         primary: jd.status === 'ready' ? 'Customer is here · verify code' : jd.status === 'printing' ? 'Mark ready for pickup' : jd.status === 'queued' ? 'Start printing' : 'View receipt',
         primaryFn: () => {
           if (jd.status === 'queued') return move(s.job, 'printing', 'printing');
