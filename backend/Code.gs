@@ -97,8 +97,8 @@ function onUsersEdit(e) {
 /** Scrambles any password typed on the Users tab. Also runs on every sign-in, so nothing is missed. */
 function securePasswords() {
   const sh = sheet_('Users');
-  const pw = USER_COLS.indexOf('password') + 1;
-  const hash = USER_COLS.indexOf('pwhash') + 1;
+  const pw = colOf_(sh, 'password');
+  const hash = colOf_(sh, 'pwhash');
   rows_('Users').forEach((u) => {
     const typed = String(u.password || '');
     if (!typed || typed === PW_SET) return;
@@ -130,6 +130,7 @@ function doGet() { return json_({ ok: true, service: 'print4you' }); }
 
 function doPost(e) {
   PROPS_ = null;
+  HEAD_ = {};
   try {
     const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     return json_(Object.assign({ ok: true }, route_(req)));
@@ -177,12 +178,12 @@ function login_(username, password, device) {
   if (!user || !user.pwhash || !checkPassword_(password, user.pwhash)) wrong();
   if (status_(user) === 'deactivated') fail_('deactivated', 'This account is no longer active. Contact the station owner.');
   const helper = device === 'helper';
-  if (helper && user.role !== 'station') fail_('forbidden', 'The Mac helper needs the station account.');
+  if (helper && role_(user) !== 'station') fail_('forbidden', 'The Mac helper needs the station account.');
   cache.remove(failKey);
   const session = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
   const days = helper ? HELPER_SESSION_DAYS : SESSION_DAYS;
   setProp_('S_' + session, JSON.stringify({ user: username, device: helper ? 'helper' : 'app', exp: Date.now() + days * 86400000 }));
-  if (user.role === 'station' && !helper) setProp_('STATION_OPEN', 'true'); // signing in to the station app opens it
+  if (role_(user) === 'station' && !helper) setProp_('STATION_OPEN', 'true'); // signing in to the station app opens it
   return Object.assign({ session }, snapshot_(userOut_(user)));
 }
 
@@ -211,8 +212,11 @@ function status_(u) {
   return s === 'paused' ? 'paused' : s === 'deactivated' ? 'deactivated' : 'active';
 }
 
+// "station" however it's typed ("Station", " station "); anything else is a customer.
+function role_(u) { return String(u.role || '').toLowerCase().trim() === 'station' ? 'station' : 'customer'; }
+
 function userOut_(u) {
-  return { username: String(u.username).toLowerCase().trim(), name: u.name || String(u.username), email: String(u.email || '').trim(), role: u.role === 'station' ? 'station' : 'customer', status: status_(u) };
+  return { username: String(u.username).toLowerCase().trim(), name: u.name || String(u.username), email: String(u.email || '').trim(), role: role_(u), status: status_(u) };
 }
 
 function findUser_(username) {
@@ -299,14 +303,30 @@ function rows_(name) {
 }
 
 function appendRow_(name, cols, obj) {
-  sheet_(name).appendRow(cols.map((c) => (obj[c] === undefined || obj[c] === null ? '' : obj[c])));
+  const sh = sheet_(name);
+  const head = head_(sh).some((h) => cols.indexOf(h) >= 0) ? head_(sh) : cols; // follow the tab's own column order
+  sh.appendRow(head.map((c) => (obj[c] === undefined || obj[c] === null ? '' : obj[c])));
+}
+
+// Writes by column name, so the owner moving or adding columns on a tab can't send a value
+// into the wrong column (for example a password marker over someone's role).
+let HEAD_ = {}; // header row per tab, read once per request
+function head_(sh) {
+  const k = sh.getName();
+  if (!HEAD_[k]) HEAD_[k] = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0].map((h) => String(h).trim());
+  return HEAD_[k];
+}
+
+function colOf_(sh, name) {
+  const i = head_(sh).indexOf(name);
+  if (i >= 0) return i + 1;
+  fail_('config', 'The "' + name + '" column is missing on the ' + sh.getName() + ' tab. Don’t rename or delete header cells.');
 }
 
 function setCells_(name, cols, row, obj) {
   const sh = sheet_(name);
   Object.keys(obj).forEach((k) => {
-    const i = cols.indexOf(k);
-    if (i >= 0) sh.getRange(row, i + 1).setValue(obj[k]);
+    if (cols.indexOf(k) >= 0) sh.getRange(row, colOf_(sh, k)).setValue(obj[k]);
   });
 }
 
@@ -508,7 +528,7 @@ function note_(side, user, n) {
 function markRead_(me, id, side) {
   const isStation = me.role === 'station';
   const sh = sheet_('Events');
-  const col = EVENT_COLS.indexOf('unread') + 1;
+  const col = colOf_(sh, 'unread');
   rows_('Events').forEach((e) => {
     const visible = (e.side === 'station' && isStation) || (e.side === 'customer' && e.user === me.username);
     if (!visible) return;
@@ -525,7 +545,7 @@ function mail_(to, email) {
 }
 
 function mailStation_(email) {
-  rows_('Users').filter((u) => u.role === 'station' && String(u.email || '').indexOf('@') > 0).forEach((u) => mail_(String(u.email).trim(), email));
+  rows_('Users').filter((u) => role_(u) === 'station' && String(u.email || '').indexOf('@') > 0).forEach((u) => mail_(String(u.email).trim(), email));
 }
 
 // ---------------------------------------------------------------------------

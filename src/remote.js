@@ -25,8 +25,32 @@ async function call(action, body) {
   return data;
 }
 
-function readSession() { try { return localStorage.getItem(SKEY) || ''; } catch (e) { return ''; } }
-function writeSession(s) { try { if (s) localStorage.setItem(SKEY, s); else localStorage.removeItem(SKEY); } catch (e) {} }
+// Each tab keeps the account it signed in with (sessionStorage), so signing in as someone
+// else in another tab can't switch this one, e.g. from the station to a test customer.
+// localStorage only remembers the latest sign-in, so a new tab or a reopened browser starts
+// signed in as before.
+function readSession() {
+  try {
+    let s = sessionStorage.getItem(SKEY);
+    if (s === null) {
+      s = localStorage.getItem(SKEY) || '';
+      if (s) sessionStorage.setItem(SKEY, s);
+    }
+    return s || '';
+  } catch (e) { return ''; }
+}
+function writeSession(s) {
+  try {
+    if (s) {
+      sessionStorage.setItem(SKEY, s);
+      localStorage.setItem(SKEY, s);
+    } else {
+      const mine = sessionStorage.getItem(SKEY);
+      sessionStorage.setItem(SKEY, ''); // signed out here; don't pick up another tab's sign-in by itself
+      if (!mine || localStorage.getItem(SKEY) === mine) localStorage.removeItem(SKEY);
+    }
+  } catch (e) {}
+}
 
 // ---- dates as the screens show them ------------------------------------------
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
