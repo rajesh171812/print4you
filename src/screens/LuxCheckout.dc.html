@@ -241,20 +241,14 @@ a{color:inherit}a:hover{opacity:.8}
             <div style="font-size: 13px; color: {{ t.muted }}">Tap the check on any page above to add or remove it.</div>
           </sc-if>
         </div>
-        <div style="padding: 14px 0; border-bottom: 1px solid {{ t.line }}; display: flex; flex-direction: column; gap: 10px">
-          <div class="p4y-optrow" style="display: flex; align-items: center; gap: 12px">
-            <div class="p4y-optlabel" style="width: 84px; flex-shrink: 0; font-size: 14px; color: {{ t.muted }}">Ink</div>
-            <div style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: {{ t.soft }}; padding: 3px; border-radius: 11px">
-              <button onClick="{{ pickBw }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; white-space: nowrap; {{ bwStyle }}">B&amp;W</button>
-              <button onClick="{{ pickColor }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; white-space: nowrap; {{ colorStyle }}">Color</button>
-            </div>
+        <div style="padding: 4px 0; border-bottom: 1px solid {{ t.line }}">
+          <div style="padding: 10px 0; border-bottom: 1px solid {{ t.line }}; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+            <div><div style="font-size: 15px; font-weight: 500">Print in color</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">{{ colorSub }}</div></div>
+            <button role="switch" aria-checked="{{ isColor }}" aria-label="Print in color" onClick="{{ toggleColor }}" style="width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; display: flex; box-sizing: border-box; flex-shrink: 0; {{ colorSwitch }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
           </div>
-          <div class="p4y-optrow" style="display: flex; align-items: center; gap: 12px">
-            <div class="p4y-optlabel" style="width: 84px; flex-shrink: 0; font-size: 14px; color: {{ t.muted }}">Sides</div>
-            <div style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: {{ t.soft }}; padding: 3px; border-radius: 11px">
-              <button onClick="{{ pickSingle }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; white-space: nowrap; {{ singleStyle }}">Front only</button>
-              <button onClick="{{ pickDouble }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; white-space: nowrap; {{ doubleStyle }}">Front &amp; back</button>
-            </div>
+          <div style="padding: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+            <div><div style="font-size: 15px; font-weight: 500">Double-sided</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">{{ sidesSub }}</div></div>
+            <button role="switch" aria-checked="{{ isDuplex }}" aria-label="Double-sided" onClick="{{ toggleDuplex }}" style="width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; display: flex; box-sizing: border-box; flex-shrink: 0; {{ duplexSwitch }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
           </div>
         </div>
         <div style="padding: 14px 0; border-bottom: 1px solid {{ t.line }}; display: flex; flex-direction: column; gap: 10px">
@@ -560,6 +554,10 @@ class Component extends DCLogic {
       isRange: s.mode === 'range', isCustom: s.mode === 'custom',
       from: s.from, to: s.to, copies: s.copies,
       rememberStation: s.rememberStation, rememberSettings: s.rememberSettings,
+      isColor: !!s.color, isDuplex: !!s.duplex, colorSwitch: sw(!!s.color), duplexSwitch: sw(!!s.duplex),
+      colorSub: s.color ? 'Color · $0.40 per side' : 'Black & white · $0.10 per side',
+      sidesSub: s.duplex ? 'Prints on front & back' : 'Prints on the front only',
+      toggleColor: () => this.setState({ color: !s.color }), toggleDuplex: () => this.setState({ duplex: !s.duplex }),
       stationSwitch: sw(s.rememberStation), settingsSwitch: sw(s.rememberSettings), payRadio: radio(true),
       allStyle: seg(s.mode === 'all'), rangeStyle: seg(s.mode === 'range'), customStyle: seg(s.mode === 'custom'),
       bwStyle: seg(!s.color), colorStyle: seg(s.color), singleStyle: seg(!s.duplex), doubleStyle: seg(s.duplex),
