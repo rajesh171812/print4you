@@ -203,6 +203,9 @@ export function createRemoteStore(base) {
     authState: () => auth,
     authError: () => authError,
     me: () => me,
+    // One-time welcome after a tester's first sign-in, remembered per account on this device.
+    welcomed() { try { return !me || localStorage.getItem('p4y-welcomed-' + me.username) === '1'; } catch (e) { return true; } },
+    markWelcomed() { try { if (me) localStorage.setItem('p4y-welcomed-' + me.username, '1'); } catch (e) {} emit(); },
     // Tester feedback (rating + two questions); the backend names the signed-in tester.
     sendFeedback: (d) => call('feedback', d),
     async signIn(username, password) {
@@ -230,7 +233,7 @@ export function createRemoteStore(base) {
     start() { if (auth === 'checking' || auth === 'offline') { auth = 'checking'; emit(); sync(true); } },
 
     // ---- orders ----
-    stations: () => [{ name: station.name, dist: station.open ? 'Open now' : 'Closed right now', hours: station.open ? 'Pay when you collect' : 'Orders wait in the queue', meta: 'Color · Double-sided' }],
+    stations: () => [{ name: station.name, dist: station.open ? 'Open now' : 'Closed right now', hours: station.open ? 'Pay when you collect' : 'Orders wait in the queue', meta: 'Color · Front & back' }],
     stationInfo: () => station,
     limits: () => station.limits || { pages: 2, copies: 2 },
     setOpen(open) { station = Object.assign({}, station, { open: open && station.helper !== false, closedBy: open ? (station.helper === false ? 'mac' : '') : 'owner' }); emit(); change('setOpen', { open }); },

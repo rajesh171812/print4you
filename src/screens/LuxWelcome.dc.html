@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Inter:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes wRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes wDotA{0%,100%{transform:translate(0,0)}50%{transform:translate(-5px,-4px)}}
+@keyframes wDotB{0%,100%{transform:translate(0,0)}50%{transform:translate(5px,-4px)}}
+@keyframes wDotC{0%,100%{transform:translate(0,0)}50%{transform:translate(0,5px)}}
+@media (max-height: 740px){.w-hero{display:none !important}.w-h1{margin-top:10px !important;font-size:28px !important}.w-step{padding:9px 0 !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: {{ t.bg }}; color: {{ t.ink }}; font-family: Geist, Inter, system-ui, sans-serif; display: flex; flex-direction: column; padding: 18px 24px 28px; overflow: hidden">
+  <div style="height: 44px; display: flex; align-items: center; flex-shrink: 0">
+    <dc-import name="Logo" variant="wordmark" size="24" theme="{{ themeKey }}" ink="{{ t.ink }}" hint-size="150px,24px"></dc-import>
+  </div>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column">
+    <div class="w-hero" style="margin-top: 18px; height: 100px; display: flex; align-items: center; animation: wRise .5s ease-out both">
+      <svg role="img" aria-label="Three overlapping ink dots: cyan, magenta and yellow" width="106" height="100" viewBox="20 22 60 57" style="isolation: isolate; overflow: visible">
+        <circle cx="40" cy="42" r="19.5" fill="#00B8F0" style="mix-blend-mode: {{ blend }}; animation: wDotA 4s ease-in-out infinite"></circle>
+        <circle cx="60" cy="42" r="19.5" fill="#FF2E93" style="mix-blend-mode: {{ blend }}; animation: wDotB 4s ease-in-out infinite"></circle>
+        <circle cx="50" cy="59" r="19.5" fill="#FFD400" style="mix-blend-mode: {{ blend }}; animation: wDotC 4s ease-in-out infinite"></circle>
+      </svg>
+    </div>
+
+    <h1 class="w-h1" style="margin: 22px 0 0; font-size: 32px; line-height: 1.08; font-weight: 600; letter-spacing: -0.035em; animation: wRise .5s .08s ease-out both">Hey {{ firstName }},<br>thanks for testing Print4you.</h1>
+    <p style="margin: 12px 0 0; font-size: 16px; line-height: 1.5; color: {{ t.muted }}; animation: wRise .5s .14s ease-out both">You’re one of the first people to try it. Printing is free while we test.</p>
+
+    <div style="margin-top: 22px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{ t.muted }}; animation: wRise .5s .2s ease-out both">How you can help</div>
+    <div style="margin-top: 6px; display: flex; flex-direction: column">
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+        <div class="w-step" style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid {{ t.line }}; animation: wRise .5s ease-out both; animation-delay: {{ s.delay }}">
+          <span style="width: 30px; height: 30px; border-radius: 15px; background: {{ s.dotBg }}; color: {{ s.dotInk }}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0">{{ s.n }}</span>
+          <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px; font-weight: 600">{{ s.title }}</span><span style="display: block; font-size: 13px; color: {{ t.muted }}; margin-top: 2px; line-height: 1.45">{{ s.body }}</span></span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="flex-shrink: 0; padding-top: 16px; display: flex; flex-direction: column; animation: wRise .5s .4s ease-out both">
+    <a href="LuxHome.dc.html" onClick="{{ done }}" style="text-decoration: none; height: 56px; border-radius: 16px; background: {{ t.btn }}; color: {{ t.onBtn }}; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center">Ready to test</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["onyx","midnight","sage","navy"],"default":"navy","section":"Look"},"name":{"editor":"text","default":"Maya","section":"Content"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const THEMES = {
+      onyx: { bg: '#F6F4EF', ink: '#151515', muted: '#6A665E', line: '#E6E1D7', btn: '#151515', onBtn: '#F6F4EF' },
+      midnight: { bg: '#0E1115', ink: '#F2EFE8', muted: '#A2A6AD', line: '#2A2F37', btn: '#D9C08B', onBtn: '#14130F' },
+      sage: { bg: '#F2F3EE', ink: '#1A2420', muted: '#5D6862', line: '#DEE2DA', btn: '#2E4A3D', onBtn: '#F2F3EE' },
+      navy: { bg: '#F4F5F7', ink: '#111A2C', muted: '#5C6474', line: '#E0E3E9', btn: '#14213D', onBtn: '#F4F5F7' }
+    };
+    const themeKey = this.props.theme || 'navy';
+    const t = THEMES[themeKey] || THEMES.navy;
+    // The signed-in tester's first name; the canvas shows a sample name.
+    const P = typeof window !== 'undefined' && window.P4Y;
+    const me = P && P.me ? P.me() : null;
+    const full = me ? (me.name || 'there') : (this.props.name || 'Maya');
+    const firstName = String(full).trim().split(/\s+/)[0] || 'there';
+    const steps = [
+      ['Print a document', 'Upload a PDF or photo, then choose pages, color and copies.'],
+      ['Pick it up', 'Show your 4-digit pickup code at Home Station.'],
+      ['Tell us how it went', 'Tap the yellow Feedback button any time. Honest beats polite.']
+    ].map(([title, body], i) => ({
+      n: i + 1, title, body, delay: (0.26 + i * 0.06).toFixed(2) + 's',
+      dotBg: i === 2 ? '#FFD400' : t.btn, dotInk: i === 2 ? '#0F1222' : t.onBtn
+    }));
+    return {
+      t, themeKey, firstName, steps,
+      blend: themeKey === 'midnight' ? 'screen' : 'multiply',
+      done: () => { if (P && P.markWelcomed) P.markWelcomed(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

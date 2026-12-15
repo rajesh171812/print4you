@@ -93,7 +93,7 @@ export function orderSource(id, mime, name) {
 // ---------------------------------------------------------------------------
 // Where the page sits on the paper
 // ---------------------------------------------------------------------------
-export const PAPER_MM = { A4: [210, 297], Legal: [215.9, 355.6] };
+export const PAPER_MM = { Letter: [215.9, 279.4], Legal: [215.9, 355.6], A4: [210, 297] };
 const MARGIN_MM = 4.2; // typical edge an inkjet can't print on
 
 export const SCALE_LABEL = { fit: 'Fit to page', actual: 'Actual size', fill: 'Fill page' };
@@ -103,7 +103,7 @@ export const ORIENT_LABEL = { auto: 'Auto', portrait: 'Portrait', landscape: 'La
 // Returns inline styles for the sheet of paper, the printable area and the page image inside it.
 export function layout(opts, content, box) {
   const o = opts || {};
-  const [a, b] = PAPER_MM[o.paper] || PAPER_MM.A4;
+  const [a, b] = PAPER_MM[o.paper] || PAPER_MM.Letter;
   const cw = content ? content.w : a, ch = content ? content.h : b;
   const land = o.orient === 'landscape' || (o.orient !== 'portrait' && cw > ch);
   const pw = land ? b : a, ph = land ? a : b;

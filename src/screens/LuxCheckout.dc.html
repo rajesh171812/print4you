@@ -10,6 +10,7 @@
 <helmet>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+@media (max-width: 380px){.p4y-optrow{flex-direction:column !important;align-items:stretch !important;gap:6px !important}.p4y-optlabel{width:auto !important;font-size:13px !important}}
 body{margin:0}
 a{color:inherit}a:hover{opacity:.8}
 .p4y-strip{scrollbar-width:none}.p4y-strip::-webkit-scrollbar{display:none}
@@ -240,33 +241,33 @@ a{color:inherit}a:hover{opacity:.8}
             <div style="font-size: 13px; color: {{ t.muted }}">Tap the check on any page above to add or remove it.</div>
           </sc-if>
         </div>
-        <div style="padding: 14px 0; border-bottom: 1px solid {{ t.line }}; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
-          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: {{ t.soft }}; padding: 3px; border-radius: 11px">
-            <button onClick="{{ pickBw }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ bwStyle }}">B&amp;W</button>
-            <button onClick="{{ pickColor }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ colorStyle }}">Color</button>
+        <div style="padding: 4px 0; border-bottom: 1px solid {{ t.line }}">
+          <div style="padding: 10px 0; border-bottom: 1px solid {{ t.line }}; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+            <div><div style="font-size: 15px; font-weight: 500">Print in color</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">{{ colorSub }}</div></div>
+            <button role="switch" aria-checked="{{ isColor }}" aria-label="Print in color" onClick="{{ toggleColor }}" style="width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; display: flex; box-sizing: border-box; flex-shrink: 0; {{ colorSwitch }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
           </div>
-          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: {{ t.soft }}; padding: 3px; border-radius: 11px">
-            <button onClick="{{ pickSingle }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ singleStyle }}">1-sided</button>
-            <button onClick="{{ pickDouble }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ doubleStyle }}">2-sided</button>
+          <div style="padding: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+            <div><div style="font-size: 15px; font-weight: 500">Double-sided</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 2px">{{ sidesSub }}</div></div>
+            <button role="switch" aria-checked="{{ isDuplex }}" aria-label="Double-sided" onClick="{{ toggleDuplex }}" style="width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; display: flex; box-sizing: border-box; flex-shrink: 0; {{ duplexSwitch }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
           </div>
         </div>
         <div style="padding: 14px 0; border-bottom: 1px solid {{ t.line }}; display: flex; flex-direction: column; gap: 10px">
-          <div style="display: flex; align-items: center; gap: 12px">
-            <div style="width: 84px; flex-shrink: 0; font-size: 14px; color: {{ t.muted }}">Paper</div>
+          <div class="p4y-optrow" style="display: flex; align-items: center; gap: 12px">
+            <div class="p4y-optlabel" style="width: 84px; flex-shrink: 0; font-size: 14px; color: {{ t.muted }}">Paper</div>
             <div style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: {{ t.soft }}; padding: 3px; border-radius: 11px">
-              <button onClick="{{ pickA4 }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ a4Style }}">A4</button>
+              <button onClick="{{ pickLetter }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ letterStyle }}">Letter</button>
               <button onClick="{{ pickLegal }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ legalStyle }}">Legal</button>
             </div>
           </div>
-          <div style="display: flex; align-items: center; gap: 12px">
-            <div style="width: 84px; flex-shrink: 0; font-size: 14px; color: {{ t.muted }}">Scale</div>
+          <div class="p4y-optrow" style="display: flex; align-items: center; gap: 12px">
+            <div class="p4y-optlabel" style="width: 84px; flex-shrink: 0; font-size: 14px; color: {{ t.muted }}">Scale</div>
             <div style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: {{ t.soft }}; padding: 3px; border-radius: 11px">
               <button onClick="{{ pickScaleA }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ scaleAStyle }}">{{ scaleALabel }}</button>
               <button onClick="{{ pickScaleB }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ scaleBStyle }}">{{ scaleBLabel }}</button>
             </div>
           </div>
-          <div style="display: flex; align-items: center; gap: 12px">
-            <div style="width: 84px; flex-shrink: 0; font-size: 14px; color: {{ t.muted }}">Orientation</div>
+          <div class="p4y-optrow" style="display: flex; align-items: center; gap: 12px">
+            <div class="p4y-optlabel" style="width: 84px; flex-shrink: 0; font-size: 14px; color: {{ t.muted }}">Orientation</div>
             <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; background: {{ t.soft }}; padding: 3px; border-radius: 11px">
               <button onClick="{{ pickAuto }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ autoStyle }}">Auto</button>
               <button onClick="{{ pickPortrait }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ portraitStyle }}">Portrait</button>
@@ -357,7 +358,7 @@ class Component extends DCLogic {
     for (let i = 1; i <= 12; i++) sel.push(pm === 'all' ? true : pm === 'custom' ? picked.indexOf(i) >= 0 : i <= 8);
     this.state = { sheet: props.sheet || 'none', hasDoc: !!props.hasDoc, uploading: !!props.uploading, progress: props.uploading ? 64 : 0, station: 0, rememberStation: true, rememberSettings: true,
       mode: pm, from: 1, to: 8, sel, color: true, duplex: true, copies: 2, cur: 0, curS: 0, total: 12, fileName: '', fileSize: 1.4 * 1024 * 1024,
-      paper: 'A4', scale: 'fit', orient: 'auto' };
+      paper: 'Letter', scale: 'fit', orient: 'auto' };
     this.entrySheet = props.sheet && props.sheet !== 'none' ? props.sheet : null;
     this.setMainStrip = (el) => { this.mainEl = el; };
     this.setSheetStrip = (el) => { this.sheetEl = el; };
@@ -468,9 +469,9 @@ class Component extends DCLogic {
     }));
     const P0 = typeof window !== 'undefined' && window.P4Y;
     const STATIONS = P0 && P0.stations ? P0.stations() : [
-      { name: 'Home Station', dist: '0.2 mi', hours: 'Open until 10 pm', meta: 'Color · Double-sided · 1 in queue' },
+      { name: 'Home Station', dist: '0.2 mi', hours: 'Open until 10 pm', meta: 'Color · Front & back · 1 in queue' },
       { name: 'Oak Avenue', dist: '0.8 mi', hours: 'Open until 8 pm', meta: 'Black & white only · No queue' },
-      { name: 'Riverside Studio', dist: '1.9 mi', hours: 'Open until 9 pm', meta: 'Color · Double-sided · No queue' },
+      { name: 'Riverside Studio', dist: '1.9 mi', hours: 'Open until 9 pm', meta: 'Color · Front & back · No queue' },
       { name: 'Campus Station', dist: '1.4 mi', hours: 'Closed', meta: 'Offline · Out of paper', off: true }
     ];
     const seg = (on) => on ? ('background: ' + t.surface + '; color: ' + t.ink + '; box-shadow: 0 1px 3px rgba(0,0,0,0.14)') : ('background: transparent; color: ' + t.muted);
@@ -514,12 +515,12 @@ class Component extends DCLogic {
         op: x.off ? 0.4 : 1, muted: t.muted, line: t.line, radio: radio(i === s.station),
         check: i === s.station ? t.onBtn : 'transparent',
         pick: () => this.setState({ station: i }) })),
-      settingsLine: s.hasDoc ? (pagesText + ' · ' + (s.color ? 'Color' : 'B&W')) : ((s.color ? 'Color' : 'B&W') + ' · ' + (s.duplex ? 'Double-sided' : 'Single-sided')),
-      settingsSub: s.hasDoc ? ((s.duplex ? 'Double-sided' : 'Single-sided') + ' · ' + s.copies + (s.copies === 1 ? ' copy' : ' copies') + ' · ' + s.paper + ' · ' + SCALE_TXT[scale] + (s.orient !== 'auto' ? ' · ' + (s.orient === 'portrait' ? 'Portrait' : 'Landscape') : '')) : 'Your saved default · pick pages after upload',
+      settingsLine: s.hasDoc ? (pagesText + ' · ' + (s.color ? 'Color' : 'B&W')) : ((s.color ? 'Color' : 'B&W') + ' · ' + (s.duplex ? 'Front & back' : 'Front only')),
+      settingsSub: s.hasDoc ? ((s.duplex ? 'Front & back' : 'Front only') + ' · ' + s.copies + (s.copies === 1 ? ' copy' : ' copies') + ' · ' + s.paper + ' · ' + SCALE_TXT[scale] + (s.orient !== 'auto' ? ' · ' + (s.orient === 'portrait' ? 'Portrait' : 'Landscape') : '')) : 'Your saved default · pick pages after upload',
       docKind: (String(s.fileName).match(/\.([a-z0-9]{2,4})$/i) || [0, 'PDF'])[1].toUpperCase().replace('JPEG', 'JPG'),
       docKindInk: isPhoto ? '#1D5FA8' : '#B42318',
-      a4Style: seg(s.paper === 'A4'), legalStyle: seg(s.paper === 'Legal'),
-      pickA4: () => this.setState({ paper: 'A4' }), pickLegal: () => this.setState({ paper: 'Legal' }),
+      letterStyle: seg(s.paper === 'Letter'), legalStyle: seg(s.paper === 'Legal'),
+      pickLetter: () => this.setState({ paper: 'Letter' }), pickLegal: () => this.setState({ paper: 'Legal' }),
       scaleALabel: 'Fit to page', scaleBLabel: isPhoto ? 'Fill page' : 'Actual size',
       scaleAStyle: seg(scale === 'fit'), scaleBStyle: seg(scale !== 'fit'),
       pickScaleA: () => this.setState({ scale: 'fit' }), pickScaleB: () => this.setState({ scale: isPhoto ? 'fill' : 'actual' }),
@@ -553,6 +554,10 @@ class Component extends DCLogic {
       isRange: s.mode === 'range', isCustom: s.mode === 'custom',
       from: s.from, to: s.to, copies: s.copies,
       rememberStation: s.rememberStation, rememberSettings: s.rememberSettings,
+      isColor: !!s.color, isDuplex: !!s.duplex, colorSwitch: sw(!!s.color), duplexSwitch: sw(!!s.duplex),
+      colorSub: s.color ? 'Color · $0.40 per side' : 'Black & white · $0.10 per side',
+      sidesSub: s.duplex ? 'Prints on front & back' : 'Prints on the front only',
+      toggleColor: () => this.setState({ color: !s.color }), toggleDuplex: () => this.setState({ duplex: !s.duplex }),
       stationSwitch: sw(s.rememberStation), settingsSwitch: sw(s.rememberSettings), payRadio: radio(true),
       allStyle: seg(s.mode === 'all'), rangeStyle: seg(s.mode === 'range'), customStyle: seg(s.mode === 'custom'),
       bwStyle: seg(!s.color), colorStyle: seg(s.color), singleStyle: seg(!s.duplex), doubleStyle: seg(s.duplex),

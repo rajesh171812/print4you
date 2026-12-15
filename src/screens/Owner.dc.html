@@ -435,12 +435,12 @@ class Component extends DCLogic {
     const t = THEMES[this.props.theme] || THEMES.navy;
     const s = this.state;
     const J = {
-      resume: { file: 'Resume_2026.pdf', name: 'Maya', code: '4821', meta: 'Pages 1–8 · Color · 2-sided · 2 copies', price: '$6.65', paid: false, status: 'printing', when: 'Started 11:43 am', pages: [1, 2, 3], color: true },
+      resume: { file: 'Resume_2026.pdf', name: 'Maya', code: '4821', meta: 'Pages 1–8 · Color · Front & back · 2 copies', price: '$6.65', paid: false, status: 'printing', when: 'Started 11:43 am', pages: [1, 2, 3], color: true },
       flyer: { file: 'Garden party flyer.png', name: 'Leo', code: '5208', meta: '1 page · Color · 10 copies', price: '$4.25', paid: true, status: 'queued', when: 'Next up', pages: [1], color: true },
-      thesis: { file: 'Thesis chapter 2.pdf', name: 'Priya', code: '6119', meta: '24 pages · B&W · 2-sided', price: '$2.65', paid: false, status: 'queued', when: '2nd in line', pages: [1, 2, 3], color: false },
+      thesis: { file: 'Thesis chapter 2.pdf', name: 'Priya', code: '6119', meta: '24 pages · B&W · Front & back', price: '$2.65', paid: false, status: 'queued', when: '2nd in line', pages: [1, 2, 3], color: false },
       tix: { file: 'Event tickets.pdf', name: 'Sam', code: '3157', meta: '1 page · Color · 2 copies', price: '$1.05', paid: true, status: 'ready', when: 'Ready 10:15 am', pages: [1], color: true },
       pass: { file: 'Boarding pass.pdf', name: 'Ana', code: '7740', meta: '1 page · Color', price: '$0.65', paid: false, status: 'ready', when: 'Ready 10:42 am', pages: [1], color: true },
-      tax: { file: 'Tax form.pdf', name: 'Chris', code: '2290', meta: '6 pages · B&W · 2-sided', price: '$0.85', paid: true, status: 'done', when: 'Delivered 4:10 pm', pages: [1, 2, 3], color: false }
+      tax: { file: 'Tax form.pdf', name: 'Chris', code: '2290', meta: '6 pages · B&W · Front & back', price: '$0.85', paid: true, status: 'done', when: 'Delivered 4:10 pm', pages: [1, 2, 3], color: false }
     };
     const P = typeof window !== 'undefined' && window.P4Y;
     const first = !!this.props.fresh || !!(P && P.isFresh());
@@ -458,7 +458,7 @@ class Component extends DCLogic {
         const list = o.pages ? String(o.pages).split(',').map(Number) : null;
         const pagesTxt = list ? (list.length === 1 ? 'Page ' + list[0] : 'Pages ' + list.join(', ')) : n === 1 ? '1 page' : (n !== o.to - o.from + 1 || (o.from === 1 && o.to === o.total)) ? (n + ' pages') : ('Pages ' + o.from + '–' + o.to);
         J[k] = { file: o.file, name: o.name || 'Customer', code: o.code, seq: o.seq || 0,
-          meta: pagesTxt + ' · ' + (o.color ? 'Color' : 'B&W') + (o.duplex ? ' · 2-sided' : '') + (o.copies > 1 ? ' · ' + o.copies + ' copies' : '')
+          meta: pagesTxt + ' · ' + (o.color ? 'Color' : 'B&W') + (o.duplex ? ' · Front & back' : '') + (o.copies > 1 ? ' · ' + o.copies + ' copies' : '')
             + (o.paper ? ' · ' + o.paper : '') + (o.scale === 'actual' ? ' · Actual size' : o.scale === 'fill' ? ' · Fill page' : o.paper ? ' · Fit to page' : '')
             + (o.orient === 'portrait' ? ' · Portrait' : o.orient === 'landscape' ? ' · Landscape' : ''),
           price: P.money(P.price(o)), paid: !!o.paid, status,
@@ -509,8 +509,8 @@ class Component extends DCLogic {
     // Real preview of the open order's file (live station only; fetched from the backend once, then cached).
     const PV = typeof window !== 'undefined' && window.__p4yPreview;
     const jobSrc = PV && P && P.remote && s.job && jd.id ? PV.orderSource(jd.id, jd.mime, jd.file) : null;
-    const jobLay = { paper: jd.paper || 'A4', scale: jd.scale || 'fit', orient: jd.orient || 'auto' };
-    const jobLayText = (jd.paper || 'A4') + ' · ' + ({ fit: 'Fit to page', actual: 'Actual size', fill: 'Fill page' }[jobLay.scale] || 'Fit to page')
+    const jobLay = { paper: jd.paper || 'Letter', scale: jd.scale || 'fit', orient: jd.orient || 'auto' };
+    const jobLayText = (jd.paper || 'Letter') + ' · ' + ({ fit: 'Fit to page', actual: 'Actual size', fill: 'Fill page' }[jobLay.scale] || 'Fit to page')
       + (jobLay.orient === 'auto' ? '' : ' · ' + (jobLay.orient === 'portrait' ? 'Portrait' : 'Landscape'));
     const navItems = [
       ['today', 'Today', 'M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
@@ -521,7 +521,7 @@ class Component extends DCLogic {
     ];
     const activeNav = v === 'match' || v === 'done' ? 'pickup' : v === 'alert' ? 'today' : v;
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
-    const capList = [['color', 'Color printing', 'Customers can choose color'], ['duplex', 'Double-sided', 'Automatic duplex unit'], ['legal', 'Legal size paper', 'Needs tray 2 loaded'], ['auto', 'Auto-accept orders', 'Print as soon as an order comes in']];
+    const capList = [['color', 'Color printing', 'Customers can choose color'], ['duplex', 'Front & back printing', 'Prints both sides automatically'], ['legal', 'Legal size paper', 'Needs tray 2 loaded'], ['auto', 'Auto-accept orders', 'Print as soon as an order comes in']];
     return {
       t,
       isToday: v === 'today', isQueue: v === 'queue', isPickup: v === 'pickup', isMatch: v === 'match', isDone: v === 'done', isAlert: v === 'alert', isEarnings: v === 'earnings', isStation: v === 'station',

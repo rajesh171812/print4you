@@ -187,12 +187,11 @@ function printOptions(name, job) {
   if (c) opts.push(c);
   var d = job.duplex ? pick(/duplex|2.?sided|two.?sided|dspr/i, /notumble|long/i) : pick(/duplex|2.?sided|two.?sided|dspr/i, /^(none|off|one)/i);
   if (d) opts.push(d);
-  // Paper size the customer chose (A4 or Legal), in standard and driver names.
-  if (job.paper === 'A4' || job.paper === 'Legal') {
-    opts.push('media=' + job.paper);
-    var ps = pick(/^(PageSize|PageRegion|media)$/i, job.paper === 'A4' ? /^A4$/i : /^Legal$/i);
-    if (ps && ps.indexOf('media=') !== 0) opts.push(ps);
-  }
+  // Paper size: US Letter unless the customer chose Legal (older orders may say A4), in standard and driver names.
+  var paper = (job.paper === 'Legal' || job.paper === 'A4') ? job.paper : 'Letter';
+  opts.push('media=' + paper);
+  var ps = pick(/^(PageSize|PageRegion|media)$/i, paper === 'A4' ? /^A4$/i : paper === 'Legal' ? /^(Legal|na_legal)/i : /^(Letter|na_letter|US.?Letter)/i);
+  if (ps && ps.indexOf('media=') !== 0) opts.push(ps);
   // Scale: fit to the printable area (default), actual size (100%), or fill the page (photos; edges cropped).
   if (job.scale === 'actual') opts.push('print-scaling=none');
   else if (job.scale === 'fill') opts.push('print-scaling=fill');
