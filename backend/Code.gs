@@ -24,8 +24,9 @@ const USER_COLS = ['username', 'name', 'email', 'role', 'status', 'password', 'p
 const ORDER_COLS = ['id', 'num', 'code', 'username', 'name', 'file', 'fileId', 'mime', 'size', 'total', 'pages', 'from', 'to', 'count',
   'color', 'duplex', 'copies', 'st', 'stName', 'stage', 'paid', 'printJob', 'printNote', 'printTry', 'placedAt', 'printingAt', 'readyAt',
   'collectedAt', 'cancelledAt', 'cancelledBy', 'updatedAt', 'paper', 'scale', 'orient'];
-// Print layout choices. Older orders without them print as A4 (printer default), fit to page, automatic orientation.
-const PAPERS = ['A4', 'Legal'];
+// Print layout choices. New orders are US Letter (or Legal); A4 stays valid so older orders print as placed.
+// Orders without a paper size print on Letter, fit to page, automatic orientation.
+const PAPERS = ['Letter', 'Legal', 'A4'];
 const SCALES = ['fit', 'actual', 'fill'];
 const ORIENTS = ['auto', 'portrait', 'landscape'];
 const EVENT_COLS = ['id', 'side', 'user', 'oid', 'kind', 'icon', 'title', 'body', 'cta', 'href', 'at', 'unread'];
@@ -400,7 +401,7 @@ function place_(me, o, file) {
       file: name, fileId: driveFile.getId(), mime: String(file.mime), size: bytes.length,
       total, pages: pages.join(','), from: pages[0], to: pages[pages.length - 1], count: pages.length,
       color: !!o.color, duplex: !!o.duplex && pages.length > 1, copies,
-      paper: pick_(o.paper, PAPERS, 'A4'), scale: pick_(o.scale, SCALES, 'fit'), orient: pick_(o.orient, ORIENTS, 'auto'),
+      paper: pick_(o.paper, PAPERS, 'Letter'), scale: pick_(o.scale, SCALES, 'fit'), orient: pick_(o.orient, ORIENTS, 'auto'),
       st: 'home', stName: st.name, stage: 'placed', paid: false, printJob: '', printNote: '',
       placedAt: now, printingAt: '', readyAt: '', collectedAt: '', cancelledAt: '', cancelledBy: '', updatedAt: now
     };

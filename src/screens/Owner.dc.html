@@ -509,8 +509,8 @@ class Component extends DCLogic {
     // Real preview of the open order's file (live station only; fetched from the backend once, then cached).
     const PV = typeof window !== 'undefined' && window.__p4yPreview;
     const jobSrc = PV && P && P.remote && s.job && jd.id ? PV.orderSource(jd.id, jd.mime, jd.file) : null;
-    const jobLay = { paper: jd.paper || 'A4', scale: jd.scale || 'fit', orient: jd.orient || 'auto' };
-    const jobLayText = (jd.paper || 'A4') + ' · ' + ({ fit: 'Fit to page', actual: 'Actual size', fill: 'Fill page' }[jobLay.scale] || 'Fit to page')
+    const jobLay = { paper: jd.paper || 'Letter', scale: jd.scale || 'fit', orient: jd.orient || 'auto' };
+    const jobLayText = (jd.paper || 'Letter') + ' · ' + ({ fit: 'Fit to page', actual: 'Actual size', fill: 'Fill page' }[jobLay.scale] || 'Fit to page')
       + (jobLay.orient === 'auto' ? '' : ' · ' + (jobLay.orient === 'portrait' ? 'Portrait' : 'Landscape'));
     const navItems = [
       ['today', 'Today', 'M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],

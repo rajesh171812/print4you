@@ -254,7 +254,7 @@ a{color:inherit}a:hover{opacity:.8}
           <div style="display: flex; align-items: center; gap: 12px">
             <div style="width: 84px; flex-shrink: 0; font-size: 14px; color: {{ t.muted }}">Paper</div>
             <div style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: {{ t.soft }}; padding: 3px; border-radius: 11px">
-              <button onClick="{{ pickA4 }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ a4Style }}">A4</button>
+              <button onClick="{{ pickLetter }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ letterStyle }}">Letter</button>
               <button onClick="{{ pickLegal }}" style="font: inherit; font-size: 14px; font-weight: 500; height: 36px; border: 0; border-radius: 9px; {{ legalStyle }}">Legal</button>
             </div>
           </div>
@@ -357,7 +357,7 @@ class Component extends DCLogic {
     for (let i = 1; i <= 12; i++) sel.push(pm === 'all' ? true : pm === 'custom' ? picked.indexOf(i) >= 0 : i <= 8);
     this.state = { sheet: props.sheet || 'none', hasDoc: !!props.hasDoc, uploading: !!props.uploading, progress: props.uploading ? 64 : 0, station: 0, rememberStation: true, rememberSettings: true,
       mode: pm, from: 1, to: 8, sel, color: true, duplex: true, copies: 2, cur: 0, curS: 0, total: 12, fileName: '', fileSize: 1.4 * 1024 * 1024,
-      paper: 'A4', scale: 'fit', orient: 'auto' };
+      paper: 'Letter', scale: 'fit', orient: 'auto' };
     this.entrySheet = props.sheet && props.sheet !== 'none' ? props.sheet : null;
     this.setMainStrip = (el) => { this.mainEl = el; };
     this.setSheetStrip = (el) => { this.sheetEl = el; };
@@ -518,8 +518,8 @@ class Component extends DCLogic {
       settingsSub: s.hasDoc ? ((s.duplex ? 'Double-sided' : 'Single-sided') + ' · ' + s.copies + (s.copies === 1 ? ' copy' : ' copies') + ' · ' + s.paper + ' · ' + SCALE_TXT[scale] + (s.orient !== 'auto' ? ' · ' + (s.orient === 'portrait' ? 'Portrait' : 'Landscape') : '')) : 'Your saved default · pick pages after upload',
       docKind: (String(s.fileName).match(/\.([a-z0-9]{2,4})$/i) || [0, 'PDF'])[1].toUpperCase().replace('JPEG', 'JPG'),
       docKindInk: isPhoto ? '#1D5FA8' : '#B42318',
-      a4Style: seg(s.paper === 'A4'), legalStyle: seg(s.paper === 'Legal'),
-      pickA4: () => this.setState({ paper: 'A4' }), pickLegal: () => this.setState({ paper: 'Legal' }),
+      letterStyle: seg(s.paper === 'Letter'), legalStyle: seg(s.paper === 'Legal'),
+      pickLetter: () => this.setState({ paper: 'Letter' }), pickLegal: () => this.setState({ paper: 'Legal' }),
       scaleALabel: 'Fit to page', scaleBLabel: isPhoto ? 'Fill page' : 'Actual size',
       scaleAStyle: seg(scale === 'fit'), scaleBStyle: seg(scale !== 'fit'),
       pickScaleA: () => this.setState({ scale: 'fit' }), pickScaleB: () => this.setState({ scale: isPhoto ? 'fill' : 'actual' }),
