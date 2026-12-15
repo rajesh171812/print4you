@@ -14,7 +14,7 @@ body{margin:0}
 a{color:inherit}a:hover{opacity:.8}
 </style>
 </helmet>
-<div style="width: 390px; height: 1460px; box-sizing: border-box; background: {{ t.bg }}; color: {{ t.ink }}; font-family: Geist, Inter, system-ui, sans-serif; display: flex; flex-direction: column; transition: background .3s, color .3s">
+<div style="position: relative; width: 390px; height: 1460px; box-sizing: border-box; background: {{ t.bg }}; color: {{ t.ink }}; font-family: Geist, Inter, system-ui, sans-serif; display: flex; flex-direction: column; transition: background .3s, color .3s">
   <div style="flex: 1; padding: 22px 24px 24px; display: flex; flex-direction: column">
     <h1 style="margin: 8px 0 0; font-size: 32px; font-weight: 600; letter-spacing: -0.035em">Settings</h1>
 
@@ -92,6 +92,9 @@ a{color:inherit}a:hover{opacity:.8}
     <div style="margin-top: 4px; font-size: 12px; color: {{ t.muted }}; text-align: center">Print4you · version 0.1 (mockup)</div>
   </div>
 
+  <sc-if value="{{ showFab }}" hint-placeholder-val="{{ true }}">
+    <button type="button" aria-label="Send feedback" style="position: absolute; right: 16px; bottom: 92px; z-index: 5; display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 16px 0 14px; border: 0; border-radius: 21px; background: #FFD400; color: #0F1222; font-family: Inter, Geist, system-ui, sans-serif; font-size: 14px; font-weight: 600; box-shadow: 0 8px 22px rgba(15,18,34,0.22)"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>Feedback</button>
+  </sc-if>
   <nav aria-label="Main" style="height: 78px; border-top: 1px solid {{ t.line }}; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 10px; box-sizing: border-box">
     <a href="LuxHome.dc.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: {{ t.muted }}">
       <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
@@ -127,6 +130,7 @@ class Component extends DCLogic {
       { key: 'news', label: 'Offers and news', sub: 'New stations and price changes' }
     ];
     return {
+      showFab: (typeof window === 'undefined' || !window.P4Y),
       t,
       toggles: rows.map((r) => ({ label: r.label, sub: r.sub, on: s[r.key], sw: sw(s[r.key]), line: t.line, muted: t.muted,
         flip: () => this.setState({ [r.key]: !s[r.key] }) })),
