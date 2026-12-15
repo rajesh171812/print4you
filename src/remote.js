@@ -203,6 +203,9 @@ export function createRemoteStore(base) {
     authState: () => auth,
     authError: () => authError,
     me: () => me,
+    // One-time welcome after a tester's first sign-in, remembered per account on this device.
+    welcomed() { try { return !me || localStorage.getItem('p4y-welcomed-' + me.username) === '1'; } catch (e) { return true; } },
+    markWelcomed() { try { if (me) localStorage.setItem('p4y-welcomed-' + me.username, '1'); } catch (e) {} emit(); },
     // Tester feedback (rating + two questions); the backend names the signed-in tester.
     sendFeedback: (d) => call('feedback', d),
     async signIn(username, password) {

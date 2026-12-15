@@ -110,5 +110,8 @@ export default function App() {
     setTimeout(() => window.location.replace('#/s/' + target), 0);
     return null;
   }
+  // A customer's first sign-in on this device opens with the welcome screen.
+  const me = P4Y.me && P4Y.me();
+  if (target === 'LuxHome' && me && me.role !== 'station' && P4Y.welcomed && !P4Y.welcomed()) return <ScreenView name="LuxWelcome" />;
   return <ScreenView name={target} />;
 }
