@@ -126,7 +126,7 @@ a{color:inherit}a:hover{opacity:.8}
                     <span style="display: block; font-size: 12px; color: {{ q.muted }}; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ q.name }} · {{ q.meta }}</span>
                     <span style="display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 8px; {{ q.payStyle }}">{{ q.pay }} · {{ q.price }}</span>
                   </button>
-                  <button onClick="{{ q.act }}" style="flex-shrink: 0; height: 36px; padding: 0 12px; border-radius: 11px; border: 1px solid {{ q.line }}; background: transparent; color: {{ q.ink }}; font: inherit; font-size: 13px; font-weight: 500">Start</button>
+                  <button onClick="{{ q.act }}" style="flex-shrink: 0; height: 36px; padding: 0 12px; border-radius: 11px; border: 1px solid {{ q.line }}; background: transparent; color: {{ q.ink }}; font: inherit; font-size: 13px; font-weight: 500">View</button>
                 </div>
               </sc-for>
             </div>
@@ -551,7 +551,7 @@ class Component extends DCLogic {
       supplies: SI ? [{ label: PS.name ? PS.name.replace(/_/g, ' ') : 'Printer', value: macOff ? 'Mac helper not running' : (PS.message || 'No problems reported'), pct: '0%', color: 'transparent', track: 'transparent', textColor: macOff || PS.state === 'error' || PS.state === 'stopped' ? '#B5483B' : t.muted }] :
         [['Paper', 62, '≈150 sheets', false], ['Black ink', 40, '40%', false], ['Color ink', 18, '18% · low', true]].map(([label, pct, value, low]) => ({ label, value, pct: pct + '%', color: low ? '#C9752E' : t.btn, track: t.line, textColor: low ? '#A35A1C' : t.muted })),
       np: nowId ? { on: true, head: 'Now printing', file: J[nowId].file, who: '· ' + J[nowId].name + ' · #' + J[nowId].code, sub: J[nowId].meta, steps: [['Queued', 1], ['Printing', 2], ['Ready for pickup', 3], ['Delivered', 4]].map(([label, i]) => ({ label, track: t.line, fill: t.btn, w: i === 1 ? '100%' : i === 2 ? '50%' : '0%', anim: i === 2 ? 'animation: oGrow 2.4s ease-in-out infinite alternate' : '', text: i === 2 ? ('color: ' + t.ink + '; font-weight: 600') : i === 1 ? ('color: ' + t.ink) : ('color: ' + t.muted) })), hasAction: false, actLabel: '', act: () => {}, view: () => this.setState({ view: 'queue', tab: 'printing', job: nowId }) }
-        : nextId ? { on: false, head: 'Printer is free', file: by('queued').length + ' waiting', who: '', sub: '', steps: [], hasAction: true, actLabel: 'Start next · ' + J[nextId].file, act: () => move(nextId, 'printing', 'printing'), view: () => {} }
+        : nextId ? { on: false, head: 'Printer is free', file: by('queued').length + ' waiting', who: '', sub: '', steps: [], hasAction: true, actLabel: 'View order · ' + J[nextId].file, act: () => this.setState({ view: 'queue', tab: 'queued', job: nextId }), view: () => {} }
         : { on: false, head: 'Printer is free', file: 'Nothing to print', who: '', sub: '', steps: [], hasAction: false, actLabel: '', act: () => {}, view: () => {} },
       showInk: !s.inkDismissed && !first && !SI,
       printerState: SI ? (macOff ? 'Mac offline' : PS.state === 'error' || PS.state === 'stopped' ? 'Needs attention' : PS.state === 'printing' ? 'Online · printing' : 'Online · idle') : (nowId ? 'Online · printing' : 'Online · idle'),
@@ -590,7 +590,8 @@ class Component extends DCLogic {
       queuedTasks: by('queued').slice(0, 3).map((k) => ({ file: J[k].file, name: J[k].name, meta: J[k].meta, price: J[k].price, pay: payText(J[k]), payStyle: payStyle(J[k]),
         aria: 'Open ' + J[k].file, bg: t.surface, line: t.line, muted: t.muted, ink: t.ink,
         open: () => this.setState({ view: 'queue', tab: 'queued', job: k }),
-        act: () => { if (P) { P.setStage(k, 'printing'); if (window.__p4yNotice) window.__p4yNotice({ kind: 'info', icon: 'printer', title: 'Printing started', body: J[k].file + ' · ' + J[k].name + ' · #' + J[k].code }); } } })),
+        // Orders are checked first: "View" opens the order, and printing starts from there.
+        act: () => this.setState({ view: 'queue', tab: 'queued', job: k }) })),
       readyRows: by('ready').map((k) => ({ code: J[k].code, name: J[k].name, file: J[k].file, meta: payText(J[k]) + ' · ' + J[k].when, price: J[k].price, line: t.line, soft: t.soft, muted: t.muted })),
       tabs: tabList.map(([id, label, ids]) => ({ label: label + ' ' + ids.length, name: label, count: ids.length, style: s.tab === id ? ('background: ' + t.surface + '; color: ' + t.ink + '; box-shadow: 0 1px 3px rgba(0,0,0,0.14)') : ('background: transparent; color: ' + t.muted), pick: () => this.setState({ tab: id }) })),
       jobsEmpty: curTab[2].length === 0,
