@@ -793,22 +793,22 @@ function emailHtml_(m) {
     '<tr><td style="padding:12px 0;border-top:1px solid ' + k.line + ';font:14px/20px ' + k.sans + ';color:' + k.muted + ';vertical-align:top;width:40%">' + esc_(r[0]) + '</td>' +
     '<td style="padding:12px 0;border-top:1px solid ' + k.line + ';font:600 14px/20px ' + k.sans + ';color:' + k.ink + ';text-align:right;vertical-align:top">' + esc_(r[1]) + '</td></tr>').join('');
   const code = m.code ? (
-    '<tr><td style="padding:24px 0 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + k.peach + ';border-radius:14px"><tr><td align="center" style="padding:20px 16px">' +
-    '<div style="font:600 12px/16px ' + k.sans + ';letter-spacing:.12em;text-transform:uppercase;color:' + k.navy + '">Pickup code</div>' +
-    '<div style="font:700 44px/52px ' + k.sans + ';letter-spacing:.24em;color:' + k.ink + ';padding-left:.24em">' + esc_(m.code) + '</div>' +
-    '<div style="font:14px/20px ' + k.sans + ';color:' + k.navy + '">Show this at the station</div></td></tr></table></td></tr>') : '';
+    '<tr><td style="padding:24px 0 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + k.pink + ';border-radius:14px"><tr><td align="center" style="padding:20px 16px">' +
+    '<div style="font:600 12px/16px ' + k.sans + ';letter-spacing:.12em;text-transform:uppercase;color:#FFFFFF">Pickup code</div>' +
+    '<div style="font:700 44px/52px ' + k.sans + ';letter-spacing:.24em;color:#FFFFFF;padding-left:.24em">' + esc_(m.code) + '</div>' +
+    '<div style="font:14px/20px ' + k.sans + ';color:#FFFFFF">Show this at the station</div></td></tr></table></td></tr>') : '';
   const cta = m.cta ? (
     '<tr><td style="padding:24px 0 4px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:' + k.navy + ';border-radius:12px">' +
     '<a href="' + esc_(m.cta.href) + '" style="display:inline-block;padding:14px 24px;font:600 15px/20px ' + k.sans + ';color:#FFFFFF;text-decoration:none;border-radius:12px">' + esc_(m.cta.label) + ' &rarr;</a>' +
     '</td></tr></table></td></tr>') : '';
   const creds = m.creds ? (
-    '<tr><td style="padding:24px 0 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + k.peach + ';border-radius:14px"><tr><td style="padding:18px 20px">' +
-    '<div style="font:600 12px/16px ' + k.sans + ';letter-spacing:.12em;text-transform:uppercase;color:' + k.navy + ';padding-bottom:10px">Your sign-in</div>' +
+    '<tr><td style="padding:24px 0 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + k.pink + ';border-radius:14px"><tr><td style="padding:18px 20px">' +
+    '<div style="font:600 12px/16px ' + k.sans + ';letter-spacing:.12em;text-transform:uppercase;color:#FFFFFF;padding-bottom:10px">Your sign-in</div>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
-    '<tr><td style="font:14px/20px ' + k.sans + ';color:' + k.navy + ';width:40%">Username</td>' +
+    '<tr><td style="font:14px/20px ' + k.sans + ';color:#FFFFFF;width:40%">Username</td>' +
     '<td style="text-align:right"><span style="display:inline-block;background:#FFFFFF;border-radius:8px;padding:6px 12px;font:600 17px/22px Menlo,Consolas,\'Courier New\',monospace;color:' + k.ink + ';letter-spacing:.02em">' + esc_(m.creds.username) + '</span></td></tr>' +
-    '<tr><td style="padding:12px 0 0;font:14px/20px ' + k.sans + ';color:' + k.navy + ';vertical-align:top">Password</td>' +
-    '<td style="padding:12px 0 0;text-align:right;font:14px/20px ' + k.sans + ';color:' + k.navy + '">Sent to you separately.<br>We never email passwords.</td></tr>' +
+    '<tr><td style="padding:12px 0 0;font:14px/20px ' + k.sans + ';color:#FFFFFF;vertical-align:top">Password</td>' +
+    '<td style="padding:12px 0 0;text-align:right;font:14px/20px ' + k.sans + ';color:#FFFFFF">Sent to you separately.<br>We never email passwords.</td></tr>' +
     '</table></td></tr></table></td></tr>') : '';
   const steps = m.steps ? (
     '<tr><td style="padding:28px 0 4px;font:600 12px/16px ' + k.sans + ';letter-spacing:.1em;text-transform:uppercase;color:' + k.muted + '">How it works</td></tr>' +
