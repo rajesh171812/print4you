@@ -63,3 +63,10 @@ button { cursor: pointer; }
 @keyframes p4yFbFade { from { opacity: 0; } }
 @keyframes p4yFbUp { from { transform: translateY(40px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #p4y-fb, #p4y-fb .fb-card { animation: none; } }
+
+/* Floating Feedback button (customer screens with the bottom menu) */
+.p4y-fab { position: absolute; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 45; display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 16px 0 14px; border: 0; border-radius: 21px; background: #FFD400; color: #0F1222; font: 600 14px Inter, Geist, system-ui, sans-serif; box-shadow: 0 8px 22px rgba(15,18,34,0.22); cursor: pointer; transition: transform .2s ease, opacity .2s ease; animation: p4yFabIn .35s cubic-bezier(.2,.9,.3,1.2) both; }
+.p4y-fab:active { transform: scale(.96); }
+.p4y-fab:focus-visible { outline: 3px solid #0F1222; outline-offset: 2px; }
+.p4y-fab.is-hidden { animation: none; opacity: 0; transform: scale(.9); pointer-events: none; visibility: hidden; transition: opacity .2s ease, transform .2s ease, visibility 0s .2s; }
+@keyframes p4yFabIn { from { opacity: 0; transform: translateY(10px) scale(.9); } to { opacity: 1; transform: none; } }

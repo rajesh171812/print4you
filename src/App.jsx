@@ -29,6 +29,30 @@ function realRoute(route) {
 
 const BG = { onyx: '#F6F4EF', midnight: '#0E1115', sage: '#F2F3EE', navy: '#F4F5F7' };
 
+// Customer screens with the bottom menu get a floating Feedback button above it.
+const FAB_SCREENS = ['LuxHome', 'LuxOrders', 'LuxOrdersDrafts', 'LuxSettings', 'LuxFirstTime'];
+
+function FeedbackFab() {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const dev = document.querySelector('.device');
+    if (!dev) return undefined;
+    // Step aside while a sheet, dialog or the feedback form is open.
+    const check = () => setHidden(!!dev.querySelector('[role="dialog"], [role="alertdialog"], #p4y-fb'));
+    const mo = new MutationObserver(check);
+    mo.observe(dev, { childList: true, subtree: true });
+    check();
+    return () => mo.disconnect();
+  }, []);
+  return (
+    <button type="button" className={'p4y-fab' + (hidden ? ' is-hidden' : '')} aria-hidden={hidden} tabIndex={hidden ? -1 : 0}
+      onClick={() => P4Y.openFeedback && P4Y.openFeedback({ context: 'Floating button · ' + ((window.location.hash || '').replace('#/s/', '') || 'app') })}>
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>
+      Feedback
+    </button>
+  );
+}
+
 function ScreenView({ name }) {
   const Screen = getScreen(name);
   const [, bump] = useState(0);
@@ -40,6 +64,7 @@ function ScreenView({ name }) {
       {!REMOTE && <a className="all-link" href="#/">← All scenarios</a>}
       <div className="device" key={name} style={theme ? { background: BG[theme] } : undefined}>
         <Screen __fill {...(theme ? { theme } : {})} />
+        {FAB_SCREENS.indexOf(name) >= 0 && <FeedbackFab />}
       </div>
     </div>
   );
