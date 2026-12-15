@@ -763,6 +763,30 @@ function emailFeedback_(f) {
   };
 }
 
+// Account created: sent to a friend once the owner has set up their username and password.
+function emailAccount_(u, d) {
+  const first = String(u.name || u.username).split(' ')[0];
+  return {
+    audience: 'customer',
+    subject: 'Welcome to Print4you · your account is ready',
+    preheader: 'Hi ' + first + ', here’s how to sign in and send your first print to ' + d.station + '.',
+    eyebrow: 'Account created',
+    title: 'Welcome, ' + first + '. You’re in',
+    intro: 'You’re one of the first people testing Print4you. Upload a PDF or photo from your phone, and pick it up printed at ' + d.station + '. No queue, no cables.',
+    creds: { username: u.username, password: d.password },
+    cta: { label: 'Sign in to Print4you', href: appUrl_('LuxHome') },
+    steps: [
+      ['Upload', 'Sign in and add a PDF or photo, up to 20 MB.'],
+      ['Choose', 'Pick pages, colour, sides, paper and copies. You see a preview before you order.'],
+      ['Wait for the email', 'The station checks every order, then we email you when it’s printing and when it’s ready.'],
+      ['Collect', 'Show your pickup code at ' + d.station + ' and pay there.']
+    ],
+    rows: [['Beta limit', d.maxPages + ' pages and ' + d.maxCopies + ' copies per order'], ['Files', 'PDFs and photos'], ['Paper', 'A4 or Legal'], ['Payment', 'At pickup only']],
+    rowsTitle: 'Good to know',
+    note: 'Keep this email to yourself: it has your password. Forgot it or want a new one? Just reply and we’ll reset it.'
+  };
+}
+
 function emailHtml_(m) {
   const k = MAIL_;
   const rows = (m.rows || []).map((r, i) =>
@@ -777,6 +801,22 @@ function emailHtml_(m) {
     '<tr><td style="padding:24px 0 4px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:' + k.navy + ';border-radius:12px">' +
     '<a href="' + esc_(m.cta.href) + '" style="display:inline-block;padding:14px 24px;font:600 15px/20px ' + k.sans + ';color:#FFFFFF;text-decoration:none;border-radius:12px">' + esc_(m.cta.label) + ' &rarr;</a>' +
     '</td></tr></table></td></tr>') : '';
+  const creds = m.creds ? (
+    '<tr><td style="padding:24px 0 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + k.peach + ';border-radius:14px"><tr><td style="padding:18px 20px">' +
+    '<div style="font:600 12px/16px ' + k.sans + ';letter-spacing:.12em;text-transform:uppercase;color:' + k.navy + ';padding-bottom:10px">Your sign-in</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+    [['Username', m.creds.username], ['Password', m.creds.password]].map((r, i) =>
+      '<tr><td style="padding:' + (i ? '10px' : '0') + ' 0 0;font:14px/20px ' + k.sans + ';color:' + k.navy + ';width:40%">' + r[0] + '</td>' +
+      '<td style="padding:' + (i ? '10px' : '0') + ' 0 0;text-align:right"><span style="display:inline-block;background:#FFFFFF;border-radius:8px;padding:6px 12px;font:600 17px/22px Menlo,Consolas,\'Courier New\',monospace;color:' + k.ink + ';letter-spacing:.02em">' + esc_(r[1]) + '</span></td></tr>').join('') +
+    '</table></td></tr></table></td></tr>') : '';
+  const steps = m.steps ? (
+    '<tr><td style="padding:28px 0 4px;font:600 12px/16px ' + k.sans + ';letter-spacing:.1em;text-transform:uppercase;color:' + k.muted + '">How it works</td></tr>' +
+    m.steps.map((st, i) =>
+      '<tr><td style="padding:10px 0 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr>' +
+      '<td style="vertical-align:top;padding-right:12px"><div style="width:26px;height:26px;border-radius:13px;background:' + k.navy + ';color:#FFFFFF;font:600 13px/26px ' + k.sans + ';text-align:center">' + (i + 1) + '</div></td>' +
+      '<td style="vertical-align:top;font:14px/21px ' + k.sans + ';color:' + k.ink + '"><strong>' + esc_(st[0]) + '.</strong> <span style="color:' + k.muted + '">' + esc_(st[1]) + '</span></td>' +
+      '</tr></table></td></tr>').join('')) : '';
+  const rowsTitle = m.rowsTitle ? '<tr><td style="padding:28px 0 0;font:600 12px/16px ' + k.sans + ';letter-spacing:.1em;text-transform:uppercase;color:' + k.muted + '">' + esc_(m.rowsTitle) + '</td></tr>' : '';
   const note = m.note ? '<tr><td style="padding:16px 0 0;font:14px/21px ' + k.sans + ';color:' + k.muted + '">' + esc_(m.note) + '</td></tr>' : '';
   const why = m.audience === 'station'
     ? 'You’re getting this because you run a Print4you station.'
@@ -796,9 +836,10 @@ function emailHtml_(m) {
     '<tr><td style="font:600 12px/16px ' + k.sans + ';letter-spacing:.1em;text-transform:uppercase;color:' + k.muted + ';padding-bottom:8px">' + esc_(m.eyebrow) + '</td></tr>' +
     '<tr><td style="font:600 28px/34px ' + k.serif + ';color:' + k.ink + ';letter-spacing:-.01em;padding-bottom:10px">' + esc_(m.title) + '</td></tr>' +
     '<tr><td style="font:16px/24px ' + k.sans + ';color:' + k.ink + '">' + esc_(m.intro) + '</td></tr>' +
-    code +
-    '<tr><td style="padding-top:20px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rows + '</table></td></tr>' +
-    cta + note +
+    (m.creds
+      // Welcome email: sign-in first, then the button, how it works and the beta basics.
+      ? creds + cta + steps + rowsTitle + '<tr><td style="padding-top:8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rows + '</table></td></tr>' + note
+      : code + '<tr><td style="padding-top:20px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rows + '</table></td></tr>' + cta + note) +
     '</table></td></tr></table>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px"><tr><td style="padding:20px 32px;font:12px/18px ' + k.sans + ';color:' + k.muted + ';text-align:center">' +
     '<strong style="color:' + k.ink + '">Print4you</strong> · Print anything. Collect nearby.<br>' + esc_(why) + '</td></tr></table>' +
@@ -808,8 +849,11 @@ function emailHtml_(m) {
 function emailText_(m) {
   const lines = [m.title, '', m.intro, ''];
   if (m.code) lines.push('PICKUP CODE: ' + m.code, 'Show this at the station.', '');
+  if (m.creds) lines.push('Username: ' + m.creds.username, 'Password: ' + m.creds.password, '');
+  if (m.creds && m.cta) lines.push(m.cta.label + ': ' + m.cta.href, '');
+  if (m.steps) { lines.push('How it works'); m.steps.forEach((st, i) => lines.push((i + 1) + '. ' + st[0] + ': ' + st[1])); lines.push(''); }
   (m.rows || []).forEach((r) => lines.push(r[0] + ': ' + r[1]));
-  if (m.cta) lines.push('', m.cta.label + ': ' + m.cta.href);
+  if (m.cta && !m.creds) lines.push('', m.cta.label + ': ' + m.cta.href);
   if (m.note) lines.push('', m.note);
   lines.push('', '—', 'Print4you · Print anything. Collect nearby.');
   return lines.join('\n');
