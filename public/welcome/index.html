@@ -28,6 +28,9 @@ h2{font-size:clamp(32px,4.4vw,52px)}p{margin:0}a{color:inherit}
 .btn.sec{border:2px solid var(--ink)}
 .rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+.hero>div:first-child{position:relative;z-index:2}
+@media(max-width:860px){.hero .stage{margin-top:56px}}
+.kind{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:18px 0 -6px}
 </style>
 </head>
 <body>
@@ -44,7 +47,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 </style>
 <nav id="nav">
 <a class="logo" href="#top" aria-label="Print4you beta, home"><svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><circle cx="40" cy="42" r="20" fill="#00B8F0"/><circle cx="60" cy="42" r="20" fill="#FF2E93"/><circle cx="50" cy="59" r="20" fill="#FFD400"/></svg><span>Print<b>4</b>you</span><span class="beta">Beta</span></a>
-<div class="links"><a href="#how">How to test</a><a href="#faq">FAQ</a><a href="#share">Feedback</a></div>
+<div class="links"><a href="#what">What is it</a><a href="#how">How to test</a><a href="#faq">FAQ</a><a href="#share">Feedback</a></div>
 <a class="btn pri" href="https://print4you-three.vercel.app/#/s/LuxHome">Open the app</a>
 </nav>
 
@@ -77,8 +80,9 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 <header class="band hero wrap" id="top">
 <div>
 <p class="tester rv"><i></i>You’re one of the first Print4you testers</p>
+<p class="kind rv">A print-and-pickup app</p>
 <h1 class="rv">Help me test<br><span class="ink">Print4you.</span></h1>
-<p class="lede rv">Send a PDF or photo from your phone and collect the printout nearby with a 4-digit code. No queue, no shut shop, no ID on a stranger’s WhatsApp. For now, every order prints at my home station in Concord, NC.</p>
+<p class="lede rv">Send a PDF or photo from your phone and collect the printout nearby with a 4-digit code. No printer at home, no ink, no trip to a print store. For now, every order prints at my home station (the printer at my place) in Concord, NC.</p>
 <div class="cta rv"><a class="btn pri" href="https://print4you-three.vercel.app/#/s/LuxHome">Open Print4you →</a><a class="btn sec" href="#how">▶ Watch the demo</a></div>
 <p class="nodl rv">Works in your phone’s browser. No download needed.</p>
 <p class="access rv">No login yet? Email <a href="mailto:print4you.beta@gmail.com?subject=Print4you%20beta%20access">print4you.beta@gmail.com</a> and I’ll set you up.</p>
@@ -103,13 +107,38 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 .ticker:hover .track{animation-play-state:paused}
 @keyframes tick{to{transform:translateX(-50%)}}
 </style>
-<div class="ticker" aria-label="Problems Print4you solves: shops shut at 8 pm, queues before class, ID on a stranger’s WhatsApp, home printer ink dried up, delivery apps charge four to nine times more">
+<div class="ticker" aria-label="Problems Print4you solves: the print store closed at 7 pm, the library printer is out of order, emailing your ID to a store counter, home printer ink dried up, 40 dollars of ink to print one page">
 <div class="track" aria-hidden="true">
-<span>The xerox shop shut at 8 pm</span><span>A queue of 15 before class</span><span>Your Aadhaar on a stranger’s WhatsApp</span><span>Home printer ink dried up again</span><span>Delivery apps charge 4–9× the shop</span>
-<span>The xerox shop shut at 8 pm</span><span>A queue of 15 before class</span><span>Your Aadhaar on a stranger’s WhatsApp</span><span>Home printer ink dried up again</span><span>Delivery apps charge 4–9× the shop</span>
+<span>The print store closed at 7 pm</span><span>The library printer is “out of order” again</span><span>Emailing your ID to a store counter</span><span>Home printer ink dried up again</span><span>$40 of ink to print one page</span>
+<span>The print store closed at 7 pm</span><span>The library printer is “out of order” again</span><span>Emailing your ID to a store counter</span><span>Home printer ink dried up again</span><span>$40 of ink to print one page</span>
 </div>
 </div>
 
+
+<section class="band plan" id="what">
+<div class="wrap">
+<div class="intro rv">
+<p class="kind">What is Print4you</p>
+<h2>Print from your phone. Pick it up nearby.</h2>
+<p>Print4you lets you send a PDF or photo from your phone to a printer near you, called a station. You choose pages, color, sides and copies, see a preview, and place the order. You get an email when it’s ready, then show a 4-digit code to collect it. No printer, no ink, no store hours.</p>
+</div>
+<ol class="flow rv">
+<li><span style="background:var(--c)">1</span>Upload</li>
+<li><span style="background:var(--m)">2</span>Customize</li>
+<li><span style="background:var(--y)">3</span>Pick a station</li>
+<li><span style="background:var(--ink);color:var(--bg)">4</span>Collect with a code</li>
+</ol>
+<div class="pnext">
+<div class="intro rv">
+<p class="kind">The bigger plan</p>
+<h3 class="ph">Turn an idle printer into extra money.</h3>
+<p>Most home printers sit unused until the ink dries up. With Print4you, anyone with a printer can become a station, from a local print shop to your neighbor down the street. People nearby send their prints, you print them, and you get paid for every order.</p>
+<p class="now"><b>Where we are now:</b> today there’s one station, my home printer in Concord, NC. You’re helping me test it before more stations join.</p>
+<a class="btn sec" href="mailto:print4you.beta@gmail.com?subject=I%27d%20like%20to%20run%20a%20station">Want to run a station? Tell me</a>
+</div>
+</div>
+</div>
+</section>
 
 <style>
 .intro{max-width:780px}.intro p{color:var(--soft);font-size:19px;margin-top:16px}
@@ -154,7 +183,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 </div>
 <div class="ss">
 <article class="rv"><span class="n" style="background:var(--c)">1</span><h3>Upload</h3><p>A PDF or photo (PNG, JPG, WebP), up to 20 MB. Save Word files as PDF first.</p></article>
-<article class="rv" style="transition-delay:.06s"><span class="n" style="background:var(--m)">2</span><h3>Customise</h3><p>Pages, colour or black &amp; white, sides and copies. Paper Letter or Legal, fit or actual size, portrait or landscape. You see a real preview first.</p></article>
+<article class="rv" style="transition-delay:.06s"><span class="n" style="background:var(--m)">2</span><h3>Customize</h3><p>Pages, color or black &amp; white, sides and copies. Paper Letter or Legal, fit or actual size, portrait or landscape. You see a real preview first.</p></article>
 <article class="rv" style="transition-delay:.12s"><span class="n" style="background:var(--y)">3</span><h3>Pick a station</h3><p>Choose Home Station and place the order. I check it, then send it to the printer.</p></article>
 <article class="rv" style="transition-delay:.18s"><span class="n" style="background:#F7F6F2;border:2px solid #0F1222">4</span><h3>Collect</h3><p>You get an email at each step and when it’s ready. Show your 4-digit code to collect. Printing is free while we test.</p></article>
 </div>
@@ -181,9 +210,21 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 </section>
 
 
-
-
 <style>
+.plan{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:36px 0 clamp(48px,6vw,80px)}
+.flow li{display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:16px;background:var(--bg);border:1px solid var(--line);font-weight:600;position:relative}
+.flow li span{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:600 16px Fraunces,Georgia,serif;color:#0F1222}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--soft);font-size:14px;z-index:1}
+.plan .ph{font-size:clamp(28px,3.4vw,42px);line-height:1.1}
+.plan .now{background:var(--bg);border-left:4px solid var(--y);padding:12px 16px;border-radius:0 12px 12px 0;font-size:16px}
+.plan .now b{color:var(--ink)}
+@media(max-width:860px){.flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.flow li{padding:12px;gap:10px;font-size:15px}.flow li span{width:28px;height:28px;font-size:14px}.flow li::after{display:none}}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,5vw,72px);align-items:center}
+.plan .kind{margin:0 0 12px}
+.plan h2{font-size:clamp(34px,4.4vw,56px);line-height:1.05}
+.plan .btn{margin-top:28px}
+@media(max-width:860px){.pgrid{grid-template-columns:1fr}}
 .faq{max-width:860px;margin:40px auto 0}
 .faq details{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;font:600 clamp(19px,2vw,22px)/1.3 Fraunces,Georgia,serif;cursor:pointer;min-height:44px}
@@ -201,17 +242,16 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 <div class="intro rv" style="margin:0 auto;text-align:center"><h2>Questions testers ask</h2></div>
 <div class="faq">
 <details name="faq" open><summary>What’s my role as a tester?<i></i></summary><p>Use Print4you for real prints, then tell me what was confusing, slow or broken, and what you’d change. Your feedback decides what gets fixed and built next, so honest is better than polite.</p></details>
-<details name="faq"><summary>What problem is Print4you solving?<i></i></summary><p>Printing a few pages shouldn’t mean a trip to a shop that might be shut, a queue, or sending your ID to a stranger’s WhatsApp. With Print4you you send it from your phone and collect it nearby with a code.</p></details>
-<details name="faq"><summary>Why not just use a print shop?<i></i></summary><p>The shop works until it’s closed, busy, or you’d rather not hand over your documents. With Print4you you order any time, it’s ready when you arrive, and your file goes only to the station and is deleted after pickup.</p></details>
+<details name="faq"><summary>Why not just go to a print store?<i></i></summary><p>A store works until it’s closed, there’s a line, or you’d rather not hand over your documents. With Print4you you order any time, it’s ready when you arrive, and your file goes only to the station and is deleted after pickup.</p></details>
 <details name="faq"><summary>What if something goes wrong?<i></i></summary><p>Tell me straight away, by replying to any order email or writing to print4you.beta@gmail.com. Most of all, I want to hear about your experience with the app, so please <a class="fbopen" href="mailto:print4you.beta@gmail.com?subject=Feedback">share your feedback</a> too.</p></details>
 <details name="faq"><summary>Do I need to download an app?<i></i></summary><p>No. Print4you runs in your phone’s browser. Open the link, sign in, and add it to your home screen if you like.</p></details>
 <details name="faq"><summary>How do I sign in?<i></i></summary><p>Use the login I sent you. There’s no sign-up during the pilot. If you can’t get in or need a new password, message me.</p></details>
-<details name="faq"><summary>What can I print?<i></i></summary><p>PDFs and photos (PNG, JPG, WebP) up to 20 MB, in colour or black &amp; white, front only or front &amp; back. Paper sizes for now: US Letter and Legal only. You can choose fit to page or actual size, and portrait or landscape, and you’ll see a preview of your real pages before you order. Save Word files as PDF first.</p></details>
+<details name="faq"><summary>What can I print?<i></i></summary><p>PDFs and photos (PNG, JPG, WebP) up to 20 MB, in color or black &amp; white, front only or front &amp; back. Paper sizes for now: US Letter and Legal only. You can choose fit to page or actual size, and portrait or landscape, and you’ll see a preview of your real pages before you order. Save Word files as PDF first.</p></details>
 <details name="faq"><summary>How much does it cost?<i></i></summary><p>Nothing. Printing is free during testing. The app still shows a price on each order, but you won’t be charged. Right now I’m testing how orders from different people reach my home printer.</p></details>
-<details name="faq"><summary>What happens to my file?<i></i></summary><p>It goes to the station only, and it’s removed 2 days after your order is collected or cancelled.</p></details>
+<details name="faq"><summary>What happens to my file?<i></i></summary><p>It goes to the station only, and it’s removed 2 days after your order is collected or canceled.</p></details>
 <details name="faq"><summary>The station shows Closed. Can I still order?<i></i></summary><p>Yes. Your order waits in the queue and I’ll print it when the station opens. You’ll get an email when it’s ready.</p></details>
 <details name="faq"><summary>Can I cancel?<i></i></summary><p>Yes, while it’s still in the queue. Once printing starts, message me.</p></details>
-<details name="faq"><summary>Can I run a station too?<i></i></summary><p>That’s the plan. Anyone with a printer could become a station and earn from it. Tell me if you’re interested and I’ll add you to the list.</p></details>
+<details name="faq"><summary>Can I run a station too?<i></i></summary><p>That’s the plan. Anyone with a printer, from a local shop to a neighbor with one at home, could become a station and earn from every order. Tell me if you’re interested and I’ll add you to the list.</p></details>
 </div>
 </div>
 </section>
