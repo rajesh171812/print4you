@@ -3,6 +3,7 @@
 // need to know which one they are talking to. Data is fetched on sign-in, then checked
 // every few seconds while the app is open, and right after every change.
 import { banner, toast } from './toast.js';
+import { askAfterPickup } from './feedback.js';
 
 const API = import.meta.env.VITE_P4Y_API || '';
 export const REMOTE = !!API;
@@ -118,6 +119,10 @@ export function createRemoteStore(base) {
     if (data.station) station = data.station;
     const next = {};
     (data.orders || []).forEach((r) => { next[r.id] = shape(r); });
+    // A customer's order that has just been collected: ask once how it went.
+    if (!first && me && me.role !== 'station' && screenSide() === 'customer') {
+      Object.keys(next).forEach((k) => { if (next[k].stage === 'collected' && orders[k] && orders[k].stage !== 'collected') askAfterPickup(next[k]); });
+    }
     // Keep an order that is still being uploaded on screen.
     Object.keys(orders).forEach((k) => { if (orders[k].pending) next[k] = orders[k]; });
     orders = next;
@@ -198,6 +203,8 @@ export function createRemoteStore(base) {
     authState: () => auth,
     authError: () => authError,
     me: () => me,
+    // Tester feedback (rating + two questions); the backend names the signed-in tester.
+    sendFeedback: (d) => call('feedback', d),
     async signIn(username, password) {
       auth = 'checking'; authError = ''; emit();
       try {
