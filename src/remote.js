@@ -233,7 +233,7 @@ export function createRemoteStore(base) {
     start() { if (auth === 'checking' || auth === 'offline') { auth = 'checking'; emit(); sync(true); } },
 
     // ---- orders ----
-    stations: () => [{ name: station.name, dist: station.open ? 'Open now' : 'Closed right now', hours: station.open ? 'Pay when you collect' : 'Orders wait in the queue', meta: 'Color · Double-sided' }],
+    stations: () => [{ name: station.name, dist: station.open ? 'Open now' : 'Closed right now', hours: station.open ? 'Pay when you collect' : 'Orders wait in the queue', meta: 'Color · Front & back' }],
     stationInfo: () => station,
     limits: () => station.limits || { pages: 2, copies: 2 },
     setOpen(open) { station = Object.assign({}, station, { open: open && station.helper !== false, closedBy: open ? (station.helper === false ? 'mac' : '') : 'owner' }); emit(); change('setOpen', { open }); },

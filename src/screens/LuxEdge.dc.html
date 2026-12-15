@@ -188,7 +188,7 @@ class Component extends DCLogic {
       opts: (c0.options || []).map(([label, sub], i) => ({ label, sub, muted: t.muted, bg: this.state.opt === i ? t.soft : t.surface,
         border: this.state.opt === i ? ('border: 1.5px solid ' + t.ink) : ('border: 1px solid ' + t.line),
         radio: radio(this.state.opt === i), checkInk: this.state.opt === i ? t.onBtn : 'transparent', pick: () => this.setState({ opt: i }) })),
-      receiptRows: [['File', 'Tax form.pdf'], ['Station', 'Home Station'], ['Print', '6 pages · B&W · 2-sided'], ['6 sides × $0.10', '$0.60'], ['Service fee', '$0.25'], ['Paid with', 'Visa •••• 4242']].map(([label, value], i) => ({ label, value, labelInk: t.muted, style: i === 3 ? ('border-top: 1px dashed ' + t.line + '; margin-top: 4px; padding-top: 14px') : '' }))
+      receiptRows: [['File', 'Tax form.pdf'], ['Station', 'Home Station'], ['Print', '6 pages · B&W · Front & back'], ['6 sides × $0.10', '$0.60'], ['Service fee', '$0.25'], ['Paid with', 'Visa •••• 4242']].map(([label, value], i) => ({ label, value, labelInk: t.muted, style: i === 3 ? ('border-top: 1px dashed ' + t.line + '; margin-top: 4px; padding-top: 14px') : '' }))
     };
   }
 }

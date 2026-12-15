@@ -423,7 +423,7 @@ function range_(a, b) { const r = []; for (let i = Number(a); i <= Number(b); i+
 
 function summary_(o) {
   const n = Number(o.count), c = Number(o.copies);
-  return (n === 1 ? 'page ' : 'pages ') + o.pages + ' · ' + (bool_(o.color) ? 'color' : 'B&W') + (bool_(o.duplex) ? ' · 2-sided' : '') + ' · ' + c + (c === 1 ? ' copy' : ' copies');
+  return (n === 1 ? 'page ' : 'pages ') + o.pages + ' · ' + (bool_(o.color) ? 'color' : 'B&W') + (bool_(o.duplex) ? ' · front & back' : '') + ' · ' + c + (c === 1 ? ' copy' : ' copies');
 }
 
 function int_(v, min, max) {
@@ -651,7 +651,7 @@ function printLine_(o) {
   const run = list.length > 1 && list.every((p, i) => Number(p) === Number(list[0]) + i);
   const parts = [(n === 1 ? 'Page ' : 'Pages ') + (run ? list[0] + '–' + list[list.length - 1] : list.join(', ')),
     /^true$/i.test(String(o.color)) ? 'Colour' : 'Black & white'];
-  if (/^true$/i.test(String(o.duplex))) parts.push('2-sided');
+  if (/^true$/i.test(String(o.duplex))) parts.push('front & back');
   if (o.paper) parts.push(String(o.paper));
   if (o.scale && o.scale !== 'fit') parts.push(o.scale === 'actual' ? 'Actual size' : 'Fill page');
   parts.push(c + (c === 1 ? ' copy' : ' copies'));

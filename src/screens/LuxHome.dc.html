@@ -166,7 +166,7 @@ class Component extends DCLogic {
       isFirst: first && active.length === 0, notFirst: !(first && active.length === 0),
       heroA: first && active.length === 0 ? 'Welcome to Print4you.' : 'Print anything.',
       heroB: first && active.length === 0 ? 'Let’s print your first.' : 'Collect nearby.',
-      defLabel: first ? 'Nearest · ' : 'Default · ', defText: first ? 'Home Station · 0.2 mi' : 'Home Station · Color · 2-sided',
+      defLabel: first ? 'Nearest · ' : 'Default · ', defText: first ? 'Home Station · 0.2 mi' : 'Home Station · Color · Front & back',
       howSteps: [['Add a document', 'PDF or photo. Pick pages, color and copies.'], ['Choose a station', 'We show printers near you and how busy they are.'], ['Collect with your code', 'Show a 4-digit code at the station and pay there.']].map(([title, body], i) => ({ n: i + 1, title, body, line: t.line, muted: t.muted, soft: t.btn, ink: t.onBtn, delay: (0.1 + i * 0.1).toFixed(2) + 's' })),
       showFab: (typeof window === 'undefined' || !window.P4Y),
       active, hasActive: active.length > 0, noActive: active.length === 0,

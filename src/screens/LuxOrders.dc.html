@@ -119,7 +119,7 @@ a{color:inherit}a:hover{opacity:.8}
         <div style="display: flex; flex-direction: column">
           <div style="font-size: 13px; color: {{ t.muted }}; margin-top: 18px; line-height: 1.5">Your file and settings are kept. Nothing prints until you place the order.</div>
           <div style="padding: 16px 0; border-bottom: 1px solid {{ t.line }}; display: flex; gap: 12px; align-items: center; margin-top: 8px">
-            <div style="flex: 1"><div style="font-size: 15px; font-weight: 500">Lease agreement.pdf</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 3px">B&amp;W · Double-sided · $0.85 · Dec 3</div></div>
+            <div style="flex: 1"><div style="font-size: 15px; font-weight: 500">Lease agreement.pdf</div><div style="font-size: 13px; color: {{ t.muted }}; margin-top: 3px">B&amp;W · Front &amp; back · $0.85 · Dec 3</div></div>
             <a href="LuxCheckoutDoc.dc.html" style="font-size: 14px; text-decoration: none; color: {{ t.detail }}; padding: 10px 0">Continue</a>
           </div>
           <div style="padding: 16px 0; border-bottom: 1px solid {{ t.line }}; display: flex; gap: 12px; align-items: center">
@@ -387,7 +387,7 @@ class Component extends DCLogic {
         timeline,
         station: stOf(o).name, stationSub: stOf(o).sub,
         printLine: (o.count != null && o.count !== o.to - o.from + 1) ? (o.count + ' of ' + o.total + ' pages · ' + (o.color ? 'Color' : 'B&W')) : (o.from === 1 && o.to === o.total ? (o.total === 1 ? '1 page' : 'All ' + o.total + ' pages') : ('Pages ' + o.from + '–' + o.to + ' of ' + o.total)) + ' · ' + (o.color ? 'Color' : 'B&W'),
-        printSub: (o.duplex ? 'Double-sided' : 'Single-sided') + ' · ' + o.copies + (o.copies === 1 ? ' copy' : ' copies') + ' · Letter',
+        printSub: (o.duplex ? 'Front & back' : 'Front only') + ' · ' + o.copies + (o.copies === 1 ? ' copy' : ' copies') + ' · Letter',
         payLine: cancelled ? 'Not charged' : o.paid ? (o.stage === 'collected' ? 'Paid' : 'Paid online') : 'Pay at station',
         secondaryFn: o.stage === 'placed' ? (() => this.setState({ askCancel: true })) : undefined,
         hasLockNote: o.stage === 'printing' || o.stage === 'ready',
