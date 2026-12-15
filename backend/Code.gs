@@ -650,9 +650,9 @@ function printLine_(o) {
   const list = String(o.pages).split(',');
   const run = list.length > 1 && list.every((p, i) => Number(p) === Number(list[0]) + i);
   const parts = [(n === 1 ? 'Page ' : 'Pages ') + (run ? list[0] + '–' + list[list.length - 1] : list.join(', ')),
-    /^true$/i.test(String(o.color)) ? 'Colour' : 'Black & white'];
+    /^true$/i.test(String(o.color)) ? 'Color' : 'Black & white'];
   if (/^true$/i.test(String(o.duplex))) parts.push('front & back');
-  if (o.paper) parts.push(String(o.paper));
+  if (o.paper) parts.push(String(o.paper) === 'Letter' ? 'US Letter' : String(o.paper));
   if (o.scale && o.scale !== 'fit') parts.push(o.scale === 'actual' ? 'Actual size' : 'Fill page');
   parts.push(c + (c === 1 ? ' copy' : ' copies'));
   return parts.map((p) => p.replace(/ /g, ' ')).join(' · ');
@@ -777,11 +777,11 @@ function emailAccount_(u, d) {
     cta: { label: 'Sign in to Print4you', href: appUrl_('LuxHome') },
     steps: [
       ['Upload', 'Sign in and add a PDF or photo, up to 20 MB.'],
-      ['Choose', 'Pick pages, colour, sides, paper and copies. You see a preview before you order.'],
+      ['Choose', 'Pick pages, color, front only or front & back, paper and copies. You see a preview before you order.'],
       ['Wait for the email', 'The station checks every order, then we email you when it’s printing and when it’s ready.'],
       ['Collect', 'Show your pickup code at ' + d.station + ' and pay there.']
     ],
-    rows: [['Beta limit', d.maxPages + ' pages and ' + d.maxCopies + ' copies per order'], ['Files', 'PDFs and photos'], ['Paper', 'A4 or Legal'], ['Payment', 'At pickup only']],
+    rows: [['Beta limit', d.maxPages + ' pages and ' + d.maxCopies + ' copies per order'], ['Files', 'PDFs and photos'], ['Paper', 'US Letter or Legal'], ['Payment', 'At pickup only']],
     rowsTitle: 'Good to know',
     note: 'Keep this email to yourself: it has your password. Forgot it or want a new one? Just reply and we’ll reset it.'
   };
