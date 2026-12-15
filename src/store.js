@@ -4,6 +4,7 @@
 // back to their own sample data when it is missing (as on the design canvas).
 import { banner } from './toast.js';
 import { REMOTE, createRemoteStore } from './remote.js';
+import { openFeedback } from './feedback.js';
 
 const KEY = 'p4y-orders-v2';
 const EKEY = 'p4y-events-v1';
@@ -136,5 +137,6 @@ const DEMO = {
 // With VITE_P4Y_API set, the app talks to the real backend;
 // without them it stays the self-contained demo.
 const P4Y = REMOTE ? createRemoteStore(DEMO) : DEMO;
+P4Y.openFeedback = openFeedback; // the feedback sheet, from any screen
 if (typeof window !== 'undefined') window.P4Y = P4Y;
 export default P4Y;
