@@ -49,6 +49,7 @@ One row per friend on the **Users** tab:
 - **Forgotten password:** type a new one over **✓ set**. The old one stops working.
 - **Remove someone completely:** delete their row. Their past orders stay on the Orders tab.
 - Leave the hidden **pwhash** column alone. It holds the scrambled passwords.
+- **welcome email:** pick **Yes** to send that friend the welcome email (their username, a sign-in button and how Print4you works). It never includes the password, so send that yourself, e.g. on WhatsApp. The cell changes to **Sent · date**, or tells you what's missing (for example **Add an email first**). Pick **Yes** again to resend. The column appears by itself the first time you edit the Users tab after updating the script.
 
 ### Optional settings
 Script editor → **Project Settings** (gear) → **Script properties**:

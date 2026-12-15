@@ -20,7 +20,9 @@
  * Run setup() once from the editor before the first deploy.
  */
 
-const USER_COLS = ['username', 'name', 'email', 'role', 'status', 'password', 'pwhash', 'added'];
+const USER_COLS = ['username', 'name', 'email', 'role', 'status', 'password', 'pwhash', 'added', 'welcome email'];
+// Users tab: pick "Yes" in this column to send that friend the welcome email (username only, never the password).
+const WELCOME_COL = 'welcome email';
 const ORDER_COLS = ['id', 'num', 'code', 'username', 'name', 'file', 'fileId', 'mime', 'size', 'total', 'pages', 'from', 'to', 'count',
   'color', 'duplex', 'copies', 'st', 'stName', 'stage', 'paid', 'printJob', 'printNote', 'printTry', 'placedAt', 'printingAt', 'readyAt',
   'collectedAt', 'cancelledAt', 'cancelledBy', 'updatedAt', 'paper', 'scale', 'orient'];
@@ -101,10 +103,42 @@ function ensureSheet_(ss, name, cols) {
 function onUsersEdit(e) {
   if (!e || !e.range || e.range.getSheet().getName() !== 'Users') return;
   securePasswords();
+  sendWelcomes_();
+}
+
+// Adds the "welcome email" column (with a Yes dropdown) to a Users tab set up before it existed.
+function ensureWelcomeCol_() {
+  const sh = sheet_('Users');
+  if (head_(sh).indexOf(WELCOME_COL) < 0) ensureCols_(sh, [WELCOME_COL]);
+  if (prop_('WELCOME_DROPDOWN') === '1') return; // dropdown already added
+  const col = colOf_(sh, WELCOME_COL);
+  const rule = SpreadsheetApp.newDataValidation().requireValueInList(['Yes'], true).setAllowInvalid(true)
+    .setHelpText('Pick Yes to send this friend the welcome email. It shows their username, never the password.').build();
+  sh.getRange(2, col, Math.max(sh.getMaxRows() - 1, 1), 1).setDataValidation(rule);
+  setProp_('WELCOME_DROPDOWN', '1');
+}
+
+// Sends the welcome email for every row where the owner picked "Yes", then notes the result in that cell.
+function sendWelcomes_() {
+  const sh = sheet_('Users');
+  if (head_(sh).indexOf(WELCOME_COL) < 0) return;
+  const col = colOf_(sh, WELCOME_COL);
+  rows_('Users').forEach((u) => {
+    if (String(u[WELCOME_COL] || '').trim().toLowerCase() !== 'yes') return;
+    const cell = sh.getRange(u._row, col);
+    const email = String(u.email || '').trim();
+    if (!String(u.username || '').trim()) return cell.setValue('Add a username first');
+    if (email.indexOf('@') < 1) return cell.setValue('Add an email first');
+    if (status_(u) === 'Deactivated') return cell.setValue('Account is deactivated');
+    const lim = limits_();
+    const err = mail_(email, emailAccount_(userOut_(u), { station: stationState_().name, maxPages: lim.pages, maxCopies: lim.copies }));
+    cell.setValue(err ? 'Not sent: ' + err.slice(0, 80) : 'Sent · ' + when_(new Date()));
+  });
 }
 
 /** Scrambles any password typed on the Users tab. Also runs on every sign-in, so nothing is missed. */
 function securePasswords() {
+  ensureWelcomeCol_();
   const sh = sheet_('Users');
   const pw = colOf_(sh, 'password');
   const hash = colOf_(sh, 'pwhash');
@@ -573,10 +607,12 @@ function markRead_(me, id, side) {
 }
 
 // Sends one email as "Print4you": a branded HTML version plus a plain-text copy for clients that block HTML.
+// Returns '' when sent, or the reason it wasn't.
 function mail_(to, email) {
   try {
     MailApp.sendEmail({ to, subject: email.subject, body: emailText_(email), htmlBody: emailHtml_(email), name: 'Print4you' });
-  } catch (e) { console.warn('Email not sent: ' + e); }
+    return '';
+  } catch (e) { console.warn('Email not sent: ' + e); return String(e.message || e); }
 }
 
 function mailStation_(email) {
