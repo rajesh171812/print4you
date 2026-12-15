@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Print4you — Print nearby</title>
-<meta name="claude:search" content="A one-page brief for early testers of Print4you, a print-and-pickup app. Testers watch a 38-second demo, follow five steps from upload to pickup to sending feedback, read what to expect at the home station, and browse an FAQ. Paper-white page with navy ink and cyan, magenta and yellow ink dots, with gentle motion.">
+<meta name="claude:search" content="A one-page brief for early testers of Print4you, a print-and-pickup app. Testers watch a 38-second demo, follow five steps from upload to pickup to sending feedback, and browse an FAQ. Paper-white page with navy ink and cyan, magenta and yellow ink dots, with gentle motion.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2740%27 cy=%2742%27 r=%2720%27 fill=%27%2300B8F0%27/%3E%3Ccircle cx=%2760%27 cy=%2742%27 r=%2720%27 fill=%27%23FF2E93%27/%3E%3Ccircle cx=%2750%27 cy=%2759%27 r=%2720%27 fill=%27%23FFD400%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -44,7 +44,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 </style>
 <nav id="nav">
 <a class="logo" href="#top" aria-label="Print4you beta, home"><svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><circle cx="40" cy="42" r="20" fill="#00B8F0"/><circle cx="60" cy="42" r="20" fill="#FF2E93"/><circle cx="50" cy="59" r="20" fill="#FFD400"/></svg><span>Print<b>4</b>you</span><span class="beta">Beta</span></a>
-<div class="links"><a href="#how">How to test</a><a href="#station">The station</a><a href="#faq">FAQ</a><a href="#share">Feedback</a></div>
+<div class="links"><a href="#how">How to test</a><a href="#faq">FAQ</a><a href="#share">Feedback</a></div>
 <a class="btn pri" href="https://print4you-three.vercel.app/#/s/LuxHome">Open the app</a>
 </nav>
 
@@ -180,45 +180,6 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 </div>
 </section>
 
-<style>
-.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
-.ticket{position:relative;background:var(--deep);color:#F7F6F2;border-radius:28px;padding:clamp(28px,4vw,44px);overflow:hidden}
-.ticket::before,.ticket::after{content:"";position:absolute;width:36px;height:36px;border-radius:50%;background:var(--bg);top:calc(50% - 18px)}
-.ticket::before{left:-18px}.ticket::after{right:-18px}
-.ticket h3{font-size:32px;margin-bottom:4px}.ticket .open{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#7DE3A8}
-.ticket .open i{width:8px;height:8px;border-radius:50%;background:#1FAE62}
-.ticket dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 24px;margin:28px 0 0;padding-top:28px;border-top:2px dashed #ffffff30}
-.ticket dt{color:#B9BDCC;font-size:15px}.ticket dd{margin:0;font-weight:500}
-.blank{display:inline-block;padding:2px 10px;border-radius:8px;border:1px dashed #ffffff60;color:#FFD400;font-size:15px}
-.facts{display:grid;gap:16px}
-.facts div{display:flex;gap:16px;align-items:flex-start;padding:20px 22px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
-.facts b{font-family:Fraunces,Georgia,serif;font-size:22px;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#0F1222}
-.facts p{color:var(--soft)}.facts strong{color:var(--ink);display:block}
-@media(max-width:860px){.st{grid-template-columns:1fr}}
-</style>
-<section class="band" id="station">
-<div class="wrap">
-<div class="intro rv"><h2>The station: my home, for now</h2><p>During testing, every order prints and is collected at my home station in Concord, NC. Here’s what to expect when you come by.</p></div>
-<div class="st" style="margin-top:40px">
-<div class="ticket rv" data-s="0.04">
-<span class="open"><i></i>Open when the app says Open</span>
-<h3>My home station</h3>
-<p style="color:#B9BDCC">Epson ink-tank printer, colour and black &amp; white</p>
-<dl>
-<dt>Where</dt><dd>Concord, NC. The exact address comes with your login.</dd>
-<dt>When</dt><dd>When the app shows Open</dd>
-<dt>Pay</dt><dd>At the station when you collect</dd>
-<dt>Help</dt><dd>Message me, or email print4you.beta@gmail.com</dd>
-</dl>
-</div>
-<div class="facts">
-<div class="rv"><b style="background:var(--c)">✓</b><p><strong>I approve every order</strong>Nothing prints on its own. I check each order, then send it to the printer.</p></div>
-<div class="rv"><b style="background:var(--m)">!</b><p><strong>Closed means closed</strong>When my laptop is off, the station shows Closed. You can still order, and your job waits in the queue.</p></div>
-<div class="rv"><b style="background:var(--y)">@</b><p><strong>Watch your email</strong>You get an email when your order is received, when printing starts, when it’s ready (with your code) and when it’s collected, plus if it’s cancelled.</p></div>
-</div>
-</div>
-</div>
-</section>
 
 
 
