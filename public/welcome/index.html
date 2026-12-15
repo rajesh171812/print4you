@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Print4you — Print nearby</title>
-<meta name="claude:search" content="A one-page invite site for early testers of the Print4you pilot, a neighbourhood print-and-pickup app. Visitors learn what the app does, see the problems it fixes, watch a 38-second demo video with four short steps, read why the idea matters, read station details and FAQs, and tap through to open the app. Paper-white page with navy ink, cyan, magenta and yellow ink dots, parallax and small motion.">
+<meta name="claude:search" content="A one-page brief for early testers of Print4you, a print-and-pickup app. Testers watch a 38-second demo, follow five steps from upload to pickup to sending feedback, read what to expect at the home station, and browse an FAQ. Paper-white page with navy ink and cyan, magenta and yellow ink dots, with gentle motion.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2740%27 cy=%2742%27 r=%2720%27 fill=%27%2300B8F0%27/%3E%3Ccircle cx=%2760%27 cy=%2742%27 r=%2720%27 fill=%27%23FF2E93%27/%3E%3Ccircle cx=%2750%27 cy=%2759%27 r=%2720%27 fill=%27%23FFD400%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -44,7 +44,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 </style>
 <nav id="nav">
 <a class="logo" href="#top" aria-label="Print4you beta, home"><svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><circle cx="40" cy="42" r="20" fill="#00B8F0"/><circle cx="60" cy="42" r="20" fill="#FF2E93"/><circle cx="50" cy="59" r="20" fill="#FFD400"/></svg><span>Print<b>4</b>you</span><span class="beta">Beta</span></a>
-<div class="links"><a href="#why">Why</a><a href="#how">How it works</a><a href="#station">The station</a><a href="#feedback">Feedback</a><a href="#faq">FAQ</a></div>
+<div class="links"><a href="#how">How to test</a><a href="#station">The station</a><a href="#faq">FAQ</a><a href="#share">Feedback</a></div>
 <a class="btn pri" href="https://print4you-three.vercel.app/#/s/LuxHome">Open the app</a>
 </nav>
 
@@ -77,8 +77,8 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 <header class="band hero wrap" id="top">
 <div>
 <p class="tester rv"><i></i>You’re one of the first Print4you testers</p>
-<h1 class="rv">Print nearby.<br>Pick up in <span class="ink">minutes.</span></h1>
-<p class="lede rv">Send a PDF or photo from your phone, pick a nearby station, and collect your printout with a 4-digit code. No queue, no hunting for an open xerox shop, and no sending your ID to a shopkeeper’s WhatsApp.</p>
+<h1 class="rv">Help me test<br><span class="ink">Print4you.</span></h1>
+<p class="lede rv">Send a PDF or photo from your phone and collect the printout nearby with a 4-digit code. No queue, no shut shop, no ID on a stranger’s WhatsApp. For now, every order prints at my home station in Concord, NC.</p>
 <div class="cta rv"><a class="btn pri" href="https://print4you-three.vercel.app/#/s/LuxHome">Open Print4you →</a><a class="btn sec" href="#how">▶ Watch the demo</a></div>
 <p class="nodl rv">Works in your phone’s browser. No download needed.</p>
 <p class="access rv">No login yet? Email <a href="mailto:print4you.beta@gmail.com?subject=Print4you%20beta%20access">print4you.beta@gmail.com</a> and I’ll set you up.</p>
@@ -94,44 +94,6 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 </div>
 </header>
 
-<style>
-#feedback{background:var(--deep);color:#F7F6F2;position:relative;overflow:hidden;padding-block:clamp(40px,6vw,80px)}
-.fb{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;position:relative;z-index:1}
-.fb h2{color:#F7F6F2;font-size:clamp(28px,3.4vw,42px)}.fb .sub{color:#B9BDCC;margin-top:12px;font-size:18px;max-width:34em}
-.tasks{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.tasks label{display:inline-flex;gap:10px;align-items:center;min-height:44px;padding:8px 16px 8px 10px;border-radius:999px;background:#181D33;border:1px solid #2A3050;cursor:pointer;font-size:15px;font-weight:500;transition:border-color .3s,background .3s}
-.tasks input{appearance:none;flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #5C6480;display:grid;place-items:center;margin:0;cursor:pointer;transition:background .3s,border-color .3s}
-.tasks input:checked{background:var(--m);border-color:var(--m)}
-.tasks input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
-.tasks label:has(input:checked){border-color:var(--m);background:#22152A}
-.prog{margin-top:14px;font-size:15px;font-weight:600;color:#FFD400}
-.send{display:flex;flex-direction:column;gap:14px;padding:clamp(22px,3vw,32px);border-radius:24px;background:#181D33;border:1px solid #2A3050}
-.send p{color:#B9BDCC;font-size:15px}.send .mail{color:#F7F6F2;font-weight:600;font-size:17px;overflow-wrap:anywhere}
-.btn.y{background:var(--y);color:#0F1222;justify-content:center}
-.bigdot{position:absolute;border-radius:50%;mix-blend-mode:screen;opacity:.3;will-change:transform}
-@media(max-width:860px){.fb{grid-template-columns:1fr}}
-</style>
-<section class="band" id="feedback">
-<div class="bigdot" data-s="-0.15" style="width:380px;height:380px;background:var(--c);right:-120px;top:-120px" aria-hidden="true"></div>
-<div class="bigdot" data-s="0.1" style="width:260px;height:260px;background:var(--m);left:-100px;bottom:-100px" aria-hidden="true"></div>
-<div class="wrap fb">
-<div>
-<h2 class="rv">You’re testing an early version</h2>
-<p class="sub rv">Print something real this week, then tell me what was confusing, slow or broken. Every bit of feedback shapes what I build next.</p>
-<div class="tasks rv">
-<label><input type="checkbox" data-k="t1">Place one real order</label>
-<label><input type="checkbox" data-k="t2">Collect it with your code</label>
-<label><input type="checkbox" data-k="t3">Send me your feedback</label>
-</div>
-<p class="prog" id="prog" aria-live="polite">0 of 3 done</p>
-</div>
-<div class="send rv">
-<p>Email your feedback, with the subject “Feedback”. Screenshots help.</p>
-<a class="btn y" href="mailto:print4you.beta@gmail.com?subject=Feedback">✉ Send feedback</a>
-<p>Or write to <span class="mail">print4you.beta@gmail.com</span></p>
-</div>
-</div>
-</section>
 
 <style>
 .ticker{background:var(--deep);color:#F7F6F2;overflow:hidden;padding:22px 0;border-block:1px solid #ffffff14}
@@ -148,28 +110,6 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 </div>
 </div>
 
-<style>
-.why{display:grid;gap:14px;margin-top:40px}
-.why div{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:center;gap:8px;padding:20px 24px;border-radius:20px;background:var(--card);border:1px solid var(--line);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
-.why div:hover{transform:translateY(-3px);box-shadow:0 18px 36px #0F122214}
-.why .p{color:var(--soft)}.why .p s{text-decoration-color:color-mix(in srgb,var(--m) 70%,transparent);text-decoration-thickness:2px}
-.why .p b{display:block;font:600 13px Inter,sans-serif;letter-spacing:.04em;color:var(--soft);margin-bottom:2px}
-.why .ar{justify-self:center;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--y);color:#0F1222;font-weight:700;transition:transform .35s}
-.why div:hover .ar{transform:translateX(4px)}
-.why .f{font-weight:600}
-@media(max-width:640px){.why div{grid-template-columns:1fr;gap:10px}.why .ar{justify-self:start;transform:rotate(90deg)}.why div:hover .ar{transform:rotate(90deg) translateX(4px)}}
-</style>
-<section class="band" id="why">
-<div class="wrap">
-<div class="intro rv"><h2>Why Print4you</h2><p>Printing in India still means a trip to the xerox shop. Here’s what goes wrong, and what changes.</p></div>
-<div class="why">
-<div class="rv"><span class="p"><b>Today</b><s>The shop is shut at night or on Sunday</s></span><span class="ar" aria-hidden="true">→</span><span class="f">Order any time. It prints as soon as the station opens.</span></div>
-<div class="rv"><span class="p"><b>Today</b><s>A queue of students before class</s></span><span class="ar" aria-hidden="true">→</span><span class="f">It’s ready when you arrive. Show your code and go.</span></div>
-<div class="rv"><span class="p"><b>Today</b><s>Your Aadhaar on a shopkeeper’s WhatsApp</s></span><span class="ar" aria-hidden="true">→</span><span class="f">Your file goes only to the station and is deleted after pickup.</span></div>
-<div class="rv"><span class="p"><b>Today</b><s>Your home printer’s ink has dried up</s></span><span class="ar" aria-hidden="true">→</span><span class="f">Use a station that prints every day.</span></div>
-</div>
-</div>
-</section>
 
 <style>
 .intro{max-width:780px}.intro p{color:var(--soft);font-size:19px;margin-top:16px}
@@ -186,13 +126,28 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 .ss article:hover{transform:translateY(-4px)}
 .ss .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 19px Fraunces,Georgia,serif;color:#0F1222;margin-bottom:4px}
 .ss h3{font-size:22px}.ss p{color:var(--soft);font-size:15px}
+.fb5{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:20px;padding:clamp(24px,3.5vw,40px);border-radius:24px;background:var(--deep);color:#F7F6F2}
+.fb5 .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 19px Fraunces,Georgia,serif;background:var(--y)!important;color:#0F1222!important;margin-bottom:12px}
+.fb5 h3{font-size:clamp(26px,2.8vw,34px);color:#F7F6F2}.fb5 .lead5{color:#B9BDCC;margin-top:8px;font-size:17px}
+.asks{margin:16px 0 0;padding-left:20px;color:#D8DBE6;font-size:15px;display:grid;gap:4px}
+.tasks{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.tasks label{display:inline-flex;gap:10px;align-items:center;min-height:44px;padding:8px 16px 8px 10px;border-radius:999px;background:#181D33;border:1px solid #2A3050;cursor:pointer;font-size:15px;font-weight:500;transition:border-color .3s,background .3s}
+.tasks input{appearance:none;flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #5C6480;display:grid;place-items:center;margin:0;cursor:pointer;transition:background .3s,border-color .3s}
+.tasks input:checked{background:var(--m);border-color:var(--m)}
+.tasks input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.tasks label:has(input:checked){border-color:var(--m);background:#22152A}
+.prog{margin-top:12px;font-size:15px;font-weight:600;color:#FFD400}
+.send{display:flex;flex-direction:column;gap:14px;padding:clamp(20px,3vw,28px);border-radius:20px;background:#181D33;border:1px solid #2A3050}
+.send p{color:#B9BDCC;font-size:15px}.send .mail{color:#F7F6F2;font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.btn.y{background:var(--y);color:#0F1222;justify-content:center}
+@media(max-width:860px){.fb5{grid-template-columns:1fr}}
 .note{margin-top:20px;font-size:15px;color:var(--soft);padding:14px 18px;border-radius:14px;border:1px dashed var(--line);background:var(--bg)}
 @media(max-width:900px){.ss{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.ss{grid-template-columns:1fr}.vid{border-radius:16px}.snd{right:10px;bottom:10px;min-height:40px;padding:0 14px;font-size:14px}}
 </style>
 <section class="band" id="how">
 <div class="wrap">
-<div class="intro rv"><h2>How to use it</h2><p>Watch the whole thing in 38 seconds. Before you start, sign in with the login I sent you. There’s nothing to sign up for.</p></div>
+<div class="intro rv"><h2>How to test</h2><p>Watch the 38-second demo, then try it yourself. Sign in with the login I sent you. There’s nothing to sign up for.</p></div>
 <div class="vid rv">
 <video id="demo" src="/welcome/video/print4you-demo.mp4" poster="/welcome/video/print4you-demo-poster.jpg" muted loop playsinline preload="metadata" aria-label="Print4you demo: upload a file, choose options, pick a station and collect with a pickup code"></video>
 <button class="snd" type="button" id="snd" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="wave" d="M16 9l5 6M21 9l-5 6"/></svg><span>Tap for sound</span></button>
@@ -203,7 +158,25 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 <article class="rv" style="transition-delay:.12s"><span class="n" style="background:var(--y)">3</span><h3>Pick a station</h3><p>Choose Home Station and place the order. I check it, then send it to the printer.</p></article>
 <article class="rv" style="transition-delay:.18s"><span class="n" style="background:#F7F6F2;border:2px solid #0F1222">4</span><h3>Collect</h3><p>You get an email at each step and when it’s ready. Show your 4-digit code and pay at the station.</p></article>
 </div>
-<p class="note rv">The demo shows test prices in dollars. Changed your mind? You can cancel an order while it’s still in the queue.</p>
+<div class="fb5 rv" id="share">
+<div>
+<span class="n" style="background:var(--ink);color:var(--bg)">5</span>
+<h3>Share your feedback</h3>
+<p class="lead5">Done exploring? Tell me what was confusing, slow or broken. Honest beats polite.</p>
+<ul class="asks"><li>Was anything confusing?</li><li>How long did it take from upload to pickup?</li><li>Would you use this over a shop?</li></ul>
+<div class="tasks">
+<label><input type="checkbox" data-k="t1">Place one real order</label>
+<label><input type="checkbox" data-k="t2">Collect it with your code</label>
+<label><input type="checkbox" data-k="t3">Send me your feedback</label>
+</div>
+<p class="prog" id="prog" aria-live="polite">0 of 3 done</p>
+</div>
+<div class="send">
+<p>Email it with the subject “Feedback”. Screenshots help.</p>
+<a class="btn y" href="mailto:print4you.beta@gmail.com?subject=Feedback">✉ Send feedback</a>
+<p>Or write to <span class="mail">print4you.beta@gmail.com</span></p>
+</div>
+</div>
 </div>
 </section>
 
@@ -225,17 +198,17 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 </style>
 <section class="band" id="station">
 <div class="wrap">
-<div class="intro rv"><h2>The station: Home Station</h2><p>The first station is my home printer. Here’s what to expect when you come by.</p></div>
+<div class="intro rv"><h2>The station: my home, for now</h2><p>During testing, every order prints and is collected at my home station in Concord, NC. Here’s what to expect when you come by.</p></div>
 <div class="st" style="margin-top:40px">
 <div class="ticket rv" data-s="0.04">
 <span class="open"><i></i>Open when the app says Open</span>
-<h3>Home Station</h3>
+<h3>My home station</h3>
 <p style="color:#B9BDCC">Epson ink-tank printer, colour and black &amp; white</p>
 <dl>
-<dt>Where</dt><dd><span class="blank">Add address or landmark</span></dd>
-<dt>Hours</dt><dd><span class="blank">Add pickup hours</span></dd>
+<dt>Where</dt><dd>Concord, NC. The exact address comes with your login.</dd>
+<dt>When</dt><dd>When the app shows Open</dd>
 <dt>Pay</dt><dd>At the station when you collect</dd>
-<dt>Help</dt><dd><span class="blank">Add WhatsApp number</span></dd>
+<dt>Help</dt><dd>Message me, or email print4you.beta@gmail.com</dd>
 </dl>
 </div>
 <div class="facts">
@@ -248,34 +221,6 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 </section>
 
 
-<style>
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:40px}
-.nums article{padding:28px 24px;border-radius:22px;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--k,var(--ink))}
-.nums b{display:block;font:600 clamp(32px,3.6vw,48px)/1 Fraunces,Georgia,serif;margin-bottom:10px;white-space:nowrap}
-.nums p{color:var(--soft);font-size:15px}
-.vision{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:24px;padding:clamp(24px,4vw,40px);border-radius:24px;background:var(--deep);color:#F7F6F2}
-.vision p{font:500 clamp(20px,2.2vw,26px)/1.35 Fraunces,Georgia,serif}
-.vision .inv{font:400 16px/1.5 Inter,sans-serif;color:#B9BDCC}.vision .inv a{color:#FFD400;font-weight:600}
-.srcs{margin-top:16px;font-size:13px;color:var(--soft)}
-@media(max-width:900px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.vision{grid-template-columns:1fr}}
-@media(max-width:420px){.nums{grid-template-columns:1fr}}
-</style>
-<section class="band" id="idea">
-<div class="wrap">
-<div class="intro rv"><h2>The bigger idea</h2><p>Home Station is a small start. Here’s why it’s worth testing.</p></div>
-<div class="nums">
-<article class="rv" style="--k:var(--c)"><b data-count="3" data-pre="Under " data-suf="%">Under 3%</b><p>of Indian homes have a printer</p></article>
-<article class="rv" style="--k:var(--m);transition-delay:.06s"><b data-count="4.5" data-suf=" crore">4.5 crore</b><p>students in higher education, printing notes, forms and hall tickets</p></article>
-<article class="rv" style="--k:var(--y);transition-delay:.12s"><b data-count="28" data-suf="%">28%</b><p>of printer owners say theirs no longer works</p></article>
-<article class="rv" style="--k:var(--ink);transition-delay:.18s"><b>₹9 + ₹25</b><p>a page plus delivery on Blinkit, against ₹1–2 at the corner shop</p></article>
-</div>
-<div class="vision rv">
-<p>Print4you is building a network where anyone with a printer can become a station. Like Ola, but for printing. Home Station is the first one.</p>
-<p class="inv">Got a printer at home or in your shop? You could be station number two. Email <a href="mailto:print4you.beta@gmail.com?subject=I%20want%20to%20host%20a%20station">print4you.beta@gmail.com</a></p>
-</div>
-<p class="srcs">Sources: HP India via Digit.in; AISHE 2023–24, Ministry of Education; LocalCircles survey, 2022; Business Standard (Blinkit print); Printster (local shop rates, 2026).</p>
-</div>
-</section>
 
 <style>
 .faq{max-width:860px;margin:40px auto 0}
@@ -291,8 +236,12 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 </style>
 <section class="band" id="faq">
 <div class="wrap">
-<div class="intro rv" style="margin:0 auto;text-align:center"><h2>Questions friends ask</h2></div>
+<div class="intro rv" style="margin:0 auto;text-align:center"><h2>Questions testers ask</h2></div>
 <div class="faq">
+<details open><summary>What’s my role as a tester?<i></i></summary><p>Use Print4you for real prints, then tell me what was confusing, slow or broken, and what you’d change. Your feedback decides what gets fixed and built next, so honest is better than polite.</p></details>
+<details><summary>What problem is Print4you solving?<i></i></summary><p>Printing a few pages shouldn’t mean a trip to a shop that might be shut, a queue, or sending your ID to a stranger’s WhatsApp. With Print4you you send it from your phone and collect it nearby with a code.</p></details>
+<details><summary>Why not just use a print shop?<i></i></summary><p>The shop works until it’s closed, busy, or you’d rather not hand over your documents. With Print4you you order any time, it’s ready when you arrive, and your file goes only to the station and is deleted after pickup.</p></details>
+<details><summary>What if something goes wrong?<i></i></summary><p>Tell me straight away, by replying to any order email or writing to print4you.beta@gmail.com. A wrong print or a missed pickup is exactly the kind of thing this test is for, and we’ll sort it out.</p></details>
 <details><summary>Do I need to download an app?<i></i></summary><p>No. Print4you runs in your phone’s browser. Open the link, sign in, and add it to your home screen if you like.</p></details>
 <details><summary>How do I sign in?<i></i></summary><p>Use the login I sent you. There’s no sign-up during the pilot. If you can’t get in or need a new password, message me.</p></details>
 <details><summary>What can I print?<i></i></summary><p>PDFs and photos (PNG, JPG, WebP) up to 20 MB, in colour or black &amp; white, single or double-sided. Paper sizes for now: A4 and Legal only. You can choose fit to page or actual size, and portrait or landscape, and you’ll see a preview of your real pages before you order. Save Word files as PDF first.</p></details>
@@ -318,14 +267,14 @@ footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);display:flex;
 <div class="dot" data-s="-0.1" style="width:200px;height:200px;background:var(--y);left:6%;top:10%" aria-hidden="true"></div>
 <div class="dot" data-s="0.12" style="width:160px;height:160px;background:var(--c);right:8%;bottom:8%" aria-hidden="true"></div>
 <div style="position:relative">
-<h2 class="rv">Your next printout is a tap away</h2>
-<p class="rv">Open the app on your phone and add it to your home screen, so it’s there the next time a shop is shut.</p>
+<h2 class="rv">Try it, then tell me how it went</h2>
+<p class="rv">Open the app on your phone, place a real order, and send your feedback when you’re done. Add it to your home screen so it’s there next time.</p>
 <div class="cta rv"><a class="btn pri" href="https://print4you-three.vercel.app/#/s/LuxHome">Open Print4you →</a><a class="btn sec" href="mailto:print4you.beta@gmail.com?subject=Feedback">✉ Send feedback</a></div>
 <p class="access rv">Want access? Email <a href="mailto:print4you.beta@gmail.com?subject=Print4you%20beta%20access">print4you.beta@gmail.com</a></p>
 <div class="url rv"><span>print4you-three.vercel.app</span><button type="button" id="copy">Copy link</button></div>
 </div>
 </section>
-<footer><span>Print4you · friends-only pilot, December 2026</span><span>Screens shown are from the live prototype.</span></footer>
+<footer><span>Print4you · tester preview, December 2026</span><span>Screens shown are from the live prototype.</span></footer>
 
 <script>
 {
