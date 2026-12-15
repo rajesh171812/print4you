@@ -156,7 +156,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 <article class="rv"><span class="n" style="background:var(--c)">1</span><h3>Upload</h3><p>A PDF or photo (PNG, JPG, WebP), up to 20 MB. Save Word files as PDF first.</p></article>
 <article class="rv" style="transition-delay:.06s"><span class="n" style="background:var(--m)">2</span><h3>Customise</h3><p>Pages, colour or black &amp; white, sides and copies. Paper A4 or Legal, fit or actual size, portrait or landscape. You see a real preview first.</p></article>
 <article class="rv" style="transition-delay:.12s"><span class="n" style="background:var(--y)">3</span><h3>Pick a station</h3><p>Choose Home Station and place the order. I check it, then send it to the printer.</p></article>
-<article class="rv" style="transition-delay:.18s"><span class="n" style="background:#F7F6F2;border:2px solid #0F1222">4</span><h3>Collect</h3><p>You get an email at each step and when it’s ready. Show your 4-digit code and pay at the station.</p></article>
+<article class="rv" style="transition-delay:.18s"><span class="n" style="background:#F7F6F2;border:2px solid #0F1222">4</span><h3>Collect</h3><p>You get an email at each step and when it’s ready. Show your 4-digit code to collect. Printing is free while we test.</p></article>
 </div>
 <div class="fb5 rv" id="share">
 <div>
@@ -173,7 +173,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 </div>
 <div class="send">
 <p>It takes a minute. Tap below to open a short form.</p>
-<a class="btn y fbopen" href="mailto:print4you.beta@gmail.com?subject=Feedback">✉ Send feedback</a>
+<a class="btn y fbopen" href="mailto:print4you.beta@gmail.com?subject=Feedback">Send feedback</a>
 <p>Want to send screenshots? Email <span class="mail">print4you.beta@gmail.com</span></p>
 </div>
 </div>
@@ -192,6 +192,7 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 .faq summary i::before,.faq summary i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;background:var(--ink);transform:translate(-50%,-50%)}
 .faq summary i::after{transform:translate(-50%,-50%) rotate(90deg)}
 .faq details[open] summary i{transform:rotate(45deg);background:var(--y)}
+.faq details p a{color:var(--pink);font-weight:600}
 .faq details p{color:var(--soft);padding:0 48px 22px 0;animation:open .4s ease}
 @keyframes open{from{opacity:0;transform:translateY(-6px)}}
 </style>
@@ -199,18 +200,18 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 <div class="wrap">
 <div class="intro rv" style="margin:0 auto;text-align:center"><h2>Questions testers ask</h2></div>
 <div class="faq">
-<details open><summary>What’s my role as a tester?<i></i></summary><p>Use Print4you for real prints, then tell me what was confusing, slow or broken, and what you’d change. Your feedback decides what gets fixed and built next, so honest is better than polite.</p></details>
-<details><summary>What problem is Print4you solving?<i></i></summary><p>Printing a few pages shouldn’t mean a trip to a shop that might be shut, a queue, or sending your ID to a stranger’s WhatsApp. With Print4you you send it from your phone and collect it nearby with a code.</p></details>
-<details><summary>Why not just use a print shop?<i></i></summary><p>The shop works until it’s closed, busy, or you’d rather not hand over your documents. With Print4you you order any time, it’s ready when you arrive, and your file goes only to the station and is deleted after pickup.</p></details>
-<details><summary>What if something goes wrong?<i></i></summary><p>Tell me straight away, by replying to any order email or writing to print4you.beta@gmail.com. A wrong print or a missed pickup is exactly the kind of thing this test is for, and we’ll sort it out.</p></details>
-<details><summary>Do I need to download an app?<i></i></summary><p>No. Print4you runs in your phone’s browser. Open the link, sign in, and add it to your home screen if you like.</p></details>
-<details><summary>How do I sign in?<i></i></summary><p>Use the login I sent you. There’s no sign-up during the pilot. If you can’t get in or need a new password, message me.</p></details>
-<details><summary>What can I print?<i></i></summary><p>PDFs and photos (PNG, JPG, WebP) up to 20 MB, in colour or black &amp; white, single or double-sided. Paper sizes for now: A4 and Legal only. You can choose fit to page or actual size, and portrait or landscape, and you’ll see a preview of your real pages before you order. Save Word files as PDF first.</p></details>
-<details><summary>How much does it cost, and how do I pay?<i></i></summary><p>The app shows the price before you place the order. You pay at the station when you collect.</p></details>
-<details><summary>What happens to my file?<i></i></summary><p>It goes to the station only, and it’s removed 2 days after your order is collected or cancelled.</p></details>
-<details><summary>The station shows Closed. Can I still order?<i></i></summary><p>Yes. Your order waits in the queue and I’ll print it when the station opens. You’ll get an email when it’s ready.</p></details>
-<details><summary>Can I cancel?<i></i></summary><p>Yes, while it’s still in the queue. Once printing starts, message me.</p></details>
-<details><summary>Can I run a station too?<i></i></summary><p>That’s the plan. Anyone with a printer could become a station and earn from it. Tell me if you’re interested and I’ll add you to the list.</p></details>
+<details name="faq" open><summary>What’s my role as a tester?<i></i></summary><p>Use Print4you for real prints, then tell me what was confusing, slow or broken, and what you’d change. Your feedback decides what gets fixed and built next, so honest is better than polite.</p></details>
+<details name="faq"><summary>What problem is Print4you solving?<i></i></summary><p>Printing a few pages shouldn’t mean a trip to a shop that might be shut, a queue, or sending your ID to a stranger’s WhatsApp. With Print4you you send it from your phone and collect it nearby with a code.</p></details>
+<details name="faq"><summary>Why not just use a print shop?<i></i></summary><p>The shop works until it’s closed, busy, or you’d rather not hand over your documents. With Print4you you order any time, it’s ready when you arrive, and your file goes only to the station and is deleted after pickup.</p></details>
+<details name="faq"><summary>What if something goes wrong?<i></i></summary><p>Tell me straight away, by replying to any order email or writing to print4you.beta@gmail.com. Most of all, I want to hear about your experience with the app, so please <a class="fbopen" href="mailto:print4you.beta@gmail.com?subject=Feedback">share your feedback</a> too.</p></details>
+<details name="faq"><summary>Do I need to download an app?<i></i></summary><p>No. Print4you runs in your phone’s browser. Open the link, sign in, and add it to your home screen if you like.</p></details>
+<details name="faq"><summary>How do I sign in?<i></i></summary><p>Use the login I sent you. There’s no sign-up during the pilot. If you can’t get in or need a new password, message me.</p></details>
+<details name="faq"><summary>What can I print?<i></i></summary><p>PDFs and photos (PNG, JPG, WebP) up to 20 MB, in colour or black &amp; white, single or double-sided. Paper sizes for now: A4 and Legal only. You can choose fit to page or actual size, and portrait or landscape, and you’ll see a preview of your real pages before you order. Save Word files as PDF first.</p></details>
+<details name="faq"><summary>How much does it cost?<i></i></summary><p>Nothing. Printing is free during testing. The app still shows a price on each order, but you won’t be charged. Right now I’m testing how orders from different people reach my home printer.</p></details>
+<details name="faq"><summary>What happens to my file?<i></i></summary><p>It goes to the station only, and it’s removed 2 days after your order is collected or cancelled.</p></details>
+<details name="faq"><summary>The station shows Closed. Can I still order?<i></i></summary><p>Yes. Your order waits in the queue and I’ll print it when the station opens. You’ll get an email when it’s ready.</p></details>
+<details name="faq"><summary>Can I cancel?<i></i></summary><p>Yes, while it’s still in the queue. Once printing starts, message me.</p></details>
+<details name="faq"><summary>Can I run a station too?<i></i></summary><p>That’s the plan. Anyone with a printer could become a station and earn from it. Tell me if you’re interested and I’ll add you to the list.</p></details>
 </div>
 </div>
 </section>
@@ -230,7 +231,7 @@ footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);display:flex;
 <div style="position:relative">
 <h2 class="rv">Try it, then tell me how it went</h2>
 <p class="rv">Open the app on your phone, place a real order, and send your feedback when you’re done. Add it to your home screen so it’s there next time.</p>
-<div class="cta rv"><a class="btn pri" href="https://print4you-three.vercel.app/#/s/LuxHome">Open Print4you →</a><a class="btn sec fbopen" href="mailto:print4you.beta@gmail.com?subject=Feedback">✉ Send feedback</a></div>
+<div class="cta rv"><a class="btn pri" href="https://print4you-three.vercel.app/#/s/LuxHome">Open Print4you →</a><a class="btn sec fbopen" href="mailto:print4you.beta@gmail.com?subject=Feedback">Send feedback</a></div>
 <p class="access rv">Want access? Email <a href="mailto:print4you.beta@gmail.com?subject=Print4you%20beta%20access">print4you.beta@gmail.com</a></p>
 <div class="url rv"><span>print4you-three.vercel.app</span><button type="button" id="copy">Copy link</button></div>
 </div>
@@ -332,6 +333,7 @@ boxes.forEach(b=>{try{b.checked=localStorage.getItem('p4y-'+b.dataset.k)==='1'}c
 const co=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;co.unobserve(e.target);const el=e.target,end=+el.dataset.count,pre=el.dataset.pre||'',suf=el.dataset.suf||'',dec=String(end).includes('.')?1:0;if(reduce)continue;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/1200),v=end*(1-Math.pow(1-k,3));el.textContent=pre+v.toFixed(dec)+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}},{threshold:.6});
 document.querySelectorAll('[data-count]').forEach(el=>co.observe(el));
 
+document.querySelectorAll('.faq details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.faq details[open]').forEach(o=>{if(o!==d)o.open=false})}));
 const API='__P4Y_API__',live=/^https:/.test(API);
 const fbd=document.getElementById('fbd'),fbf=document.getElementById('fbf'),fbdone=document.getElementById('fbdone'),fberr=document.getElementById('fberr'),fbgo=document.getElementById('fbgo');
 const sess=()=>{try{return sessionStorage.getItem('p4y-session-v1')||localStorage.getItem('p4y-session-v1')||''}catch(e){return ''}};
