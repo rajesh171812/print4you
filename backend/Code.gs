@@ -773,7 +773,7 @@ function emailAccount_(u, d) {
     eyebrow: 'Account created',
     title: 'Welcome, ' + first + '. You’re in',
     intro: 'You’re one of the first people testing Print4you. Upload a PDF or photo from your phone, and pick it up printed at ' + d.station + '. No queue, no cables.',
-    creds: { username: u.username, password: d.password },
+    creds: { username: u.username }, // the password is never emailed; the owner shares it separately
     cta: { label: 'Sign in to Print4you', href: appUrl_('LuxHome') },
     steps: [
       ['Upload', 'Sign in and add a PDF or photo, up to 20 MB.'],
@@ -783,7 +783,7 @@ function emailAccount_(u, d) {
     ],
     rows: [['Beta limit', d.maxPages + ' pages and ' + d.maxCopies + ' copies per order'], ['Files', 'PDFs and photos'], ['Paper', 'US Letter or Legal'], ['Payment', 'At pickup only']],
     rowsTitle: 'Good to know',
-    note: 'Keep this email to yourself: it has your password. Forgot it or want a new one? Just reply and we’ll reset it.'
+    note: 'Forgot your password or want a new one? Just reply to this email and we’ll reset it.'
   };
 }
 
@@ -805,9 +805,10 @@ function emailHtml_(m) {
     '<tr><td style="padding:24px 0 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + k.peach + ';border-radius:14px"><tr><td style="padding:18px 20px">' +
     '<div style="font:600 12px/16px ' + k.sans + ';letter-spacing:.12em;text-transform:uppercase;color:' + k.navy + ';padding-bottom:10px">Your sign-in</div>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
-    [['Username', m.creds.username], ['Password', m.creds.password]].map((r, i) =>
-      '<tr><td style="padding:' + (i ? '10px' : '0') + ' 0 0;font:14px/20px ' + k.sans + ';color:' + k.navy + ';width:40%">' + r[0] + '</td>' +
-      '<td style="padding:' + (i ? '10px' : '0') + ' 0 0;text-align:right"><span style="display:inline-block;background:#FFFFFF;border-radius:8px;padding:6px 12px;font:600 17px/22px Menlo,Consolas,\'Courier New\',monospace;color:' + k.ink + ';letter-spacing:.02em">' + esc_(r[1]) + '</span></td></tr>').join('') +
+    '<tr><td style="font:14px/20px ' + k.sans + ';color:' + k.navy + ';width:40%">Username</td>' +
+    '<td style="text-align:right"><span style="display:inline-block;background:#FFFFFF;border-radius:8px;padding:6px 12px;font:600 17px/22px Menlo,Consolas,\'Courier New\',monospace;color:' + k.ink + ';letter-spacing:.02em">' + esc_(m.creds.username) + '</span></td></tr>' +
+    '<tr><td style="padding:12px 0 0;font:14px/20px ' + k.sans + ';color:' + k.navy + ';vertical-align:top">Password</td>' +
+    '<td style="padding:12px 0 0;text-align:right;font:14px/20px ' + k.sans + ';color:' + k.navy + '">Sent to you separately.<br>We never email passwords.</td></tr>' +
     '</table></td></tr></table></td></tr>') : '';
   const steps = m.steps ? (
     '<tr><td style="padding:28px 0 4px;font:600 12px/16px ' + k.sans + ';letter-spacing:.1em;text-transform:uppercase;color:' + k.muted + '">How it works</td></tr>' +
@@ -849,7 +850,7 @@ function emailHtml_(m) {
 function emailText_(m) {
   const lines = [m.title, '', m.intro, ''];
   if (m.code) lines.push('PICKUP CODE: ' + m.code, 'Show this at the station.', '');
-  if (m.creds) lines.push('Username: ' + m.creds.username, 'Password: ' + m.creds.password, '');
+  if (m.creds) lines.push('Username: ' + m.creds.username, 'Password: sent to you separately (we never email passwords)', '');
   if (m.creds && m.cta) lines.push(m.cta.label + ': ' + m.cta.href, '');
   if (m.steps) { lines.push('How it works'); m.steps.forEach((st, i) => lines.push((i + 1) + '. ' + st[0] + ': ' + st[1])); lines.push(''); }
   (m.rows || []).forEach((r) => lines.push(r[0] + ': ' + r[1]));
