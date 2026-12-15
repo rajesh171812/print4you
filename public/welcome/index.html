@@ -172,9 +172,9 @@ nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 <p class="prog" id="prog" aria-live="polite">0 of 3 done</p>
 </div>
 <div class="send">
-<p>Email it with the subject “Feedback”. Screenshots help.</p>
-<a class="btn y" href="mailto:print4you.beta@gmail.com?subject=Feedback">✉ Send feedback</a>
-<p>Or write to <span class="mail">print4you.beta@gmail.com</span></p>
+<p>It takes a minute. Tap below to open a short form.</p>
+<a class="btn y fbopen" href="mailto:print4you.beta@gmail.com?subject=Feedback">✉ Send feedback</a>
+<p>Want to send screenshots? Email <span class="mail">print4you.beta@gmail.com</span></p>
 </div>
 </div>
 </div>
@@ -230,11 +230,71 @@ footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);display:flex;
 <div style="position:relative">
 <h2 class="rv">Try it, then tell me how it went</h2>
 <p class="rv">Open the app on your phone, place a real order, and send your feedback when you’re done. Add it to your home screen so it’s there next time.</p>
-<div class="cta rv"><a class="btn pri" href="https://print4you-three.vercel.app/#/s/LuxHome">Open Print4you →</a><a class="btn sec" href="mailto:print4you.beta@gmail.com?subject=Feedback">✉ Send feedback</a></div>
+<div class="cta rv"><a class="btn pri" href="https://print4you-three.vercel.app/#/s/LuxHome">Open Print4you →</a><a class="btn sec fbopen" href="mailto:print4you.beta@gmail.com?subject=Feedback">✉ Send feedback</a></div>
 <p class="access rv">Want access? Email <a href="mailto:print4you.beta@gmail.com?subject=Print4you%20beta%20access">print4you.beta@gmail.com</a></p>
 <div class="url rv"><span>print4you-three.vercel.app</span><button type="button" id="copy">Copy link</button></div>
 </div>
 </section>
+
+<style>
+dialog.fbd{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:24px;background:var(--card);color:var(--ink);box-shadow:0 40px 100px #0F122259;overflow:auto}
+dialog.fbd::backdrop{background:#0F1222A6;backdrop-filter:blur(4px)}
+dialog.fbd[open]{animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
+dialog.fbd[open]::backdrop{animation:fade .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}}@keyframes fade{from{opacity:0}}
+.fbd form,.fbd .done{padding:clamp(22px,4vw,32px);display:flex;flex-direction:column;gap:18px}
+.fbd .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.fbd h2{font-size:clamp(26px,4vw,32px)}.fbd .top p{color:var(--soft);font-size:15px;margin-top:6px}
+.fbd .x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.fbd fieldset{border:0;margin:0;padding:0}.fbd legend,.fbd label{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+.rate{display:flex;gap:8px}
+.rate input{position:absolute;opacity:0;width:1px;height:1px}
+.rate label{flex:1;margin:0;min-height:48px;display:grid;place-items:center;border-radius:14px;border:1px solid var(--line);background:var(--bg);font:600 18px Fraunces,Georgia,serif;cursor:pointer;transition:transform .2s,background .2s,border-color .2s}
+.rate label:hover{transform:translateY(-2px)}
+.rate input:checked+label{background:var(--y);border-color:var(--y);color:#0F1222;transform:scale(1.06)}
+.rate input:focus-visible+label{outline:3px solid var(--c);outline-offset:2px}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:6px}
+.fbd textarea,.fbd input[type=text],.fbd input[type=email]{width:100%;font:16px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;transition:border-color .2s}
+.fbd textarea{min-height:88px;resize:vertical}
+.fbd textarea:focus,.fbd input:focus{outline:none;border-color:var(--m)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fbd [hidden]{display:none!important}
+.fbd .who{font-size:14px;color:var(--soft)}
+.fbd .err{color:#B3093F;font-size:14px;font-weight:600;min-height:1em}
+.fbd .go{min-height:52px;border:0;border-radius:999px;background:var(--deep);color:#F7F6F2;font:600 16px Inter,sans-serif;cursor:pointer;transition:transform .2s,opacity .2s}
+.fbd .go:hover{transform:translateY(-2px)}.fbd .go[disabled]{opacity:.6;cursor:wait;transform:none}
+.fbd .done{align-items:center;text-align:center;padding-block:48px}
+.fbd .done .ok{width:72px;height:72px;border-radius:50%;background:var(--y);display:grid;place-items:center;animation:pop .5s cubic-bezier(.2,.9,.3,1.4)}
+.fbd .done p{color:var(--soft);max-width:28em}
+@media(max-width:480px){.two{grid-template-columns:1fr}.rate{gap:6px}}
+</style>
+<dialog class="fbd" id="fbd" aria-labelledby="fbt">
+<form id="fbf" novalidate>
+<div class="top"><div><h2 id="fbt">Share your feedback</h2><p>Honest beats polite. Every answer shapes what gets fixed next.</p></div><button type="button" class="x" id="fbx" aria-label="Close">×</button></div>
+<fieldset><legend>How was it overall?</legend>
+<div class="rate">
+<input type="radio" name="rating" id="r1" value="1"><label for="r1">1</label>
+<input type="radio" name="rating" id="r2" value="2"><label for="r2">2</label>
+<input type="radio" name="rating" id="r3" value="3"><label for="r3">3</label>
+<input type="radio" name="rating" id="r4" value="4"><label for="r4">4</label>
+<input type="radio" name="rating" id="r5" value="5"><label for="r5">5</label>
+</div><div class="scale"><span>Frustrating</span><span>Loved it</span></div></fieldset>
+<div><label for="fq1">What was confusing, slow or broken?</label><textarea id="fq1" name="confusing" maxlength="2000" placeholder="For example: I couldn’t find where to choose paper size"></textarea></div>
+<div><label for="fq2">Anything you’d change or add?</label><textarea id="fq2" name="change" maxlength="2000" placeholder="For example: show the station’s hours"></textarea></div>
+<div class="two" id="fbwho"><div><label for="fn">Your name</label><input type="text" id="fn" name="name" maxlength="80" autocomplete="name"></div><div><label for="fe">Email (optional)</label><input type="email" id="fe" name="email" maxlength="120" autocomplete="email"></div></div>
+<p class="who" id="fbme" hidden>You’re signed in to Print4you, so I’ll know it’s you.</p>
+<div class="hp" aria-hidden="true"><label for="fw">Leave this empty</label><input type="text" id="fw" name="website" tabindex="-1" autocomplete="off"></div>
+<p class="err" id="fberr" role="alert"></p>
+<button type="submit" class="go" id="fbgo">Send feedback</button>
+</form>
+<div class="done" id="fbdone" hidden>
+<div class="ok"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0F1222" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+<h2>Thank you!</h2>
+<p>Your feedback is on its way. Keep testing, and send more any time.</p>
+<button type="button" class="go" id="fbclose" style="padding:0 28px">Close</button>
+</div>
+</dialog>
 <footer><span>Print4you · tester preview, December 2026</span><span>Screens shown are from the live prototype.</span></footer>
 
 <script>
@@ -271,6 +331,28 @@ boxes.forEach(b=>{try{b.checked=localStorage.getItem('p4y-'+b.dataset.k)==='1'}c
 
 const co=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;co.unobserve(e.target);const el=e.target,end=+el.dataset.count,pre=el.dataset.pre||'',suf=el.dataset.suf||'',dec=String(end).includes('.')?1:0;if(reduce)continue;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/1200),v=end*(1-Math.pow(1-k,3));el.textContent=pre+v.toFixed(dec)+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}},{threshold:.6});
 document.querySelectorAll('[data-count]').forEach(el=>co.observe(el));
+
+const API='__P4Y_API__',live=/^https:/.test(API);
+const fbd=document.getElementById('fbd'),fbf=document.getElementById('fbf'),fbdone=document.getElementById('fbdone'),fberr=document.getElementById('fberr'),fbgo=document.getElementById('fbgo');
+const sess=()=>{try{return sessionStorage.getItem('p4y-session-v1')||localStorage.getItem('p4y-session-v1')||''}catch(e){return ''}};
+const openFb=e=>{e&&e.preventDefault();fbf.hidden=false;fbdone.hidden=true;fberr.textContent='';
+ const me=!!sess();document.getElementById('fbwho').hidden=me;document.getElementById('fbme').hidden=!me;
+ if(fbd.showModal){fbd.showModal()}else{location.href='mailto:print4you.beta@gmail.com?subject=Feedback'}};
+document.querySelectorAll('.fbopen').forEach(a=>a.addEventListener('click',openFb));
+const closeFb=()=>fbd.close();
+document.getElementById('fbx').addEventListener('click',closeFb);document.getElementById('fbclose').addEventListener('click',closeFb);
+fbd.addEventListener('click',e=>{if(e.target===fbd)closeFb()});
+const mailBody=d=>'mailto:print4you.beta@gmail.com?subject='+encodeURIComponent('Feedback'+(d.rating?' · '+d.rating+'/5':''))+'&body='+encodeURIComponent('Overall: '+(d.rating||'-')+'/5\n\nConfusing, slow or broken:\n'+d.confusing+'\n\nWould change or add:\n'+d.change+'\n\n'+d.name);
+fbf.addEventListener('submit',async e=>{e.preventDefault();fberr.textContent='';
+ const f=new FormData(fbf);const d={rating:f.get('rating')||'',confusing:String(f.get('confusing')||'').trim(),change:String(f.get('change')||'').trim(),name:String(f.get('name')||'').trim(),email:String(f.get('email')||'').trim(),website:String(f.get('website')||'')};
+ if(!d.rating&&!d.confusing&&!d.change){fberr.textContent='Add a rating or a few words first.';return}
+ const done=()=>{fbf.hidden=true;fbdone.hidden=false;fbf.reset();const t3=document.querySelector('[data-k="t3"]');if(t3&&!t3.checked){t3.checked=true;t3.dispatchEvent(new Event('change'))}};
+ if(!live){location.href=mailBody(d);done();return}
+ fbgo.disabled=true;fbgo.textContent='Sending…';
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:'feedback',session:sess(),source:'welcome page',page:location.pathname,device:navigator.userAgent.slice(0,180)},d)),redirect:'follow'});
+  const j=await r.json();if(!j.ok)throw new Error(j.message||'');done()}
+ catch(err){fberr.innerHTML='';fberr.append((err.message&&err.message.length<120?err.message:'That didn’t send.')+' ');const a=document.createElement('a');a.href=mailBody(d);a.textContent='Email it instead';fberr.append(a)}
+ finally{fbgo.disabled=false;fbgo.textContent='Send feedback'}});
 const copy=document.getElementById('copy');
 copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://print4you-three.vercel.app/#/s/LuxHome');copy.textContent='Copied ✓'}catch(e){copy.textContent='Select and copy'}setTimeout(()=>copy.textContent='Copy link',2000)});
 }

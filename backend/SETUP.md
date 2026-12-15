@@ -54,6 +54,7 @@ One row per friend on the **Users** tab:
 Script editor → **Project Settings** (gear) → **Script properties**:
 - `STATION_NAME`: what friends see (default "Home Station")
 - `MAX_PAGES` and `MAX_COPIES`: the beta limits (default 2 and 2)
+- `FEEDBACK_EMAIL`: where tester feedback is emailed (default print4you.beta@gmail.com). Every piece of feedback is also saved on the **Feedback** tab, which appears by itself the first time someone sends some.
 - `APP_URL`: the app's address, used for the buttons and logo in emails (default `https://print4you-three.vercel.app/`)
 
 ---

@@ -7,12 +7,14 @@
  *             status: Active (normal) · Paused (can sign in and collect, can't order) · Deactivated (can't sign in)
  *   Orders  — one row per order
  *   Events  — notifications for both sides
+ *   Feedback — what testers send from the welcome page or the app (also emailed to FEEDBACK_EMAIL)
  * Files     — uploads go to a private Drive folder ("Print4you uploads"); binned 2 days after pickup/cancel.
  * Printing  — the station approves an order ("Start printing"); the Mac helper picks it up and prints it.
  * Open/closed — the station is open while the Mac helper checks in and the owner hasn't closed it.
  *
  * Script properties (Project Settings → Script properties), all optional:
- *   STATION_NAME (default "Home Station"), MAX_PAGES (default 2), MAX_COPIES (default 2)
+ *   STATION_NAME (default "Home Station"), MAX_PAGES (default 2), MAX_COPIES (default 2),
+ *   FEEDBACK_EMAIL (default print4you.beta@gmail.com)
  *
  * Deploy: Deploy → New deployment → Web app → Execute as: Me → Who has access: Anyone.
  * Run setup() once from the editor before the first deploy.
@@ -27,6 +29,7 @@ const PAPERS = ['A4', 'Legal'];
 const SCALES = ['fit', 'actual', 'fill'];
 const ORIENTS = ['auto', 'portrait', 'landscape'];
 const EVENT_COLS = ['id', 'side', 'user', 'oid', 'kind', 'icon', 'title', 'body', 'cta', 'href', 'at', 'unread'];
+const FEEDBACK_COLS = ['id', 'at', 'rating', 'confusing', 'change', 'name', 'email', 'username', 'source', 'page', 'device'];
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const SESSION_DAYS = 30;
@@ -64,6 +67,7 @@ function setup() {
   ensureSheet_(ss, 'Users', USER_COLS);
   ensureSheet_(ss, 'Orders', ORDER_COLS);
   ensureSheet_(ss, 'Events', EVENT_COLS);
+  ensureSheet_(ss, 'Feedback', FEEDBACK_COLS);
   const users = ss.getSheetByName('Users');
   if (users.hideColumns) users.hideColumns(USER_COLS.indexOf('pwhash') + 1);
   PROPS_ = null;
@@ -150,6 +154,7 @@ function pick_(v, list, fallback) { return list.indexOf(String(v)) >= 0 ? String
 function fail_(code, message) { const e = new Error(message); e.code = code; throw e; }
 
 function route_(req) {
+  if (req.action === 'feedback') return feedback_(req); // open to testers who aren't signed in
   if (req.action === 'login') return login_(req.username, req.password, req.device);
   const me = sessionUser_(req.session);
   const station = me.role === 'station';
@@ -578,6 +583,39 @@ function mailStation_(email) {
 }
 
 // ---------------------------------------------------------------------------
+// Tester feedback (welcome page and app). No sign-in needed, so a friend who can't get in
+// can still write; a signed-in tester is named from their session instead of what they type.
+// ---------------------------------------------------------------------------
+function feedback_(req) {
+  if (String(req.website || '')) return { saved: true }; // a hidden field only bots fill in
+  const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+  const cell = (v) => (/^[=+\-@]/.test(v) ? "'" + v : v); // never let text run as a sheet formula
+  const rating = Math.round(Number(req.rating) || 0);
+  const r = rating >= 1 && rating <= 5 ? rating : '';
+  const confusing = clip(req.confusing, 2000), change = clip(req.change, 2000);
+  if (!r && !confusing && !change) fail_('bad_request', 'Add a rating or a few words first.');
+  // A cap per minute stops a stuck page or a spammer using up the daily email allowance.
+  const cache = CacheService.getScriptCache();
+  const n = Number(cache.get('fb_count') || 0);
+  if (n >= 10) fail_('busy', 'Lots of feedback right now. Please try again in a minute.');
+  cache.put('fb_count', String(n + 1), 60);
+  let me = null;
+  if (req.session) { try { me = sessionUser_(req.session); } catch (e) { me = null; } }
+  const row = {
+    id: Utilities.getUuid().slice(0, 8), at: new Date().toISOString(), rating: r,
+    confusing: confusing, change: change,
+    name: me ? me.name : clip(req.name, 80), email: me ? me.email : clip(req.email, 120), username: me ? me.username : '',
+    source: clip(req.source, 20) || 'web', page: clip(req.page, 200), device: clip(req.device, 200)
+  };
+  ensureSheet_(SpreadsheetApp.getActive(), 'Feedback', FEEDBACK_COLS);
+  const safe = {};
+  Object.keys(row).forEach((k) => { safe[k] = typeof row[k] === 'string' ? cell(row[k]) : row[k]; });
+  appendRow_('Feedback', FEEDBACK_COLS, safe);
+  mail_(String(prop_('FEEDBACK_EMAIL') || 'print4you.beta@gmail.com').trim(), emailFeedback_(row));
+  return { saved: true };
+}
+
+// ---------------------------------------------------------------------------
 // Email templates. Plain JavaScript (no Google services), so tools can render previews of them.
 // EMAIL TEMPLATES START
 // ---------------------------------------------------------------------------
@@ -705,6 +743,22 @@ function emailCancelled_(o, d) {
     rows: [['Order', o.num], ['File', o.file], ['Print', printLine_(o)]],
     cta: { label: 'Place a new order', href: appUrl_('LuxHome') },
     note: 'Not sure why? Reply to this email and we’ll sort it out.'
+  };
+}
+
+function emailFeedback_(f) {
+  const who = f.name ? f.name + (f.username ? ' (' + f.username + ')' : '') : 'A tester who isn’t signed in';
+  const stars = f.rating ? '★★★★★'.slice(0, f.rating) + '☆☆☆☆☆'.slice(0, 5 - f.rating) + '  ' + f.rating + '/5' : 'No rating';
+  return {
+    audience: 'station',
+    subject: 'Feedback' + (f.rating ? ' · ' + f.rating + '/5' : '') + ' from ' + (f.name || 'a tester'),
+    preheader: String(f.confusing || f.change || stars).slice(0, 90),
+    eyebrow: 'Tester feedback · ' + (f.source || 'web'),
+    title: who + ' sent feedback',
+    intro: 'It’s also saved on the Feedback tab of your Print4you sheet.',
+    rows: [['Overall', stars], ['Confusing, slow or broken', f.confusing || '—'], ['Would change or add', f.change || '—'],
+      ['Their email', f.email || '—'], ['Sent from', f.page || f.source || '—'], ['Device', f.device || '—'], ['Sent', when_(f.at)]],
+    note: f.email ? 'To answer them, write to ' + f.email + '.' : ''
   };
 }
 
