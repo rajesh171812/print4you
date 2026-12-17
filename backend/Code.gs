@@ -817,6 +817,7 @@ function emailAccount_(u, d) {
       ['Wait for the email', 'The station checks every order, then we email you when it’s printing and when it’s ready.'],
       ['Collect', 'Show your pickup code at ' + d.station + ' and pay there.']
     ],
+    more: { lead: 'Want to see it first?', text: 'Watch the demo and read the FAQ', label: 'Print4you welcome page', href: appUrl_('') + 'welcome/#demo' },
     rows: [['Beta limit', d.maxPages + ' pages and ' + d.maxCopies + ' copies per order'], ['Files', 'PDFs and photos'], ['Paper', 'US Letter or Legal'], ['Payment', 'At pickup only']],
     rowsTitle: 'Good to know',
     note: 'Forgot your password or want a new one? Just reply to this email and we’ll reset it.'
@@ -853,6 +854,10 @@ function emailHtml_(m) {
       '<td style="vertical-align:top;padding-right:12px"><div style="width:26px;height:26px;border-radius:13px;background:' + k.navy + ';color:#FFFFFF;font:600 13px/26px ' + k.sans + ';text-align:center">' + (i + 1) + '</div></td>' +
       '<td style="vertical-align:top;font:14px/21px ' + k.sans + ';color:' + k.ink + '"><strong>' + esc_(st[0]) + '.</strong> <span style="color:' + k.muted + '">' + esc_(st[1]) + '</span></td>' +
       '</tr></table></td></tr>').join('')) : '';
+  const more = m.more ? (
+    '<tr><td style="padding:18px 0 0;font:14px/21px ' + k.sans + ';color:' + k.ink + '"><strong>' + esc_(m.more.lead) + '</strong> ' +
+    '<span style="color:' + k.muted + '">' + esc_(m.more.text) + ' &rarr;</span> ' +
+    '<a href="' + esc_(m.more.href) + '" style="color:' + k.pink + ';font-weight:600;text-decoration:underline">' + esc_(m.more.label) + '</a></td></tr>') : '';
   const rowsTitle = m.rowsTitle ? '<tr><td style="padding:28px 0 0;font:600 12px/16px ' + k.sans + ';letter-spacing:.1em;text-transform:uppercase;color:' + k.muted + '">' + esc_(m.rowsTitle) + '</td></tr>' : '';
   const note = m.note ? '<tr><td style="padding:16px 0 0;font:14px/21px ' + k.sans + ';color:' + k.muted + '">' + esc_(m.note) + '</td></tr>' : '';
   const why = m.audience === 'station'
@@ -875,7 +880,7 @@ function emailHtml_(m) {
     '<tr><td style="font:16px/24px ' + k.sans + ';color:' + k.ink + '">' + esc_(m.intro) + '</td></tr>' +
     (m.creds
       // Welcome email: sign-in first, then the button, how it works and the beta basics.
-      ? creds + cta + steps + rowsTitle + '<tr><td style="padding-top:8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rows + '</table></td></tr>' + note
+      ? creds + cta + steps + more + rowsTitle + '<tr><td style="padding-top:8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rows + '</table></td></tr>' + note
       : code + '<tr><td style="padding-top:20px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rows + '</table></td></tr>' + cta + note) +
     '</table></td></tr></table>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px"><tr><td style="padding:20px 32px;font:12px/18px ' + k.sans + ';color:' + k.muted + ';text-align:center">' +
@@ -889,6 +894,7 @@ function emailText_(m) {
   if (m.creds) lines.push('Username: ' + m.creds.username, 'Password: sent to you separately (we never email passwords)', '');
   if (m.creds && m.cta) lines.push(m.cta.label + ': ' + m.cta.href, '');
   if (m.steps) { lines.push('How it works'); m.steps.forEach((st, i) => lines.push((i + 1) + '. ' + st[0] + ': ' + st[1])); lines.push(''); }
+  if (m.more) lines.push(m.more.lead + ' ' + m.more.text + ': ' + m.more.href, '');
   (m.rows || []).forEach((r) => lines.push(r[0] + ': ' + r[1]));
   if (m.cta && !m.creds) lines.push('', m.cta.label + ': ' + m.cta.href);
   if (m.note) lines.push('', m.note);
